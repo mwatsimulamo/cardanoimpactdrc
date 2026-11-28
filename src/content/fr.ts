@@ -187,8 +187,8 @@ export const fr = {
   phases: {
     sessions_signup: {
       title: "Inscriptions aux sessions 1 et 2",
-      when: "Du 13 novembre au 1er décembre 2026",
-      body: "Inscriptions aux sessions de formation en ligne 1 et 2, du 13 novembre au 1er décembre 2026.",
+      when: "Du 13 au 30 novembre 2026",
+      body: "Inscriptions aux sessions de formation en ligne 1 et 2, du 13 au 30 novembre 2026.",
     },
     training: {
       title: "Sessions de formation en ligne",
@@ -365,7 +365,7 @@ export const fr = {
     read: "Voir la page",
     who: {
       sessions_signup:
-        "Les inscriptions aux sessions 1 et 2 se font sur Luma, du 13 novembre au 1er décembre 2026, seulement lorsque les organisateurs ouvrent cette étape.",
+        "Les inscriptions aux sessions 1 et 2 se font sur Luma, du 13 au 30 novembre 2026, seulement lorsque les organisateurs ouvrent cette étape.",
       training:
         "Aucun compte Cardano Forum n'est requis pour participer aux sessions de formation en ligne des 30 novembre et 1er décembre 2026. L'heure et le lien de connexion ne sont pas publiés.",
       workshop_signup:

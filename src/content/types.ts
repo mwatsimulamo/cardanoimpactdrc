@@ -25,6 +25,11 @@ export type Dictionary = {
     footerContact: string;
     followX: string;
     joinWhatsApp: string;
+    sessionIncentiveAmount: string;
+    sessionIncentiveUnit: string;
+    sessionIncentiveHeadline: string;
+    sessionIncentiveBody: string;
+    sessionIncentivePoints: readonly string[];
   };
   newsletter: {
     title: string;
@@ -52,6 +57,7 @@ export type Dictionary = {
     schedule: string;
     activities: string;
     competition: string;
+    rewards: string;
     participatingTeams: string;
     evaluation: string;
     results: string;
@@ -112,7 +118,6 @@ export type Dictionary = {
     latestEmpty: string;
     emptyCardBadge: string;
     emptyCardTitle: string;
-    roadmapLink: string;
     ways: readonly {
       id: "programme-training" | "programme-competition" | "programme-workshop";
       title: string;
@@ -259,6 +264,8 @@ export type Dictionary = {
     independence: string;
     whoTitle: string;
     who: readonly string[];
+    sessionsRequirementLabel: string;
+    sessionsRequirement: string;
     researchTitle: string;
     researchIntro: string;
     questions: readonly { title: string; body: string }[];
@@ -272,7 +279,18 @@ export type Dictionary = {
     workshopTitle: string;
     workshop: readonly string[];
     rewardsTitle: string;
-    rewards: readonly string[];
+    rewardsAdaKicker: string;
+    rewardsAdaAmount: string;
+    rewardsAdaLead: string;
+    rewardsAdaBody: string;
+    rewardsUsdApprox: string;
+    rewardsUsdRate: string;
+    rewardsUsdLoading: string;
+    rewardsUsdUnavailable: string;
+    rewardsMerchKicker: string;
+    rewardsMerchTitle: string;
+    rewardsMerchBody: string;
+    rewardsNote: string;
   };
   participatingTeams: {
     title: string;

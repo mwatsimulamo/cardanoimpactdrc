@@ -28,10 +28,10 @@ export function SectionHeading({
 
   return (
     <header>
-      <Tag id={id} className={`${pageTitle} scroll-mt-28`}>
+      <Tag id={id} className={`${pageTitle} scroll-mt-28 text-left`}>
         {title}
       </Tag>
-      {lede ? <p className={`mt-3 ${justifiedText}`}>{lede}</p> : null}
+      {lede ? <p className={`mt-3 w-full ${justifiedText}`}>{lede}</p> : null}
     </header>
   );
 }

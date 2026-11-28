@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { blockTitle, casePanel, secondaryLink, sectionLede, sectionTitle, supportText } from "@/components/classes";
+import { blockTitle, casePanel, secondaryLink, sectionTitle, supportText } from "@/components/classes";
 import type { Dictionary } from "@/content/types";
 import { localePath, type Locale } from "@/lib/locales";
 import { readSubmittedPublicTeams } from "@/lib/participating-teams";

@@ -28,6 +28,16 @@ export const en = {
     footerContact: "Contact Us",
     followX: "Follow us on X",
     joinWhatsApp: "WhatsApp Group",
+    sessionIncentiveAmount: "100",
+    sessionIncentiveUnit: "ADA",
+    sessionIncentiveHeadline: "to share",
+    sessionIncentiveBody:
+      "Among the 5 best participants of sessions 1 and 2, in pool sharing.",
+    sessionIncentivePoints: [
+      "Arrive on time",
+      "Ask relevant questions",
+      "Take an active part",
+    ],
   },
   newsletter: {
     title: "Receive updates",
@@ -55,6 +65,7 @@ export const en = {
     schedule: "Schedule",
     activities: "Activities",
     competition: "Competition",
+    rewards: "Rewards",
     participatingTeams: "Participating teams",
     evaluation: "Evaluations",
     results: "Results",
@@ -131,7 +142,6 @@ export const en = {
     latestEmpty: "Nothing has been published in this section yet.",
     emptyCardBadge: "Soon",
     emptyCardTitle: "Publication upcoming",
-    roadmapLink: "See the roadmap",
     ways: [
       {
         id: "programme-training",
@@ -151,7 +161,7 @@ export const en = {
     ],
     domainsTitle: "Areas of exploration",
     domainsIntro:
-      "In Cardano Learning & Research for Real Use Cases in Goma, DR Congo, teams may explore these subjects, and they are not limited to them. Other subjects tied to realities in the DRC are possible. This list does not describe results already achieved.",
+      "In this competition, teams may explore these subjects, and they are not limited to them. Other subjects tied to realities in the DRC are possible. This list does not describe results already achieved.",
     domains: [
       "Education",
       "Agriculture",
@@ -177,8 +187,8 @@ export const en = {
   phases: {
     sessions_signup: {
       title: "Registration for sessions 1 and 2",
-      when: "November 13–29, 2026",
-      body: "Registration for online training sessions 1 and 2, November 13–29, 2026.",
+      when: "November 13 to December 1, 2026",
+      body: "Registration for online training sessions 1 and 2, from November 13 to December 1, 2026.",
     },
     training: {
       title: "Online training sessions",
@@ -342,11 +352,11 @@ export const en = {
     teamsNote:
       "Each team has 3 to 5 members and exactly one principal leader. An assistant is optional. A person joins only one team. Participating teams are published on their page once they have been supplied.",
     juryNote:
-      "The jury has five members. Their names and the scores are not published. Up to five teams are announced on December 17, 2026, for the workshop. The time of that announcement is not published. The first three places appear on the Results page after the jury record is entered.",
+      "The jury has five members. Their names and the scores are not published. Up to five teams are selected for the workshop. The winning teams will be announced at the in-person session on December 18, 2026. The first three places appear on the Results page after the jury record is entered.",
     workshopNote:
       "The stated place is Bakanja, in Goma. The start time and the precise address are not published. The selected teams present their research there.",
     domainsNote:
-      "In Cardano Learning & Research for Real Use Cases in Goma, DR Congo, these areas are subjects of exploration, not a closed list and not achieved results. If a theme is uncertain, the team contacts the organizers before committing to it.",
+      "In this competition, these areas are subjects of exploration, not a closed list and not achieved results. If a theme is uncertain, the team contacts the organizers before committing to it.",
     forumLink: "Forum account condition",
   },
   participation: {
@@ -355,7 +365,7 @@ export const en = {
     read: "View the page",
     who: {
       sessions_signup:
-        "Registration for sessions 1 and 2 is on Luma, from November 13 to 29, 2026, only when the organizers open that stage.",
+        "Registration for sessions 1 and 2 is on Luma, from November 13 to December 1, 2026, only when the organizers open that stage.",
       training:
         "No Cardano Forum account is required to take part in the online training sessions on November 30 and December 1, 2026. The time and the meeting link are not published.",
       workshop_signup:
@@ -405,13 +415,13 @@ export const en = {
         points: "15",
       },
     ],
-    total: "Total: 100 points.",
+    total: "Total",
     tieBreak:
       "In the event of a tie, the higher score for “Understanding of the problem” prevails, then the score for “Quality of the research and the evidence”. This site does not break ties.",
     selection: [
       "The jury evaluates every piece of research received on time, from December 6 to 15, 2026.",
       "A jury member who has a connection with a team declares it and does not score that team.",
-      "Up to five teams are selected for the workshop. They are announced on December 17, 2026. The time is not published.",
+      "Up to five teams are selected for the workshop. The winning teams will be announced at the in-person session on December 18, 2026.",
       "Three winning teams are then named. The respective weight of the article and the presentation is not published.",
       "The first three places are shown on the Results page after the jury record is entered, without the scores.",
       "Each team may request a short comment from the jury. That comment is not published here.",
@@ -442,7 +452,7 @@ export const en = {
       "This guide gathers the essentials of the competition: who can take part, the research questions, the article to publish on Cardano Forum, the principles to follow, the final workshop, and the rewards. Evaluations, participating teams, and results each follow in their own part.",
     presentationTitle: "Presentation",
     presentation: [
-      "In Cardano Learning & Research for Real Use Cases in Goma, DR Congo, the research competition invites students, entrepreneurs, and humanitarian practitioners to study concrete challenges in the Democratic Republic of the Congo and to assess how far blockchain, in particular Cardano, could contribute to them.",
+      "In this program, the research competition invites students, entrepreneurs, and humanitarian practitioners to study concrete challenges in the Democratic Republic of the Congo and to assess how far blockchain, in particular Cardano, could contribute to them.",
       "The aim is to encourage critical thinking, evidence-based research, and a serious debate about whether blockchain is relevant in this context.",
     ],
     notHackathon:
@@ -454,6 +464,9 @@ export const en = {
       "The competition is open to students and recent graduates, entrepreneurs and innovators, researchers, humanitarian practitioners, members of civil society, and anyone interested in blockchain and the real challenges of the Democratic Republic of the Congo. No prior experience in blockchain or programming is required.",
       "Each person may belong to only one team. Jury members and members of the organizing team cannot take part.",
     ],
+    sessionsRequirementLabel: "Mandatory condition",
+    sessionsRequirement:
+      "Participation in both online training sessions (30 November and 1 December 2026) is mandatory for the competition. This condition is separate from the rewards.",
     researchTitle: "Research requirements",
     researchIntro:
       "Each team identifies a concrete problem and structures its research around six questions, drawing on credible sources, observations, interviews, or other evidence, and distinguishing verified facts, testimonies, and hypotheses.",
@@ -512,10 +525,21 @@ export const en = {
       "The start time, the length of each presentation, and support for people who do not live in Goma are not published.",
     ],
     rewardsTitle: "Rewards",
-    rewards: [
-      "Three winning teams are named after the jury record is entered. Rewards in ADA are planned; the amounts, payment method, and deadline are not published, and this site does not connect a wallet.",
-      "Every team whose valid article is published receives Cardano promotional items; their detail is not published.",
-    ],
+    rewardsAdaKicker: "Main prize pool",
+    rewardsAdaAmount: "2,000 ADA",
+    rewardsAdaLead: "To be shared among the best teams",
+    rewardsAdaBody:
+      "After the jury record is entered, three winning teams are named. The 2,000 ADA form a shared pool for these best teams. That amount is not paid to every participating team.",
+    rewardsUsdApprox: "≈ {amount}",
+    rewardsUsdRate: "1 ADA ≈ {rate}",
+    rewardsUsdLoading: "USD…",
+    rewardsUsdUnavailable: "USD unavailable",
+    rewardsMerchKicker: "For every participating team",
+    rewardsMerchTitle: "Cardano merchandising",
+    rewardsMerchBody:
+      "Every team whose valid article is published receives Cardano merchandising. This benefit complements the ADA pool; it does not replace it and is not limited to the winning teams.",
+    rewardsNote:
+      "After confirmation, the winning teams will be contacted to send their wallet addresses and receive the rewards. The rewards will be sent to them within 48 hours after the in-person session. This site does not connect a wallet.",
   },
   participatingTeams: {
     title: "Participating teams",
@@ -599,7 +623,7 @@ export const en = {
       "Participating teams, the names of their members, their project or idea, and the public article link are published on the Participating teams page once they have been supplied.",
     ],
     omitted:
-      "ADA amounts, times, jury names, and the precise address in Bakanja are not published.",
+      "Times, jury names, and the precise address in Bakanja are not published.",
   },
   registration: {
     title: "Register",
@@ -815,7 +839,7 @@ export const en = {
   },
   results: {
     title: "Results",
-    empty: "The competition results of Cardano Learning & Research for Real Use Cases in Goma, DR Congo have not been published yet.",
+    empty: "The results of this competition have not been published yet.",
     pendingNote:
       "No place, team name, or score is shown before that publication.",
     fullResults: "See the full team results",

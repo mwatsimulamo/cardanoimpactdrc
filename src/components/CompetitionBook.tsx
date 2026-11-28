@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArticleBody } from "@/components/ArticleBody";
-import { justifiedText, primaryLink, secondaryLink, sectionTitle, supportText, textLink } from "@/components/classes";
+import { justifiedText, primaryLink, secondaryLink, sectionTitle, textLink } from "@/components/classes";
 import { MenuBook, SectionHeading } from "@/components/MenuBook";
 import { guideSectionLinks, ParticipantGuide } from "@/components/ParticipantGuide";
 import { ForumArticleButton, placeAppearance, PublicTeamsBoard, ResultsWorkbookButton, type PublicTeamRank } from "@/components/PublicTeamsBoard";
@@ -11,7 +11,10 @@ import { localePath, type Locale } from "@/lib/locales";
 import { readSubmittedPublicTeams } from "@/lib/participating-teams";
 import { readPublishedResult } from "@/lib/published-records";
 
-const nextSection = "mt-20 border-t border-[#d5dce6] pt-16";
+const nextSection = "mt-20 pt-4 md:mt-24";
+const bookProse = "w-full text-[1.0625rem] leading-[1.75] text-[#1b2430] md:text-justify md:hyphens-auto";
+const bookHeading = `${sectionTitle} scroll-mt-28 text-left text-[#1b2430]`;
+const softCard = "rounded-xl border border-[#c5d0e0] bg-[#f7f9fc]";
 
 async function LivePublicTeams({
   copy,
@@ -71,61 +74,89 @@ export function CompetitionBook({ locale }: { locale: Locale }) {
       </section>
 
       <section className={nextSection} aria-labelledby="section-evaluations">
-        <SectionHeading
-          id="section-evaluations"
-          href={evaluationsHref}
-          title={dictionary.evaluation.title}
-          lede={dictionary.evaluation.lede}
-        />
-        <div className="mt-8 space-y-4">
-          <p className={justifiedText}>{dictionary.phases.jury.body}</p>
-          <p className={justifiedText}>{dictionary.evaluation.criteriaIntro}</p>
-          <p className={justifiedText}>{dictionary.evaluation.unpublished}</p>
-        </div>
+        <SectionHeading id="section-evaluations" href={evaluationsHref} title={dictionary.evaluation.title} />
+        <aside className={`mt-8 ${softCard} px-5 py-6 md:px-8 md:py-8`}>
+          <p className="text-[1.125rem] font-semibold leading-[1.55] text-[#1b2430] md:text-justify">
+            {dictionary.evaluation.lede}
+          </p>
+          <ul className="mt-6 space-y-3.5">
+            {[
+              dictionary.phases.jury.body,
+              dictionary.evaluation.criteriaIntro,
+              dictionary.evaluation.unpublished,
+            ].map((item) => (
+              <li key={item} className="flex gap-3 text-[1.0625rem] leading-[1.7] text-[#1b2430]">
+                <span
+                  aria-hidden="true"
+                  className="mt-[0.55rem] size-1.5 shrink-0 rounded-full bg-[#0033ad]"
+                />
+                <span className="md:text-justify md:hyphens-auto">{item}</span>
+              </li>
+            ))}
+          </ul>
+        </aside>
         <section className="mt-16" aria-labelledby="criteria">
-          <h2 id="criteria" className={sectionTitle}>
+          <h2 id="criteria" className={bookHeading}>
             {dictionary.evaluation.criteriaTitle}
           </h2>
-          <div className="mt-6 overflow-x-auto">
-            <table className="w-full min-w-[36rem] border-collapse text-left">
-              <caption className="sr-only">{dictionary.evaluation.criteriaTitle}</caption>
-              <thead>
-                <tr className="border-b-2 border-[#0033ad]">
-                  <th scope="col" className="py-3 pr-4 text-[0.9375rem] font-semibold text-[#1b2430]">
-                    {locale === "fr" ? "Critère" : "Criterion"}
-                  </th>
-                  <th scope="col" className="w-24 py-3 pr-4 text-[0.9375rem] font-semibold text-[#0033ad]">
+          <ul className="mt-8 grid gap-4 md:grid-cols-2">
+            {dictionary.evaluation.criteria.map((criterion) => (
+              <li key={criterion.title} className={`${softCard} flex items-stretch gap-4 p-4 md:gap-5 md:p-5`}>
+                <div className="min-w-0 flex-1 py-1">
+                  <h3 className="text-[1.0625rem] font-semibold leading-[1.4] text-[#1b2430]">
+                    {criterion.title}
+                  </h3>
+                  <p className="mt-2 text-[1.0625rem] leading-[1.65] text-[#1b2430] md:text-justify">
+                    {criterion.looksAt}
+                  </p>
+                </div>
+                <div
+                  className="flex w-[4.75rem] shrink-0 flex-col items-center justify-center self-center rounded-lg border border-[#c5d0e0] bg-white px-2 py-3 text-center"
+                  aria-label={`${criterion.points} ${dictionary.evaluation.pointsLabel}`}
+                >
+                  <p className="text-[1.5rem] font-semibold leading-none tabular-nums text-[#0033ad]">
+                    {criterion.points}
+                  </p>
+                  <p className="mt-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.04em] text-[#3e4c63]">
                     {dictionary.evaluation.pointsLabel}
-                  </th>
-                  <th scope="col" className="py-3 text-[0.9375rem] font-semibold text-[#1b2430]">
-                    {locale === "fr" ? "Ce que le jury regarde" : "What the jury looks at"}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {dictionary.evaluation.criteria.map((criterion) => (
-                  <tr key={criterion.title} className="border-b border-[#d5dce6] align-top">
-                    <td className="py-4 pr-4 font-semibold text-[#1b2430]">{criterion.title}</td>
-                    <td className="py-4 pr-4 font-semibold tabular-nums text-[#0033ad]">{criterion.points}</td>
-                    <td className={`py-4 ${justifiedText}`}>{criterion.looksAt}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className={`mt-6 ${supportText}`}>{dictionary.evaluation.total}</p>
-          <p className={`mt-4 ${justifiedText}`}>{dictionary.evaluation.tieBreak}</p>
-        </section>
-        <ul className="mt-10">
-          {dictionary.evaluation.selection.map((item) => (
-            <li key={item} className="border-t border-[#d5dce6] py-4 first:border-t-0 first:pt-0">
-              <span aria-hidden="true" className="mb-3 block h-0.5 w-10 bg-[#0033ad]" />
-              <p className={justifiedText}>{item}</p>
+                  </p>
+                </div>
+              </li>
+            ))}
+            <li className={`${softCard} flex items-stretch gap-4 p-4 md:gap-5 md:p-5`}>
+              <div className="min-w-0 flex-1 py-1">
+                <h3 className="text-[1.0625rem] font-semibold leading-[1.4] text-[#1b2430]">
+                  {dictionary.evaluation.total}
+                </h3>
+              </div>
+              <div
+                className="flex w-[4.75rem] shrink-0 flex-col items-center justify-center self-center rounded-lg border border-[#0033ad]/35 bg-white px-2 py-3 text-center"
+                aria-label={`100 ${dictionary.evaluation.pointsLabel}`}
+              >
+                <p className="text-[1.5rem] font-semibold leading-none tabular-nums text-[#0033ad]">100</p>
+                <p className="mt-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.04em] text-[#3e4c63]">
+                  {dictionary.evaluation.pointsLabel}
+                </p>
+              </div>
             </li>
-          ))}
-        </ul>
-        <div className="mt-8 flex flex-col gap-3 md:flex-row">
-          <a className={secondaryLink} href="#section-concours">
+          </ul>
+          <p className={`mt-6 ${bookProse}`}>{dictionary.evaluation.tieBreak}</p>
+        </section>
+        <div className={`mt-10 ${softCard} px-5 py-6 md:px-7 md:py-7`}>
+          <ul className="space-y-3.5">
+            {dictionary.evaluation.selection.map((item) => (
+              <li key={item} className="flex gap-3 text-[1.0625rem] leading-[1.7] text-[#1b2430]">
+                <span
+                  aria-hidden="true"
+                  className="mt-[0.55rem] size-1.5 shrink-0 rounded-full bg-[#0033ad]"
+                />
+                <span className="md:text-justify md:hyphens-auto">{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <a className={secondaryLink} href="#guide-overview">
             {dictionary.nav.competition}
           </a>
           <a className={secondaryLink} href="#section-resultats">
@@ -136,41 +167,54 @@ export function CompetitionBook({ locale }: { locale: Locale }) {
 
       <section className={nextSection} aria-labelledby="section-equipes">
         <SectionHeading id="section-equipes" href={teamsHref} title={copy.title} />
-        <aside className="mt-8 w-full border border-[#d5dce6] bg-[#f7f9fc] px-5 py-5">
-          <h3 className="text-[1.0625rem] font-semibold leading-snug text-[#1b2430]">{copy.lede}</h3>
-          <p className="mt-2 text-[0.9375rem] leading-[1.55] text-[#4a5568]">{copy.intro}</p>
-          <section className="mt-5 border-t border-[#d5dce6] pt-4" aria-labelledby="teams-conditions">
-            <h4 id="teams-conditions" className="text-[0.9375rem] font-semibold text-[#1b2430]">
-              {copy.conditionsTitle}
-            </h4>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-[0.9375rem] leading-[1.5] text-[#4a5568]">
-              {copy.conditions.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </section>
-          <section className="mt-4 border-t border-[#d5dce6] pt-4" aria-labelledby="teams-formation">
-            <h4 id="teams-formation" className="text-[0.9375rem] font-semibold text-[#1b2430]">
-              {copy.formationTitle}
-            </h4>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-[0.9375rem] leading-[1.5] text-[#4a5568]">
-              {copy.formation.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </section>
-          <section className="mt-4 border-t border-[#d5dce6] pt-4" aria-labelledby="teams-displayed">
-            <h4 id="teams-displayed" className="text-[0.9375rem] font-semibold text-[#1b2430]">
-              {copy.displayedTitle}
-            </h4>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-[0.9375rem] leading-[1.5] text-[#4a5568]">
-              {copy.displayed.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-            <p className="mt-3 text-[0.875rem] leading-[1.5] text-[#4a5568]">{copy.forumPrivacyNote}</p>
-          </section>
-        </aside>
+        <div className="mt-8 space-y-4">
+          <aside className={`${softCard} px-5 py-6 md:px-8 md:py-7`}>
+            <p className="text-[1.125rem] font-semibold leading-[1.45] text-[#1b2430]">{copy.lede}</p>
+            <p className="mt-3 text-[1.0625rem] leading-[1.7] text-[#1b2430] md:text-justify">{copy.intro}</p>
+          </aside>
+          <div className="grid gap-4 md:grid-cols-3">
+            <section className={`${softCard} px-5 py-5`} aria-labelledby="teams-conditions">
+              <h4 id="teams-conditions" className="text-[0.9375rem] font-semibold text-[#1b2430]">
+                {copy.conditionsTitle}
+              </h4>
+              <ul className="mt-3 space-y-2.5">
+                {copy.conditions.map((item) => (
+                  <li key={item} className="flex gap-2.5 text-[0.9375rem] leading-[1.5] text-[#4a5568]">
+                    <span aria-hidden="true" className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-[#0033ad]" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section className={`${softCard} px-5 py-5`} aria-labelledby="teams-formation">
+              <h4 id="teams-formation" className="text-[0.9375rem] font-semibold text-[#1b2430]">
+                {copy.formationTitle}
+              </h4>
+              <ul className="mt-3 space-y-2.5">
+                {copy.formation.map((item) => (
+                  <li key={item} className="flex gap-2.5 text-[0.9375rem] leading-[1.5] text-[#4a5568]">
+                    <span aria-hidden="true" className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-[#0033ad]" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section className={`${softCard} px-5 py-5`} aria-labelledby="teams-displayed">
+              <h4 id="teams-displayed" className="text-[0.9375rem] font-semibold text-[#1b2430]">
+                {copy.displayedTitle}
+              </h4>
+              <ul className="mt-3 space-y-2.5">
+                {copy.displayed.map((item) => (
+                  <li key={item} className="flex gap-2.5 text-[0.9375rem] leading-[1.5] text-[#4a5568]">
+                    <span aria-hidden="true" className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-[#0033ad]" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-[0.875rem] leading-[1.5] text-[#4a5568]">{copy.forumPrivacyNote}</p>
+            </section>
+          </div>
+        </div>
         <Suspense
           fallback={
             <PublicTeamsBoard
@@ -183,13 +227,13 @@ export function CompetitionBook({ locale }: { locale: Locale }) {
         >
           <LivePublicTeams copy={copy} newTabLabel={dictionary.links.opensNewTab} />
         </Suspense>
-        <section className="mt-16 border-t border-[#d5dce6] pt-12" aria-labelledby="section-leader">
-          <h2 id="section-leader" className={`${sectionTitle} scroll-mt-28`}>
+        <section className={`mt-12 ${softCard} px-5 py-6 md:px-7 md:py-8`} aria-labelledby="section-leader">
+          <h2 id="section-leader" className={bookHeading}>
             {dictionary.workspace.accessTitle}
           </h2>
           <div className="mt-4 space-y-4">
-            <p className={justifiedText}>{dictionary.workspace.accessLede}</p>
-            <p className={justifiedText}>{dictionary.workspace.accessNeedCode}</p>
+            <p className={bookProse}>{dictionary.workspace.accessLede}</p>
+            <p className={bookProse}>{dictionary.workspace.accessNeedCode}</p>
             <Link className={primaryLink} href={localePath(locale, "equipe")}>
               {dictionary.workspace.workspaceLink}
             </Link>

@@ -24,6 +24,7 @@ type ChromeProps = {
   navigationLabel: string;
   nav: readonly ChromeLink[];
   programMenu: readonly ChromeLink[];
+  competitionMenu: readonly ChromeLink[];
   activitiesMenu: readonly ChromeLink[];
   informationMenu: readonly ChromeLink[];
   register: ChromeLink;
@@ -95,6 +96,9 @@ function itemIsCurrent(pathname: string, href: string, homeHref: string, hash: s
   if (fragment === "section-activites" && /(^|\/)activites(\/|$)/.test(pathname) && (hash === "" || hash === `#${fragment}`)) {
     return true;
   }
+  if (fragment === "guide-rewards" && /(^|\/)concours(\/|$)/.test(pathname)) {
+    return hash === `#${fragment}`;
+  }
 
   return isCurrent(pathname, linkPath(href), homeHref) && hash === `#${fragment}`;
 }
@@ -145,7 +149,7 @@ export function SiteHeader(props: ChromeProps) {
     {
       id: "competition",
       title: pickLinks(props.nav, props.homeHref, ["concours"])[0]?.label ?? "",
-      items: pickLinks(props.nav, props.homeHref, ["concours", "evaluations", "equipes", "resultats"]),
+      items: props.competitionMenu,
       aliases: [] as readonly string[],
       direct: false,
     },

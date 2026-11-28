@@ -100,7 +100,7 @@ Français : Accueil, Programme, Calendrier, Activités, Concours, Évaluations, 
 
 English : Home, Program, Schedule, Activities, Competition, Participating teams, Evaluations, Results, Announcements, FAQ, Contact. Action : Register.
 
-Le menu Programme reprend quatre parties : « C'est quoi ce programme ? », « Comment y participer ? », « Calendrier » vers « Et maintenant, quelles sont les prochaines étapes ? », puis « Équipe ». Activités est un menu propre, avant Informations. La FAQ est un petit menu placé avant le choix de langue, hors du menu Informations. Évaluations, Équipes participantes et Résultats se placent dans le menu Concours, après Concours (D-33, D-34).
+Le menu Programme reprend quatre parties : « C'est quoi ce programme ? », « Comment y participer ? », « Calendrier » vers « Et maintenant, quelles sont les prochaines étapes ? », puis « Équipe ». Activités est un menu propre, avant Informations. La FAQ est un petit menu placé avant le choix de langue, hors du menu Informations. Récompenses (ancre `#guide-rewards`), Évaluations, Équipes participantes et Résultats se placent dans le menu Concours, après Concours (D-33, D-34).
 
 Le choix de langue est un bouton avec un globe, le code courant et un chevron. Il ouvre « FR Français » et « EN English ». Il conserve le chemin. `html lang` suit la locale.
 
@@ -121,7 +121,7 @@ La connexion n'apparaît pas dans ce menu. Sous 768 pixels, le même principe «
 | Composant | Rôle |
 | --- | --- |
 | Barre publique | Nom en texte, « Goma · 2026 », navigation, langue, action Inscription |
-| En-tête | Barre rectangulaire `#0033AD`, menus Programme, Concours, Activités et Informations, petit menu FAQ avant le choix de langue, interrupteur visible par le code courant. Le menu Programme suit les parties de la page. Le menu Concours contient Concours, Évaluations, Équipes participantes et Résultats. |
+| En-tête | Barre rectangulaire `#0033AD`, menus Programme, Concours, Activités et Informations, petit menu FAQ avant le choix de langue, interrupteur visible par le code courant. Le menu Programme suit les parties de la page. Le menu Concours contient Concours, Récompenses (`#guide-rewards`), Évaluations, Équipes participantes et Résultats. |
 | Pied de page | Fond `#0033AD`, sans langue et sans lettre d'information. Programme sans accueil, sans feuille de route et sans équipe. Pas de colonne Activités. Pas de menu Informations. Concours et Résultats dans Participer. Équipes participantes et Évaluations n'y figurent pas. Section Contactez-nous selon D-32. Bas de page : cardanoimpactdrc © 2026, tous droits réservés, et le crédit vers https://github.com/mwatsimulamo. |
 | Bouton principal | Fond `#0033AD`, texte blanc, libellé explicite |
 | Bouton secondaire | Fond blanc, bordure `#D5DCE6` |
@@ -305,7 +305,7 @@ But : expliquer le concours et la condition du compte personnel.
 Hiérarchie :
 
 1. La page s'ouvre sur « Aperçu » / « Overview ».
-2. Sommaire à gauche, sur fond blanc, réservé à ce guide. Concours ouvre sur « Aperçu » / « Overview », qui dit à quoi sert le guide. Les autres explications sont des sous-entrées de Concours. Évaluations, Équipes participantes et Résultats sont des entrées du même niveau. Le texte se lit en continu, sans case autour de chaque information.
+2. Sommaire à gauche, sur fond blanc, réservé à ce guide. Concours ouvre sur « Aperçu » / « Overview », qui dit à quoi sert le guide. Les autres explications sont des sous-entrées de Concours, y compris Récompenses. Évaluations, Équipes participantes et Résultats sont des entrées du même niveau. Les titres sont à gauche. Le texte et les cartes occupent toute la largeur de la colonne de lecture. Les listes et critères passent par des cartes à puces, sans lignes horizontales répétées. Récompenses : deux cartes côte à côte (2 000 ADA dominant, merchandising complémentaire).
 3. La section Cardano Forum décrit la plateforme, ce que l'on peut y faire, et le lien visible https://forum.cardano.org/. Elle dit que le concours s'y déroule et invite à créer son propre compte. Les formules « Inscription distincte », « Compte forum incomplet », « Présentation encouragée » et « Invitation forum » restent ensuite.
 4. Période officielle : du 30 novembre au 13 décembre 2026. Les équipes mènent leurs recherches et publient leurs articles sur le forum.
 5. Condition : compte personnel obligatoire pour participer et pour chaque membre. Pas pour les sessions de formation en ligne ni pour l'atelier du 18 décembre.
@@ -313,7 +313,7 @@ Hiérarchie :
 7. Équipes constituées par les organisateurs. La page des équipes participantes reste vide tant qu'aucune équipe réelle n'est saisie.
 8. Liens vers l'inscription, les évaluations et les résultats.
 
-Ce qui reste non publié : montants en ADA, noms des jurés, heures et adresse précise à Bakanja.
+Pour les sessions 1 et 2 : 100 ADA partagés (pool sharing) entre les 5 meilleurs participants. La page Inscription le présente sous les cartes d'inscription : grand « 100 » à gauche, texte à droite. Dotation du concours : 2 000 ADA à partager entre les meilleures équipes ; merchandising Cardano pour les équipes à article valide. À droite des 2 000 ADA, une petite case affiche l'équivalent USD indicatif au cours du marché (mise à jour automatique), sans paragraphe explicatif. Versement : après confirmation, les équipes gagnantes seront contactées pour leurs adresses de portefeuille ; les récompenses leur seront envoyées dans les 48 heures suivant la session en présentiel. Ce qui reste non publié : noms des jurés, heures et adresse précise à Bakanja. Les deux sessions en ligne sont obligatoires pour le concours, hors bloc récompenses.
 
 Interactions : le lien forum s'ouvre dans un nouvel onglet. Le site ne crée pas le compte et ne demande pas de mot de passe.
 
@@ -406,7 +406,7 @@ Hiérarchie : titre « FAQ », puis chaque question en titre suivie de sa répon
 
 ### Pied de page et contact
 
-L'en-tête et le pied de page partagent le fond `#0033AD`. L'en-tête est une barre rectangulaire : nom, Accueil, menus Programme, Concours, Activités et Informations, petit menu FAQ, bouton de langue, bouton Inscription blanc. Le menu Concours ouvre Concours, Évaluations, Équipes participantes et Résultats.
+L'en-tête et le pied de page partagent le fond `#0033AD`. L'en-tête est une barre rectangulaire : nom, Accueil, menus Programme, Concours, Activités et Informations, petit menu FAQ, bouton de langue, bouton Inscription blanc. Le menu Concours ouvre Concours, Récompenses, Évaluations, Équipes participantes et Résultats.
 
 Le pied de page, sur chaque page publique :
 

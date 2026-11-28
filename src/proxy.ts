@@ -5,7 +5,12 @@ import { applySupabaseSession } from "@/lib/supabase/proxy";
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (pathname === "/media" || pathname.startsWith("/media/")) {
+  if (
+    pathname === "/media" ||
+    pathname.startsWith("/media/") ||
+    pathname === "/api" ||
+    pathname.startsWith("/api/")
+  ) {
     return NextResponse.next();
   }
 

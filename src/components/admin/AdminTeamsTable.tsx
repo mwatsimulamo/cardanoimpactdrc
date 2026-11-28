@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ExternalLink } from "@/components/ExternalLink";
 import { fieldControl, fieldLabel, secondaryLink, supportText, textLink } from "@/components/classes";
@@ -53,15 +54,15 @@ export function AdminTeamsTable({
           />
         </label>
         <div className="flex flex-wrap gap-2">
-          <a className={secondaryLink} href="/fr/admin/exports/membres">
+          <Link className={secondaryLink} href="/fr/admin/exports/membres">
             {dictionary.adminUi.exportMembers}
-          </a>
-          <a className={secondaryLink} href="/fr/admin/exports/equipes">
+          </Link>
+          <Link className={secondaryLink} href="/fr/admin/exports/equipes">
             {dictionary.adminUi.exportTeams}
-          </a>
-          <a className={secondaryLink} href="/fr/admin/exports/articles">
+          </Link>
+          <Link className={secondaryLink} href="/fr/admin/exports/articles">
             {dictionary.adminUi.exportArticles}
-          </a>
+          </Link>
         </div>
       </div>
 

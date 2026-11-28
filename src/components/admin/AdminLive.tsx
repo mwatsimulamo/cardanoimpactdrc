@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { AdminTeamsTable } from "@/components/admin/AdminTeamsTable";
-import { SearchableList } from "@/components/admin/SearchableList";
 import { OriginalImage } from "@/components/OriginalImage";
 import {
   ActivityForm,

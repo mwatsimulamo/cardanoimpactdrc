@@ -16,6 +16,7 @@ import {
   textLink,
 } from "@/components/classes";
 import { MenuSectionScroll } from "@/components/MenuSectionScroll";
+import { SessionIncentivePanel } from "@/components/SessionIncentiveNotice";
 import { StatusMessage } from "@/components/StatusMessage";
 import type { Dictionary } from "@/content/types";
 import { lumaEvents } from "@/lib/luma-events";
@@ -190,6 +191,15 @@ export function RegistrationForm({
             />
           </div>
         </div>
+        <SessionIncentivePanel
+          copy={{
+            amount: dictionary.chrome.sessionIncentiveAmount,
+            unit: dictionary.chrome.sessionIncentiveUnit,
+            headline: dictionary.chrome.sessionIncentiveHeadline,
+            body: dictionary.chrome.sessionIncentiveBody,
+            points: dictionary.chrome.sessionIncentivePoints,
+          }}
+        />
       </section>
 
       <section className="mt-16 border-t border-line pt-12 md:mt-24" aria-labelledby="registration-form">

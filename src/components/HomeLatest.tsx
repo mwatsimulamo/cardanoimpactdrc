@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { EditorialCard, EditorialEmptyCard } from "@/components/EditorialCard";
-import { secondaryLink, sectionLede, sectionTitle, textLink } from "@/components/classes";
+import { secondaryLink, sectionLede, sectionTitle } from "@/components/classes";
 import type { Dictionary } from "@/content/types";
 import { listPublicActivities } from "@/lib/documented-activities";
 import { EDITORIAL_PREVIEW_LIMIT } from "@/lib/editorial-preview";
@@ -90,20 +90,12 @@ export async function HomeLatest({ locale, dictionary }: { locale: Locale; dicti
             })}
           </ul>
         )}
-        {activities.length > 0 ? (
-          <div className="mt-8 flex justify-center">
-            <Link className={secondaryLink} href={localePath(locale, "activites")}>
-              {dictionary.home.seeMoreActivities}
-            </Link>
-          </div>
-        ) : null}
+        <div className="mt-8 flex justify-center">
+          <Link className={secondaryLink} href={localePath(locale, "activites")}>
+            {dictionary.home.seeMoreActivities}
+          </Link>
+        </div>
       </div>
-
-      <p className="mt-8 text-center">
-        <Link className={textLink} href={localePath(locale, "feuille-de-route")}>
-          {dictionary.home.roadmapLink}
-        </Link>
-      </p>
     </section>
   );
 }

@@ -205,12 +205,15 @@ export async function ProgramPresentation({ locale }: { locale: Locale }) {
         <p className={`mt-8 text-[1.0625rem] font-semibold leading-[1.5] text-ink`}>{story.combineTitle}</p>
       </section>
 
-      <section className="mt-16 rounded-xl bg-canvas px-6 py-8 md:mt-20 md:px-8 md:py-10" aria-labelledby="program-next">
+      <section
+        className="mt-16 rounded-xl bg-canvas px-6 py-8 text-center md:mt-20 md:px-8 md:py-10"
+        aria-labelledby="program-next"
+      >
         <h2 id="program-next" className={`${pageTitle} scroll-mt-28 text-pretty`}>
           {story.nextTitle}
         </h2>
-        <p className={`mt-4 max-w-[40rem] ${justifiedText}`}>{story.nextBody}</p>
-        <p className="mt-6">
+        <p className={`mx-auto mt-4 max-w-[40rem] ${justifiedText} md:text-center`}>{story.nextBody}</p>
+        <p className="mt-6 flex justify-center">
           <Link className={primaryLink} href={`${localePath(locale)}#home-phases`}>
             {story.nextCta}
           </Link>

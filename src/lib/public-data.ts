@@ -130,8 +130,8 @@ const faqItems: readonly FaqItem[] = [
       en: "When do the results appear?",
     },
     answer: {
-      fr: "Les équipes sélectionnées, au plus cinq, sont annoncées le 17 décembre 2026. Après la saisie du jury, la page Résultats montre les trois premières places, avec le lien de leur article. Le classeur complet n'apparaît que si les organisateurs le publient. Le jury compte cinq membres. Leurs noms et les notes ne sont pas affichés sur la page.",
-      en: "The selected teams, at most five, are announced on December 17, 2026. After the jury's entry, the Results page shows the first three places, with the link to their article. The complete workbook appears only if the organizers publish it. The jury has five members. Their names and the scores are not shown on the page.",
+      fr: "Jusqu'à cinq équipes sont sélectionnées pour l'atelier. Les équipes gagnantes seront annoncées lors de la session en présentiel du 18 décembre 2026. Après la saisie du jury, la page Résultats montre les trois premières places, avec le lien de leur article. Le classeur complet n'apparaît que si les organisateurs le publient. Le jury compte cinq membres. Leurs noms et les notes ne sont pas affichés sur la page.",
+      en: "Up to five teams are selected for the workshop. The winning teams will be announced at the in-person session on December 18, 2026. After the jury's entry, the Results page shows the first three places, with the link to their article. The complete workbook appears only if the organizers publish it. The jury has five members. Their names and the scores are not shown on the page.",
     },
   },
   {

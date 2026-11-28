@@ -74,6 +74,7 @@ export default async function LocaleLayout({
     navigationLabel: dictionary.chrome.navigation,
     nav: navigation(locale, dictionary),
     programMenu: programMenu(locale, dictionary),
+    competitionMenu: competitionMenu(locale, dictionary),
     activitiesMenu: activitiesMenu(locale, dictionary),
     informationMenu: informationMenu(locale, dictionary),
     register: {
@@ -167,6 +168,18 @@ function programMenu(locale: Locale, dictionary: ReturnType<typeof getDictionary
     { href: `${page}#program-how`, label: dictionary.nav.programHow },
     { href: `${localePath(locale)}#home-phases`, label: dictionary.nav.schedule },
     { href: `${page}#program-contact`, label: dictionary.nav.contact },
+  ];
+}
+
+function competitionMenu(locale: Locale, dictionary: ReturnType<typeof getDictionary>) {
+  const concours = localePath(locale, "concours");
+
+  return [
+    { href: concours, label: dictionary.nav.competition },
+    { href: `${concours}#guide-rewards`, label: dictionary.nav.rewards },
+    { href: localePath(locale, "evaluations"), label: dictionary.nav.evaluation },
+    { href: localePath(locale, "equipes"), label: dictionary.nav.participatingTeams },
+    { href: localePath(locale, "resultats"), label: dictionary.nav.results },
   ];
 }
 

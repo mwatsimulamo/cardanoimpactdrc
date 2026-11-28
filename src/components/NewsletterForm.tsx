@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { fieldControl, fieldLabel, primaryLink, supportText } from "@/components/classes";
+import { fieldControl, fieldLabel, primaryLink } from "@/components/classes";
+import { StatusMessage } from "@/components/StatusMessage";
 import { subscribeNewsletterAction, type NewsletterState } from "@/lib/newsletter-actions";
 import type { Locale } from "@/lib/locales";
 
@@ -49,7 +50,7 @@ export function NewsletterForm({
         <button type="submit" className={primaryLink} disabled={pending}>
           {copy.submit}
         </button>
-        <Notice state={state} copy={copy} light={false} />
+        <Notice state={state} copy={copy} />
       </form>
     );
   }
@@ -81,7 +82,7 @@ export function NewsletterForm({
         <input name="consent" type="checkbox" value="yes" required className="mt-0.5" />
         <span>{copy.consent}</span>
       </label>
-      <Notice state={state} copy={copy} light />
+      <Notice state={state} copy={copy} />
     </form>
   );
 }
@@ -89,11 +90,9 @@ export function NewsletterForm({
 function Notice({
   state,
   copy,
-  light,
 }: {
   state: NewsletterState;
   copy: { saved: string; already: string; invalid: string; missing: string; error: string };
-  light: boolean;
 }) {
   if (!state) {
     return null;
@@ -110,5 +109,11 @@ function Notice({
             ? copy.missing
             : copy.error;
 
-  return <p className={`mt-4 ${supportText} ${light ? "text-white" : ""}`}>{message}</p>;
+  const tone = state === "saved" || state === "already" ? "success" : state === "invalid" ? "warning" : "danger";
+
+  return (
+    <div className="mt-4">
+      <StatusMessage tone={tone}>{message}</StatusMessage>
+    </div>
+  );
 }

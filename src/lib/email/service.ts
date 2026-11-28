@@ -14,6 +14,7 @@ import {
 import { deliverWithResend } from "@/lib/email/mailer";
 import {
   campaignMail,
+  cleanMailFirstName,
   leaderRegistrationMail,
   memberRegistrationMail,
   newsletterConfirmMail,
@@ -93,8 +94,8 @@ export async function notifyRegisteredTeam(input: {
     return;
   }
 
-  const code = input.accessCode && input.accessCode.length > 0 ? input.accessCode : await readLeaderCode(input.teamId);
-  const leaderName = `${leader.given_name} ${leader.family_name}`.trim();
+  const accessCode =
+    input.accessCode && input.accessCode.length > 0 ? input.accessCode : await readLeaderCode(input.teamId);
   const subject = registrationSubject(input.locale, team.data.name);
   const campaign = await insertCampaign({
     kind: "registration",
@@ -114,11 +115,8 @@ export async function notifyRegisteredTeam(input: {
   }));
 
   await enqueue(campaign, people, (person) => registrationKey(input.teamId, person.email));
-  await sendQueued(campaign, {
-    leader: code
-      ? leaderRegistrationMail({ locale: input.locale, teamName: team.data.name, accessCode: code })
-      : null,
-    member: memberRegistrationMail({ locale: input.locale, teamName: team.data.name, leaderName }),
+  await dispatchCampaign(campaign, false, undefined, {
+    accessCodeByTeamId: accessCode ? new Map([[input.teamId, accessCode]]) : undefined,
   });
 }
 
@@ -280,16 +278,7 @@ export async function sendAdminCampaign(input: {
   }
 
   await enqueue(campaign, recipients, (person) => scopedMailKey(`${input.kind}:${campaign}`, person.email));
-  return sendPlain(
-    campaign,
-    campaignMail({
-      locale: input.locale,
-      subject: input.subject,
-      body: input.body,
-      publicPath: input.publicPath,
-      kind: input.kind,
-    }),
-  );
+  return dispatchCampaign(campaign, false);
 }
 
 export async function retryFailedDeliveries(): Promise<MailBatch> {
@@ -562,21 +551,15 @@ async function enqueue(campaignId: string, people: readonly MailRecipient[], key
   }
 }
 
-async function sendQueued(
-  campaignId: string,
-  texts: { leader: MailBody | null; member: MailBody },
-): Promise<MailBatch> {
-  return dispatchCampaign(campaignId, false, texts);
-}
-
 async function sendPlain(campaignId: string, mail: MailBody): Promise<MailBatch> {
-  return dispatchCampaign(campaignId, false, { leader: mail, member: mail, plain: mail });
+  return dispatchCampaign(campaignId, false, mail);
 }
 
 async function dispatchCampaign(
   campaignId: string,
   includeFailed: boolean,
-  texts?: { leader: MailBody | null; member: MailBody; plain?: MailBody },
+  sharedMail?: MailBody,
+  options?: { accessCodeByTeamId?: Map<string, string> },
 ): Promise<MailBatch & { stopped?: boolean }> {
   const supabase = createServiceRoleSupabaseClient();
   const campaign = await supabase.from("email_campaigns").select("id,kind,subject,body_note,public_path,locale").eq("id", campaignId).maybeSingle();
@@ -596,11 +579,17 @@ async function dispatchCampaign(
     return { sent: 0, failed: 0, remaining: 0, availability: classify(pending.error), stopped: true };
   }
 
+  const rows = (pending.data ?? []) as DeliveryRow[];
+  const teamEmails = rows.filter((row) => row.audience === "leader" || row.audience === "member").map((row) => row.recipient_email);
+  const firstNames = sharedMail ? new Map<string, string>() : await lookupTeamGivenNames(teamEmails);
+
   let sent = 0;
   let failed = 0;
   let stopped = false;
-  for (const row of (pending.data ?? []) as DeliveryRow[]) {
-    const mail = await textFor(campaign.data as CampaignRow, row, texts);
+  for (const row of rows) {
+    const mail =
+      sharedMail ??
+      (await textFor(campaign.data as CampaignRow, row, firstNames.get(row.recipient_email) ?? null, options));
     if (!mail) {
       await mark(row, { status: "failed", error: "code_unavailable" });
       failed += 1;
@@ -637,38 +626,87 @@ async function dispatchCampaign(
   return { sent, failed, remaining: left.count ?? 0, availability: "ok", stopped };
 }
 
+async function lookupTeamGivenNames(emails: readonly string[]): Promise<Map<string, string>> {
+  const unique = [...new Set(emails.map((email) => email.trim().toLowerCase()).filter((email) => email.length > 0))];
+  const names = new Map<string, string>();
+  if (unique.length === 0) {
+    return names;
+  }
+
+  const supabase = createServiceRoleSupabaseClient();
+  const result = await supabase
+    .from("team_members")
+    .select("email,given_name")
+    .in("email", unique)
+    .is("left_at", null)
+    .limit(unique.length * 2);
+  if (classify(result.error) !== "ok") {
+    return names;
+  }
+
+  for (const row of result.data ?? []) {
+    const first = cleanMailFirstName(row.given_name);
+    if (first) {
+      names.set(row.email, first);
+    }
+  }
+
+  return names;
+}
+
+async function lookupTeamLeaderName(teamId: string | null, locale: Locale): Promise<string> {
+  const fallback = locale === "en" ? "the team leader" : "le responsable";
+  if (!teamId) {
+    return fallback;
+  }
+
+  const supabase = createServiceRoleSupabaseClient();
+  const result = await supabase
+    .from("team_members")
+    .select("given_name,family_name")
+    .eq("team_id", teamId)
+    .eq("member_role", "leader")
+    .is("left_at", null)
+    .maybeSingle();
+  if (classify(result.error) !== "ok" || !result.data) {
+    return fallback;
+  }
+
+  const full = `${result.data.given_name} ${result.data.family_name}`.trim();
+  return full.length > 0 ? full : fallback;
+}
+
 async function textFor(
   campaign: CampaignRow,
   row: DeliveryRow,
-  provided?: { leader: MailBody | null; member: MailBody; plain?: MailBody },
+  firstName: string | null,
+  options?: { accessCodeByTeamId?: Map<string, string> },
 ): Promise<MailBody | null> {
-  if (provided?.plain) {
-    return provided.plain;
-  }
+  const teamFirstName = row.audience === "subscriber" ? null : firstName;
 
   if (campaign.kind === "registration") {
     const teamName = campaign.body_note;
     if (row.audience === "leader") {
-      if (provided?.leader) {
-        return provided.leader;
-      }
-
-      const code = row.team_id ? await readLeaderCode(row.team_id) : null;
+      const code =
+        (row.team_id ? options?.accessCodeByTeamId?.get(row.team_id) : undefined) ??
+        (row.team_id ? await readLeaderCode(row.team_id) : null);
       if (!code) {
         return null;
       }
 
-      return leaderRegistrationMail({ locale: campaign.locale, teamName, accessCode: code });
-    }
-
-    if (provided?.member) {
-      return provided.member;
+      return leaderRegistrationMail({
+        locale: campaign.locale,
+        teamName,
+        accessCode: code,
+        firstName: teamFirstName,
+      });
     }
 
     return memberRegistrationMail({
       locale: campaign.locale,
       teamName,
-      leaderName: campaign.locale === "en" ? "the team leader" : "le responsable",
+      leaderName: await lookupTeamLeaderName(row.team_id, campaign.locale),
+      firstName: teamFirstName,
     });
   }
 
@@ -692,6 +730,7 @@ async function textFor(
     body: campaign.body_note,
     publicPath: campaign.public_path,
     kind: campaign.kind === "publication" ? "publication" : "campaign",
+    firstName: teamFirstName,
   });
 }
 

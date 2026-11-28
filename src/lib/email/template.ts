@@ -2,6 +2,7 @@ import "server-only";
 
 import { canonicalOrigin } from "@/lib/metadata";
 import type { Locale } from "@/lib/locales";
+import { getWhatsappInvitationUrl, organizerEmail, organizerXUrl } from "@/lib/public-contact";
 
 export const mailLogoUrl = `${canonicalOrigin}/brand/logo.png`;
 
@@ -23,16 +24,22 @@ export type MailContent = {
   unsubscribeUrl?: string;
   closing?: string;
   serif?: boolean;
-  /** Affiche le logo en tête seulement si true. Par défaut : non. */
+  /** Affiche le logo en tête seulement si true. Par défaut : non (D-41). */
   headerLogo?: boolean;
+  /** Mise en page plus aérée et lisible. */
+  spotlight?: boolean;
   organization?: string;
   unsubscribeLead?: string;
 };
 
-const SIGNATURE_WIDTH = 56;
-const SIGNATURE_HEIGHT = 69;
+const SIGNATURE_WIDTH = 48;
+const SIGNATURE_HEIGHT = 59;
 const SANS = "Arial,Helvetica,sans-serif";
-const SERIF = "Times New Roman,Times,serif";
+const SERIF = "Georgia,Times New Roman,Times,serif";
+const BLUE = "#0033AD";
+const INK = "#0b1b3a";
+const MUTED = "#5c6b82";
+const CANVAS = "#0f172a";
 
 export function renderMail(content: MailContent): MailBody {
   const voice = content.locale === "en" ? englishVoice : frenchVoice;
@@ -47,15 +54,21 @@ export function renderMail(content: MailContent): MailBody {
 const frenchVoice = {
   team: "Cardano Impact DR Congo Team",
   fallback: "Si le bouton ne s'affiche pas, ouvrez cette adresse :",
-  unsubscribeLead: "Vous pouvez vous désinscrire à tout moment à partir de ce lien :",
+  unsubscribeLead: "Vous pouvez vous désinscrire à tout moment :",
   unsubscribeLabel: "Se désinscrire",
+  followX: "Suivez-nous sur X",
+  joinWhatsapp: "Rejoindre notre groupe WhatsApp",
+  writeUs: "Nous écrire",
 };
 
 const englishVoice = {
   team: "Cardano Impact DR Congo Team",
   fallback: "If the button does not appear, open this address:",
-  unsubscribeLead: "You can unsubscribe at any time from this link:",
+  unsubscribeLead: "You can unsubscribe at any time:",
   unsubscribeLabel: "Unsubscribe",
+  followX: "Follow us on X",
+  joinWhatsapp: "Join our WhatsApp Group",
+  writeUs: "Email us",
 };
 
 function plainText(
@@ -109,64 +122,54 @@ function htmlDocument(
   unsubscribeUrl: string | undefined,
 ): string {
   const font = content.serif ? SERIF : SANS;
+  const spotlight = content.spotlight === true;
+  const bodySize = spotlight ? "17px" : "16px";
+  const headingSize = spotlight ? "26px" : "22px";
+  const padX = spotlight ? "40px" : "32px";
   const paragraphs = content.paragraphs
     .map(
       (paragraph) =>
-        `<p style="margin:0 0 16px;font-family:${font};font-size:16px;line-height:1.6;color:#1b2430;">${richText(paragraph)}</p>`,
+        `<p style="margin:0 0 18px;font-family:${font};font-size:${bodySize};line-height:1.7;color:${INK};">${richText(paragraph)}</p>`,
     )
     .join("");
   const notes = (content.notes ?? [])
     .map(
       (note) =>
-        `<p style="margin:0 0 12px;font-family:${font};font-size:15px;line-height:1.55;color:#3d4a5c;">${richText(note)}</p>`,
+        `<p style="margin:0 0 12px;font-family:${font};font-size:15px;line-height:1.6;color:${MUTED};">${richText(note)}</p>`,
     )
     .join("");
   const details = (content.details ?? [])
     .map(
       (detail) =>
-        `<p style="margin:0 0 4px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.4;color:#5c6b82;">${escapeHtml(detail.label)}</p><p style="margin:0;font-family:Consolas,Courier New,monospace;font-size:20px;line-height:1.4;font-weight:bold;letter-spacing:0.08em;color:#0b1b3a;">${escapeHtml(detail.value)}</p>`,
+        `<p style="margin:0 0 6px;font-family:${SANS};font-size:13px;line-height:1.4;color:${MUTED};letter-spacing:0.02em;">${escapeHtml(detail.label)}</p><p style="margin:0;font-family:Consolas,Courier New,monospace;font-size:22px;line-height:1.35;font-weight:bold;letter-spacing:0.1em;color:${INK};">${escapeHtml(detail.value)}</p>`,
     )
     .join("");
   const detailBlock =
     details.length > 0
-      ? `<tr><td style="padding:0 24px 8px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f6f8;"><tr><td style="padding:16px 18px;">${details}</td></tr></table></td></tr>`
+      ? `<tr><td style="padding:8px ${padX} 8px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f1f5f9;border-radius:8px;"><tr><td style="padding:20px 22px;">${details}</td></tr></table></td></tr>`
       : "";
-  const noteBlock = notes.length > 0 ? `<tr><td style="padding:8px 24px 0;">${notes}</td></tr>` : "";
+  const noteBlock = notes.length > 0 ? `<tr><td style="padding:4px ${padX} 0;">${notes}</td></tr>` : "";
   const actionBlock = action
-    ? `<tr><td style="padding:8px 24px 0;">${button(action.label, action.href, font)}${fallbackLine(voice.fallback, action.href, font)}</td></tr>`
+    ? `<tr><td style="padding:20px ${padX} 0;">${button(action.label, action.href, font)}${fallbackLine(voice.fallback, action.href, font)}</td></tr>`
     : "";
   const closingBlock = content.closing
-    ? `<tr><td style="padding:16px 24px 0;"><p style="margin:0;font-family:${font};font-size:16px;line-height:1.6;color:#1b2430;">${richText(content.closing)}</p></td></tr>`
+    ? `<tr><td style="padding:28px ${padX} 0;"><p style="margin:0;font-family:${font};font-size:${bodySize};line-height:1.7;color:${INK};">${richText(content.closing)}</p></td></tr>`
     : "";
   const extraBlock =
     extraLinks.length > 0
-      ? `<tr><td style="padding:12px 24px 0;">${extraLinks
+      ? `<tr><td style="padding:16px ${padX} 0;">${extraLinks
           .map(
             (link) =>
-              `<p style="margin:0 0 8px;font-family:${font};font-size:14px;line-height:1.5;"><a href="${escapeHtml(link.href)}" style="color:#0033AD;">${escapeHtml(link.label)}</a></p>`,
+              `<p style="margin:0 0 8px;font-family:${font};font-size:14px;line-height:1.5;"><a href="${escapeHtml(link.href)}" style="color:${BLUE};">${escapeHtml(link.label)}</a></p>`,
           )
           .join("")}</td></tr>`
       : "";
-  const unsubscribeLead = content.unsubscribeLead ?? voice.unsubscribeLead;
-  const unsubscribeBlock = unsubscribeUrl
-    ? `<tr><td style="padding:20px 24px 0;"><p style="margin:0;font-family:${font};font-size:14px;line-height:1.5;color:#3d4a5c;">${escapeHtml(unsubscribeLead)} <a href="${escapeHtml(unsubscribeUrl)}" style="color:#0033AD;font-weight:bold;">${escapeHtml(voice.unsubscribeLabel)}</a></p></td></tr>`
-    : "";
   const headerLogo =
     content.headerLogo === true
-      ? `<tr><td style="padding:28px 24px 8px;">
-<img src="${mailLogoUrl}" width="80" height="98" alt="Cardano Impact DR Congo" style="display:block;border:0;outline:none;text-decoration:none;width:80px;height:98px;">
+      ? `<tr><td style="padding:28px ${padX} 0;">
+<img src="${mailLogoUrl}" width="72" height="88" alt="" style="display:block;border:0;outline:none;text-decoration:none;width:72px;height:88px;">
 </td></tr>`
       : "";
-  const organization = content.organization
-    ? `<p style="margin:4px 0 0;font-family:${font};font-size:14px;line-height:1.4;color:#3d4a5c;">${escapeHtml(content.organization)}</p>`
-    : "";
-  const signature = `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-<td valign="middle" style="padding:0 14px 0 0;"><img src="${mailLogoUrl}" width="${SIGNATURE_WIDTH}" height="${SIGNATURE_HEIGHT}" alt="" style="display:block;border:0;outline:none;text-decoration:none;width:${SIGNATURE_WIDTH}px;height:${SIGNATURE_HEIGHT}px;"></td>
-<td valign="middle">
-<p style="margin:0;font-family:${font};font-size:15px;line-height:1.4;font-weight:bold;color:#0b1b3a;">${escapeHtml(voice.team)}</p>
-${organization}
-<p style="margin:4px 0 0;font-family:${font};font-size:14px;line-height:1.5;"><a href="${canonicalOrigin}" style="color:#0033AD;text-decoration:underline;">${canonicalOrigin.replace(/^https:\/\//, "")}</a></p>
-</td></tr></table>`;
 
   return `<!DOCTYPE html>
 <html lang="${content.locale}">
@@ -175,23 +178,15 @@ ${organization}
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escapeHtml(content.heading)}</title>
 </head>
-<body style="margin:0;padding:0;background:#f4f6f8;">
+<body style="margin:0;padding:0;background:${CANVAS};">
 <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${escapeHtml(content.preheader)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background:#f4f6f8;">
-<tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#ffffff;">
-<tr><td style="padding:0;font-size:0;line-height:0;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr>
-<td width="78%" height="4" bgcolor="#0033AD" style="background:#0033AD;font-size:0;line-height:0;">&nbsp;</td>
-<td width="14%" height="4" bgcolor="#F7D117" style="background:#F7D117;font-size:0;line-height:0;">&nbsp;</td>
-<td width="8%" height="4" bgcolor="#CE1126" style="background:#CE1126;font-size:0;line-height:0;">&nbsp;</td>
-</tr>
-</table>
-</td></tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background:${CANVAS};">
+<tr><td align="center" style="padding:32px 12px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:4px;overflow:hidden;">
+<tr><td style="padding:0;font-size:0;line-height:0;background:${BLUE};height:6px;line-height:6px;">&nbsp;</td></tr>
 ${headerLogo}
-<tr><td style="padding:28px 24px 0;">
-<h1 style="margin:0 0 16px;font-family:${font};font-size:22px;line-height:1.35;font-weight:bold;color:#0b1b3a;">${escapeHtml(content.heading)}</h1>
+<tr><td style="padding:${spotlight ? "40px" : "32px"} ${padX} 0;">
+<p style="margin:0 0 ${spotlight ? "20px" : "16px"};font-family:${font};font-size:${headingSize};line-height:1.35;font-weight:bold;color:${INK};">${escapeHtml(content.heading)}</p>
 ${paragraphs}
 </td></tr>
 ${detailBlock}
@@ -199,11 +194,10 @@ ${noteBlock}
 ${actionBlock}
 ${closingBlock}
 ${extraBlock}
-<tr><td style="padding:24px 24px 8px;">
-${signature}
+<tr><td style="padding:36px ${padX} 0;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-top:1px solid #e2e8f0;font-size:0;line-height:0;height:1px;">&nbsp;</td></tr></table>
 </td></tr>
-${unsubscribeBlock}
-<tr><td style="padding:0 0 28px;"></td></tr>
+${footerBlock(content, voice, unsubscribeUrl, font)}
 </table>
 </td></tr>
 </table>
@@ -211,19 +205,63 @@ ${unsubscribeBlock}
 </html>`;
 }
 
+function footerBlock(
+  content: MailContent,
+  voice: typeof frenchVoice,
+  unsubscribeUrl: string | undefined,
+  font: string,
+): string {
+  const organization = content.organization
+    ? `<p style="margin:4px 0 0;font-family:${font};font-size:13px;line-height:1.4;color:#94a3b8;">${escapeHtml(content.organization)}</p>`
+    : "";
+  const whatsapp = getWhatsappInvitationUrl();
+  const channels = [
+    `<a href="${escapeHtml(organizerXUrl)}" style="color:#cbd5e1;text-decoration:none;">${escapeHtml(voice.followX)}</a>`,
+    whatsapp
+      ? `<a href="${escapeHtml(whatsapp)}" style="color:#cbd5e1;text-decoration:none;">${escapeHtml(voice.joinWhatsapp)}</a>`
+      : null,
+    `<a href="mailto:${escapeHtml(organizerEmail)}" style="color:#cbd5e1;text-decoration:none;">${escapeHtml(voice.writeUs)}</a>`,
+  ]
+    .filter((item): item is string => Boolean(item))
+    .join(`<span style="color:#64748b;"> · </span>`);
+
+  const unsubscribeLead = content.unsubscribeLead ?? voice.unsubscribeLead;
+  const unsubscribe = unsubscribeUrl
+    ? `<p style="margin:16px 0 0;font-family:${font};font-size:12px;line-height:1.5;color:#94a3b8;">${escapeHtml(unsubscribeLead)} <a href="${escapeHtml(unsubscribeUrl)}" style="color:#e2e8f0;font-weight:bold;text-decoration:underline;">${escapeHtml(voice.unsubscribeLabel)}</a></p>`
+    : "";
+
+  return `<tr><td style="padding:0;background:${INK};">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td style="padding:28px 36px 12px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td valign="middle" style="padding:0 14px 0 0;"><img src="${mailLogoUrl}" width="${SIGNATURE_WIDTH}" height="${SIGNATURE_HEIGHT}" alt="" style="display:block;border:0;outline:none;text-decoration:none;width:${SIGNATURE_WIDTH}px;height:${SIGNATURE_HEIGHT}px;"></td>
+<td valign="middle">
+<p style="margin:0;font-family:${font};font-size:15px;line-height:1.4;font-weight:bold;color:#ffffff;">${escapeHtml(voice.team)}</p>
+${organization}
+<p style="margin:6px 0 0;font-family:${font};font-size:13px;line-height:1.5;"><a href="${canonicalOrigin}" style="color:#93c5fd;text-decoration:underline;">${canonicalOrigin.replace(/^https:\/\//, "")}</a></p>
+</td></tr></table>
+</td></tr>
+<tr><td style="padding:8px 36px 28px;">
+<p style="margin:0;font-family:${font};font-size:12px;line-height:1.6;color:#94a3b8;">${channels}</p>
+${unsubscribe}
+</td></tr>
+</table>
+</td></tr>`;
+}
+
 function button(label: string, href: string, font: string): string {
   const safe = escapeHtml(href);
   const text = escapeHtml(label);
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0">
-<tr><td align="center" bgcolor="#0033AD" style="background:#0033AD;border-radius:4px;">
-<a href="${safe}" style="display:inline-block;padding:12px 22px;font-family:${font};font-size:16px;line-height:1.2;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:4px;"><span style="color:#ffffff;">${text}</span></a>
+<tr><td align="center" bgcolor="${BLUE}" style="background:${BLUE};border-radius:6px;">
+<a href="${safe}" style="display:inline-block;padding:14px 28px;font-family:${font};font-size:16px;line-height:1.2;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:6px;"><span style="color:#ffffff;">${text}</span></a>
 </td></tr>
 </table>`;
 }
 
 function fallbackLine(label: string, href: string, font: string): string {
   const safe = escapeHtml(href);
-  return `<p style="margin:10px 0 0;font-family:${font};font-size:13px;line-height:1.5;color:#5c6b82;">${escapeHtml(label)} <a href="${safe}" style="color:#0033AD;word-break:break-all;">${safe}</a></p>`;
+  return `<p style="margin:14px 0 0;font-family:${font};font-size:12px;line-height:1.5;color:${MUTED};">${escapeHtml(label)} <a href="${safe}" style="color:${BLUE};word-break:break-all;">${safe}</a></p>`;
 }
 
 function richText(value: string): string {

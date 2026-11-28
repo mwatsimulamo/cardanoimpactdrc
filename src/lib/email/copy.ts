@@ -7,21 +7,43 @@ import { renderMail, type MailBody } from "@/lib/email/template";
 
 const origin = canonicalOrigin;
 
-function greeting(locale: Locale): string {
-  return locale === "en" ? "Hello," : "Salut,";
+/** First name for team greetings. Empty / invalid → generic Salut, / Hello, */
+export function cleanMailFirstName(value?: string | null): string | null {
+  const trimmed = (value ?? "").trim().replace(/\s+/g, " ");
+  if (trimmed.length < 1 || trimmed.length > 40) {
+    return null;
+  }
+
+  const first = trimmed.split(" ")[0] ?? "";
+  if (!/^[\p{L}\p{M}'’-]+$/u.test(first)) {
+    return null;
+  }
+
+  return first;
+}
+
+export function greeting(locale: Locale, firstName?: string | null): string {
+  const name = cleanMailFirstName(firstName);
+  if (locale === "en") {
+    return name ? `Hello ${name},` : "Hello,";
+  }
+
+  return name ? `Salut ${name},` : "Salut,";
 }
 
 export function leaderRegistrationMail(input: {
   locale: Locale;
   teamName: string;
   accessCode: string;
+  firstName?: string | null;
 }): MailBody {
   const space = `${origin}/${input.locale}/equipe`;
   if (input.locale === "en") {
     return renderMail({
       locale: "en",
+      spotlight: true,
       preheader: `Your team ${input.teamName} is registered. Keep your access code.`,
-      heading: greeting("en"),
+      heading: greeting("en", input.firstName),
       paragraphs: [
         `Your team ${input.teamName} is now registered for the research competition.`,
         "Welcome — we look forward to the ideas and research your team will bring.",
@@ -35,8 +57,9 @@ export function leaderRegistrationMail(input: {
 
   return renderMail({
     locale: "fr",
+    spotlight: true,
     preheader: `L'équipe ${input.teamName} est enregistrée. Conservez le code d'accès.`,
-    heading: greeting("fr"),
+    heading: greeting("fr", input.firstName),
     paragraphs: [
       `L'équipe ${input.teamName} est maintenant enregistrée pour le concours de recherche.`,
       "Bienvenue — nous avons hâte de découvrir les idées et les travaux que votre équipe apportera.",
@@ -52,13 +75,15 @@ export function memberRegistrationMail(input: {
   locale: Locale;
   teamName: string;
   leaderName: string;
+  firstName?: string | null;
 }): MailBody {
   const program = `${origin}/${input.locale}/programme`;
   if (input.locale === "en") {
     return renderMail({
       locale: "en",
+      spotlight: true,
       preheader: `You are registered with the team ${input.teamName}.`,
-      heading: greeting("en"),
+      heading: greeting("en", input.firstName),
       paragraphs: [
         `You are confirmed as a member of the team ${input.teamName}.`,
         `Your team leader is ${input.leaderName}. The access code stays with the team leader.`,
@@ -71,8 +96,9 @@ export function memberRegistrationMail(input: {
 
   return renderMail({
     locale: "fr",
+    spotlight: true,
     preheader: `Votre place dans l'équipe ${input.teamName} est confirmée.`,
-    heading: greeting("fr"),
+    heading: greeting("fr", input.firstName),
     paragraphs: [
       `Votre inscription comme membre de l'équipe ${input.teamName} est confirmée.`,
       `Le responsable de l'équipe est ${input.leaderName}. Le code d'accès reste auprès du responsable.`,
@@ -89,30 +115,32 @@ export function newsletterConfirmMail(input: { locale: Locale; unsubscribeUrl: s
     return renderMail({
       locale: "en",
       serif: true,
+      spotlight: true,
       unsubscribeUrl: input.unsubscribeUrl,
       preheader: "Your subscription is confirmed. You will receive news about the program.",
       heading: greeting("en"),
       paragraphs: [
-        "Thank you for subscribing. You will now receive updates on the program: progress, activities, research and published results.",
-        "We look forward to keeping you informed along the way.",
+        "Thank you for subscribing to the Cardano Impact DR Congo newsletter.",
+        "You will now receive updates on the program: progress, activities, research and published results.",
       ],
       action: { label: "Visit the website", href: home },
-      closing: "Thank you for your interest,",
+      closing: "See you soon,",
     });
   }
 
   return renderMail({
     locale: "fr",
     serif: true,
+    spotlight: true,
     unsubscribeUrl: input.unsubscribeUrl,
     preheader: "Votre inscription est confirmée. Vous recevrez les nouvelles du programme.",
     heading: greeting("fr"),
     paragraphs: [
-      "Merci pour votre inscription. Vous recevrez désormais des nouvelles du programme : avancées, activités, recherches et résultats publiés.",
-      "Nous serons heureux de vous tenir informé au fil du parcours.",
+      "Merci pour votre inscription à la lettre d'information de Cardano Impact DR Congo.",
+      "Vous recevrez désormais des nouvelles du programme : avancées, activités, recherches et résultats publiés.",
     ],
     action: { label: "Visiter le site", href: home },
-    closing: "Merci de votre intérêt,",
+    closing: "À bientôt,",
   });
 }
 
@@ -122,15 +150,16 @@ export function campaignMail(input: {
   body: string;
   publicPath: string | null;
   kind?: "campaign" | "publication";
+  firstName?: string | null;
 }): MailBody {
   const parsed = splitCta(input.body);
   const action = actionFor(input.locale, input.publicPath, parsed.label);
-  const sibling = siblingLink(input.locale, input.publicPath);
+  const isPublication = input.kind === "publication";
   const paragraphs = parsed.message
     .split(/\n{2,}/)
     .map((part) => part.trim())
     .filter((part) => part.length > 0);
-  if (input.kind === "publication") {
+  if (isPublication) {
     const lead = publicationLead(input.locale, input.publicPath);
     if (lead) {
       paragraphs.unshift(lead);
@@ -140,11 +169,11 @@ export function campaignMail(input: {
   return renderMail({
     locale: input.locale,
     preheader: input.subject,
-    heading: greeting(input.locale),
+    heading: greeting(input.locale, input.firstName),
     paragraphs,
     action,
-    extraLinks: sibling ? [sibling] : [],
-    closing: input.locale === "en" ? "Best regards," : "Cordialement,",
+    spotlight: true,
+    closing: input.locale === "en" ? "See you soon," : "À bientôt,",
   });
 }
 
@@ -162,25 +191,26 @@ export function audienceOf(person: MailRecipient): MailRecipient["audience"] {
 
 function publicationLead(locale: Locale, publicPath: string | null): string {
   const english = locale === "en";
+  const site = "Cardano Impact DR Congo";
   if (publicPath?.includes("/activites")) {
     return english
-      ? "A new activity has just been published. You are invited to discover it and follow the next steps of the program."
-      : "Une nouvelle activité vient d'être publiée. Nous vous invitons à la découvrir et à suivre la suite du programme.";
+      ? `A new activity has been published on the ${site} website.`
+      : `Une nouvelle activité a été publiée sur le site ${site}.`;
   }
   if (publicPath?.includes("/resultats")) {
     return english
-      ? "The competition results are now available. You can view the published ranking and the full details on the website."
-      : "Les résultats du concours sont maintenant disponibles. Vous pouvez consulter le classement publié et le détail sur le site.";
+      ? `The competition results have been published on the ${site} website.`
+      : `Les résultats du concours ont été publiés sur le site ${site}.`;
   }
   if (publicPath?.includes("/annonces")) {
     return english
-      ? "A new announcement has just been published. Here is what you need to know."
-      : "Une nouvelle annonce vient d'être publiée. Voici ce qu'il faut retenir.";
+      ? `A new announcement has been published on the ${site} website.`
+      : `Une nouvelle annonce a été publiée sur le site ${site}.`;
   }
 
   return english
-    ? "A new update is available on the website. You are invited to read it."
-    : "Une nouvelle information est disponible sur le site. Nous vous invitons à en prendre connaissance.";
+    ? `A new update has been published on the ${site} website.`
+    : `Une nouvelle information a été publiée sur le site ${site}.`;
 }
 
 function actionFor(
@@ -200,7 +230,7 @@ function actionFor(
     return { label: locale === "en" ? "Read the announcement" : "Lire l'annonce", href };
   }
   if (publicPath.includes("/activites")) {
-    return { label: locale === "en" ? "Discover the activity" : "Découvrir l'activité", href };
+    return { label: locale === "en" ? "Read the activity" : "Lire l'activité", href };
   }
   if (publicPath.includes("/resultats")) {
     return { label: locale === "en" ? "View the results" : "Consulter les résultats", href };
@@ -216,30 +246,4 @@ function splitCta(body: string): { message: string; label: string | null } {
   }
 
   return { message: body.slice(0, match.index).trimEnd(), label: match[1].trim() };
-}
-
-function siblingLink(locale: Locale, publicPath: string | null): { label: string; href: string } | null {
-  if (!publicPath) {
-    return null;
-  }
-
-  const sibling = publicPath.startsWith("/fr")
-    ? publicPath.replace(/^\/fr(?=\/|$)/, "/en")
-    : publicPath.startsWith("/en")
-      ? publicPath.replace(/^\/en(?=\/|$)/, "/fr")
-      : null;
-  if (!sibling || sibling === publicPath) {
-    return null;
-  }
-
-  const siblingIsEnglish = sibling.startsWith("/en");
-  const label =
-    locale === "en"
-      ? siblingIsEnglish
-        ? "Read this page in English"
-        : "Read this page in French"
-      : siblingIsEnglish
-        ? "Lire cette page en anglais"
-        : "Lire cette page en français";
-  return { label, href: `${origin}${sibling}` };
 }

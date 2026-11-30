@@ -197,8 +197,8 @@ export const fr = {
     },
     workshop_signup: {
       title: "Inscriptions à la session en présentiel",
-      when: "Du 30 novembre au 17 décembre 2026",
-      body: "Inscriptions à la session en présentiel, du 30 novembre au 17 décembre 2026.",
+      when: "Du 10 au 17 décembre 2026",
+      body: "Inscriptions à la session en présentiel, du 10 au 17 décembre 2026.",
     },
     teams: {
       title: "Formation des équipes du concours",
@@ -369,7 +369,7 @@ export const fr = {
       training:
         "Aucun compte Cardano Forum n'est requis pour participer aux sessions de formation en ligne des 30 novembre et 1er décembre 2026. L'heure et le lien de connexion ne sont pas publiés.",
       workshop_signup:
-        "Les inscriptions à la session en présentiel se font sur Luma, du 30 novembre au 17 décembre 2026, seulement lorsque les organisateurs ouvrent cette étape.",
+        "Les inscriptions à la session en présentiel se font sur Luma, du 10 au 17 décembre 2026, seulement lorsque les organisateurs ouvrent cette étape.",
       teams:
         "Chaque équipe compte de 3 à 5 membres, avec un responsable principal. Un adjoint est facultatif. Une personne ne participe qu'à une équipe. Le formulaire s'ouvre seulement lorsque les organisateurs ouvrent l'étape du 1er au 5 décembre 2026.",
       competition:

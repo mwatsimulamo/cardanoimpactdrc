@@ -32,7 +32,7 @@ export type PublishedRoadmapPhase = {
 const planned: Record<PhaseKey, { start: string; end: string }> = {
   sessions_signup: { start: "2026-11-13", end: "2026-11-30" },
   training: { start: "2026-11-30", end: "2026-12-01" },
-  workshop_signup: { start: "2026-11-30", end: "2026-12-17" },
+  workshop_signup: { start: "2026-12-10", end: "2026-12-17" },
   teams: { start: "2026-12-01", end: "2026-12-05" },
   competition: { start: "2026-12-06", end: "2026-12-15" },
   jury: { start: "2026-12-16", end: "2026-12-17" },

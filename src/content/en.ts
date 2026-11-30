@@ -197,8 +197,8 @@ export const en = {
     },
     workshop_signup: {
       title: "Registration for the in-person session",
-      when: "November 30 – December 17, 2026",
-      body: "Registration for the in-person session, from November 30 to December 17, 2026.",
+      when: "December 10–17, 2026",
+      body: "Registration for the in-person session, from December 10 to December 17, 2026.",
     },
     teams: {
       title: "Competition team formation",
@@ -369,7 +369,7 @@ export const en = {
       training:
         "No Cardano Forum account is required to take part in the online training sessions on November 30 and December 1, 2026. The time and the meeting link are not published.",
       workshop_signup:
-        "Registration for the in-person session is on Luma, from November 30 to December 17, 2026, only when the organizers open that stage.",
+        "Registration for the in-person session is on Luma, from December 10 to December 17, 2026, only when the organizers open that stage.",
       teams:
         "Each team has 3 to 5 members and one principal leader. An assistant is optional. A person joins only one team. The form opens only when the organizers open the December 1–5, 2026 stage.",
       competition:

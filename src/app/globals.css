@@ -586,9 +586,22 @@ body {
 
 .article-body img {
   display: block;
-  width: 100%;
+  width: auto;
   max-width: 100%;
+  max-height: 22rem;
   height: auto;
-  margin: 1.75rem 0;
+  margin: 1.5rem auto;
+  border-radius: 0.75rem;
+  object-fit: contain;
   background: rgb(18 36 74 / 92%);
+}
+
+.reading .article-body img {
+  background: #f4f7fb;
+}
+
+@media (min-width: 768px) {
+  .article-body img {
+    max-height: 26rem;
+  }
 }

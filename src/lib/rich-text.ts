@@ -120,6 +120,26 @@ export function cardCoverImage(coverSrc: string | null | undefined, richText: st
   return firstRichImage(richText);
 }
 
+/**
+ * Sépare la première image du corps pour l'afficher en hero sans la doubler
+ * dans le texte (annonces / activités à l'ouverture).
+ */
+export function splitRichHero(value: string): { heroSrc: string | null; body: string } {
+  const html = sanitizeRichText(value);
+  const match = /<img\b[^>]*\ssrc\s*=\s*(?:"([^"]+)"|'([^']+)')[^>]*>/i.exec(html);
+  if (!match) {
+    return { heroSrc: null, body: value };
+  }
+
+  const src = (match[1] ?? match[2] ?? "").replace(/\s+/g, "").trim();
+  if (!IMAGE_SRC.test(src)) {
+    return { heroSrc: null, body: value };
+  }
+
+  const body = html.replace(match[0], "").replace(/^(?:<p>\s*<\/p>\s*)+/i, "").trim();
+  return { heroSrc: src, body };
+}
+
 function readAlign(attrs: string): "left" | "justify" | "" {
   const style = /text-align\s*:\s*(left|justify)/i.exec(attrs);
   const attr = /\salign\s*=\s*["']?(left|justify)/i.exec(attrs);

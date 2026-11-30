@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { AdminTeamsTable } from "@/components/admin/AdminTeamsTable";
-import { OriginalImage } from "@/components/OriginalImage";
 import {
   ActivityForm,
   AnnouncementForm,
@@ -9,11 +8,11 @@ import {
   PhaseStatusForm,
   ResultForm,
 } from "@/components/admin/AdminRecordForms";
-import { RemoveRecordForm } from "@/components/admin/RemoveRecordForm";
-import { bodyText, cardTitle, supportText } from "@/components/classes";
+import { AdminEditorialItem } from "@/components/admin/AdminEditorialItem";
+import { bodyText, supportText } from "@/components/classes";
 import type { Dictionary } from "@/content/types";
 import { activityCategories, type ActivityCategory } from "@/lib/documented-activities";
-import { cardCoverImage, firstRichImage, plainExcerpt } from "@/lib/rich-text";
+import { cardCoverImage, firstRichImage } from "@/lib/rich-text";
 import { listGalleryItems } from "@/lib/editorial-store";
 import {
   readAdminActivities,
@@ -104,7 +103,6 @@ export async function AdminActivityScreen({ dictionary }: { dictionary: Dictiona
             item.hasImage ? `/media/activity/${item.id}?v=${encodeURIComponent(item.updatedAt)}` : null,
             item.description,
           ),
-          text: plainExcerpt(item.description),
           editor: activityCategories.includes(item.category as ActivityCategory) ? (
             <ActivityForm
               dictionary={dictionary}
@@ -241,7 +239,6 @@ function EditorialList({
     title: string;
     detail: string;
     imageSrc: string | null;
-    text?: string;
     editor?: ReactNode;
   }[];
   empty: string;
@@ -252,27 +249,17 @@ function EditorialList({
   }
 
   return (
-    <ul className="admin-stagger grid gap-4 lg:grid-cols-2">
+    <ul className="admin-stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {items.map((item) => (
-        <li key={item.id} className="flex h-full flex-col border border-line bg-canvas">
-          {item.imageSrc ? (
-            <OriginalImage src={item.imageSrc} alt="" className="aspect-[4/3] w-full object-cover" />
-          ) : null}
-          <div className="flex flex-1 flex-col px-5 py-5">
-            <p className={`line-clamp-2 ${cardTitle}`}>{item.title}</p>
-            <p className={`mt-1 ${supportText}`}>{item.detail}</p>
-            {item.text ? <p className={`mt-3 ${bodyText}`}>{item.text}</p> : null}
-            <div className="mt-4">
-              <RemoveRecordForm id={item.id} kind={kind} />
-            </div>
-            {item.editor ? (
-              <details className="mt-4 border-t border-line pt-4">
-                <summary className="min-h-11 cursor-pointer font-semibold text-ink">Modifier</summary>
-                <div className="mt-4">{item.editor}</div>
-              </details>
-            ) : null}
-          </div>
-        </li>
+        <AdminEditorialItem
+          key={item.id}
+          id={item.id}
+          title={item.title}
+          detail={item.detail}
+          imageSrc={item.imageSrc}
+          kind={kind}
+          editor={item.editor}
+        />
       ))}
     </ul>
   );

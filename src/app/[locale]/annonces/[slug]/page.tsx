@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArticleBody } from "@/components/ArticleBody";
+import { EditorialHero } from "@/components/EditorialHero";
 import { pageTitle, supportText, textLink } from "@/components/classes";
 import { PageFrame } from "@/components/PageHeader";
 import { getDictionary } from "@/content/get-dictionary";
 import { isLocale, localePath, locales, type Locale } from "@/lib/locales";
 import { pageMetadata, privateMetadata } from "@/lib/metadata";
 import { readPublishedAnnouncements } from "@/lib/published-records";
+import { splitRichHero } from "@/lib/rich-text";
 
 export const instant = false;
 
@@ -59,11 +61,13 @@ export default async function AnnouncementPage({
   }
 
   const dictionary = getDictionary(locale);
+  const { heroSrc, body } = splitRichHero(announcement.body[locale]);
 
   return (
     <PageFrame>
-      <article className="w-full">
-        <header>
+      <article className="mx-auto w-full max-w-[52rem]">
+        {heroSrc ? <EditorialHero src={heroSrc} alt="" /> : null}
+        <header className={heroSrc ? "mt-7 md:mt-9" : undefined}>
           <p className={supportText}>
             <span className="font-semibold uppercase tracking-[0.04em] text-brand">{dictionary.announcements.badge}</span>
             <span className="mx-2 text-line" aria-hidden="true">
@@ -71,12 +75,12 @@ export default async function AnnouncementPage({
             </span>
             <time dateTime={announcement.publishedAt}>{formatDate(announcement.publishedAt, locale)}</time>
           </p>
-          <h1 className={`mt-4 max-w-none ${pageTitle}`}>{announcement.title[locale]}</h1>
+          <h1 className={`mt-3 max-w-none ${pageTitle}`}>{announcement.title[locale]}</h1>
         </header>
-        <div className="mt-8 w-full md:mt-10">
-          <ArticleBody text={announcement.body[locale]} />
+        <div className="mt-7 w-full md:mt-8">
+          <ArticleBody text={body} />
         </div>
-        <p className="mt-12">
+        <p className="mt-10">
           <Link className={textLink} href={localePath(locale, "annonces")}>
             {dictionary.actions.backToAnnouncements}
           </Link>

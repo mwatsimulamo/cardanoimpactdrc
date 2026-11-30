@@ -10,10 +10,10 @@ import {
   ResultForm,
 } from "@/components/admin/AdminRecordForms";
 import { RemoveRecordForm } from "@/components/admin/RemoveRecordForm";
-import { blockTitle, bodyText, supportText } from "@/components/classes";
+import { bodyText, cardTitle, supportText } from "@/components/classes";
 import type { Dictionary } from "@/content/types";
 import { activityCategories, type ActivityCategory } from "@/lib/documented-activities";
-import { plainExcerpt } from "@/lib/rich-text";
+import { cardCoverImage, firstRichImage, plainExcerpt } from "@/lib/rich-text";
 import { listGalleryItems } from "@/lib/editorial-store";
 import {
   readAdminActivities,
@@ -64,7 +64,7 @@ export async function AdminAnnouncementScreen({ dictionary }: { dictionary: Dict
           id: item.id,
           title: item.titleFr || item.slug,
           detail: statusLabel(item.status),
-          imageSrc: null,
+          imageSrc: firstRichImage(item.bodyFr),
           editor: (
             <AnnouncementForm
               dictionary={dictionary}
@@ -100,7 +100,10 @@ export async function AdminActivityScreen({ dictionary }: { dictionary: Dictiona
           id: item.id,
           title: item.title || item.slug,
           detail: `${statusLabel(item.status)}${item.occurredOn ? ` · ${item.occurredOn}` : ""}`,
-          imageSrc: item.hasImage ? `/media/activity/${item.id}?v=${encodeURIComponent(item.updatedAt)}` : null,
+          imageSrc: cardCoverImage(
+            item.hasImage ? `/media/activity/${item.id}?v=${encodeURIComponent(item.updatedAt)}` : null,
+            item.description,
+          ),
           text: plainExcerpt(item.description),
           editor: activityCategories.includes(item.category as ActivityCategory) ? (
             <ActivityForm
@@ -256,7 +259,7 @@ function EditorialList({
             <OriginalImage src={item.imageSrc} alt="" className="aspect-[4/3] w-full object-cover" />
           ) : null}
           <div className="flex flex-1 flex-col px-5 py-5">
-            <p className={blockTitle}>{item.title}</p>
+            <p className={`line-clamp-2 ${cardTitle}`}>{item.title}</p>
             <p className={`mt-1 ${supportText}`}>{item.detail}</p>
             {item.text ? <p className={`mt-3 ${bodyText}`}>{item.text}</p> : null}
             <div className="mt-4">

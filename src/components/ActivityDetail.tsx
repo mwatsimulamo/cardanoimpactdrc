@@ -12,6 +12,7 @@ import {
 } from "@/lib/documented-activities";
 import type { Locale } from "@/lib/locales";
 import { localePath } from "@/lib/locales";
+import { firstRichImage } from "@/lib/rich-text";
 
 export function ActivityDetail({
   activity,
@@ -23,8 +24,10 @@ export function ActivityDetail({
   dictionary: Dictionary;
 }) {
   const copy = dictionary.activities;
-  const hero = activity.images[0];
-  const galleryImages = hero ? activity.images.slice(1) : activity.images;
+  const cover = activity.images[0] ?? null;
+  const richCover = cover ? null : firstRichImage(activity.description);
+  const hero = cover ?? (richCover ? { src: richCover, alt: activity.title, caption: "" } : null);
+  const galleryImages = cover ? activity.images.slice(1) : activity.images;
   const dateLabel = activity.occurredUntil
     ? `${formatCivilDate(activity.occurredOn, locale)} – ${formatCivilDate(activity.occurredUntil, locale)}`
     : formatCivilDate(activity.occurredOn, locale);

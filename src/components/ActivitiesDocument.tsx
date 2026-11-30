@@ -9,6 +9,7 @@ import type { Dictionary } from "@/content/types";
 import { listPublicActivities } from "@/lib/documented-activities";
 import { listGalleryItems } from "@/lib/editorial-store";
 import { localePath, type Locale } from "@/lib/locales";
+import { cardCoverImage } from "@/lib/rich-text";
 
 const sectionBreak = "mt-20 md:mt-28";
 
@@ -88,7 +89,7 @@ async function PublishedActivities({
                 href={localePath(locale, `activites/${activity.slug}`)}
                 title={activity.title}
                 badge={dictionary.activities.categories[activity.category]}
-                imageSrc={image?.src}
+                imageSrc={cardCoverImage(image?.src, activity.description)}
                 imageAlt={image?.alt ?? ""}
               />
             </li>

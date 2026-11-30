@@ -19,6 +19,10 @@ export const sectionTitle =
 export const blockTitle =
   "text-[1.25rem] font-semibold leading-[1.35] text-ink md:text-[1.5rem]";
 
+/** Titre de carte éditoriale (liste fermée) : lisible sans écraser la vignette. */
+export const cardTitle =
+  "text-[1.125rem] font-semibold leading-[1.3] tracking-[-0.01em] text-ink md:text-[1.25rem] md:leading-[1.3]";
+
 export const bodyText = "text-base leading-[1.7] text-ink md:text-[1.0625rem]";
 
 export const justifiedText = `${bodyText} hyphens-auto text-pretty md:text-justify`;

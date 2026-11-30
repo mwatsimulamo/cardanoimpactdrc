@@ -195,11 +195,6 @@ export const en = {
       when: "November 30 and December 1, 2026",
       body: "Online training sessions on November 30 and December 1, 2026. The time and the meeting link are not published.",
     },
-    workshop_signup: {
-      title: "Registration for the in-person session",
-      when: "December 10–17, 2026",
-      body: "Registration for the in-person session, from December 10 to December 17, 2026.",
-    },
     teams: {
       title: "Competition team formation",
       when: "December 1–5, 2026",
@@ -209,6 +204,11 @@ export const en = {
       title: "Research and submission of work",
       when: "December 6–15, 2026",
       body: "Research and submission of work, from December 6 to 15, 2026, on Cardano Forum, at https://forum.cardano.org/. Teams conduct their research and publish their articles there.",
+    },
+    workshop_signup: {
+      title: "Registration for the in-person session",
+      when: "December 10–17, 2026",
+      body: "Registration for the in-person session, from December 10 to December 17, 2026.",
     },
     jury: {
       title: "Jury evaluation of the teams",

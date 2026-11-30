@@ -140,9 +140,9 @@ export type Dictionary = {
   phases: {
     sessions_signup: { title: string; when: string; body: string };
     training: { title: string; when: string; body: string };
-    workshop_signup: { title: string; when: string; body: string };
     teams: { title: string; when: string; body: string };
     competition: { title: string; when: string; body: string };
+    workshop_signup: { title: string; when: string; body: string };
     jury: { title: string; when: string; body: string };
     closing: { title: string; when: string; body: string };
   };

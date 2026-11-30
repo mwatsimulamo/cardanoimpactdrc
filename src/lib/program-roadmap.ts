@@ -1,11 +1,12 @@
 import { localePath, type Locale } from "@/lib/locales";
 
+/** Ordre d'affichage = ordre chronologique des dates prévues (D-42). */
 export const phaseKeys = [
   "sessions_signup",
   "training",
-  "workshop_signup",
   "teams",
   "competition",
+  "workshop_signup",
   "jury",
   "closing",
 ] as const;
@@ -14,7 +15,7 @@ export type PhaseKey = (typeof phaseKeys)[number];
 
 export type RoadmapStatus = "upcoming" | "open" | "current" | "done" | "closed" | "postponed";
 
-export const registrationPhaseKeys = ["sessions_signup", "workshop_signup", "teams"] as const;
+export const registrationPhaseKeys = ["sessions_signup", "teams", "workshop_signup"] as const;
 
 export type RegistrationPhaseKey = (typeof registrationPhaseKeys)[number];
 

@@ -195,11 +195,6 @@ export const fr = {
       when: "Les 30 novembre et 1er décembre 2026",
       body: "Sessions de formation en ligne, les 30 novembre et 1er décembre 2026. L'heure et le lien de connexion ne sont pas publiés.",
     },
-    workshop_signup: {
-      title: "Inscriptions à la session en présentiel",
-      when: "Du 10 au 17 décembre 2026",
-      body: "Inscriptions à la session en présentiel, du 10 au 17 décembre 2026.",
-    },
     teams: {
       title: "Formation des équipes du concours",
       when: "Du 1er au 5 décembre 2026",
@@ -209,6 +204,11 @@ export const fr = {
       title: "Recherche et soumission des travaux",
       when: "Du 6 au 15 décembre 2026",
       body: "Recherche et soumission des travaux, du 6 au 15 décembre 2026, sur Cardano Forum, à l'adresse https://forum.cardano.org/. Les équipes y mènent leurs recherches et y publient leurs articles.",
+    },
+    workshop_signup: {
+      title: "Inscriptions à la session en présentiel",
+      when: "Du 10 au 17 décembre 2026",
+      body: "Inscriptions à la session en présentiel, du 10 au 17 décembre 2026.",
     },
     jury: {
       title: "Évaluation des équipes par le jury",

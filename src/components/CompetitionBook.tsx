@@ -272,7 +272,7 @@ async function PublishedResults({
           </div>
         ) : (
           <div className="mt-8 space-y-8">
-            <ol className="grid items-stretch gap-4 md:grid-cols-2">
+            <ol className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
               {result.places.map((place) => {
                 const tone = placeAppearance(place.place);
                 const label =
@@ -280,15 +280,19 @@ async function PublishedResults({
                     ? dictionary.participatingTeams.places[place.place - 1]
                     : `${dictionary.participatingTeams.placeLabel} ${place.place}`;
                 return (
-                  <li key={place.teamId} className={`flex h-full flex-col ${tone.card}`}>
-                    <div className="flex items-start gap-3 px-5 py-5">
-                      <p className={`inline-flex size-9 shrink-0 items-center justify-center text-[1.125rem] font-semibold tabular-nums ${tone.badge}`}>
+                  <li key={place.teamId} className={`flex h-full flex-col overflow-hidden rounded-2xl ${tone.shell}`}>
+                    <div className={`flex items-start gap-3 px-4 py-4 ${tone.namePlate}`}>
+                      <p
+                        className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full text-[1.05rem] font-bold tabular-nums ${tone.badge}`}
+                      >
                         <span className="sr-only">{label} </span>
                         {place.place}
                       </p>
-                      <h3 className={`text-[1.25rem] font-semibold leading-[1.3] ${tone.title}`}>{place.name}</h3>
+                      <h3 className="text-[1.2rem] font-bold leading-[1.25] tracking-[-0.01em] md:text-[1.3rem]">
+                        {place.name}
+                      </h3>
                     </div>
-                    <div className="mt-auto px-5 pb-5">
+                    <div className={`mt-auto px-4 py-4 ${tone.body}`}>
                       {place.articleUrl ? (
                         <ForumArticleButton
                           href={place.articleUrl}
@@ -296,7 +300,9 @@ async function PublishedResults({
                           newTabLabel={dictionary.links.opensNewTab}
                         />
                       ) : (
-                        <p className={`text-[0.9375rem] leading-[1.5] ${tone.quiet}`}>{dictionary.participatingTeams.articleMissing}</p>
+                        <p className={`text-[0.9375rem] leading-[1.5] ${tone.quiet}`}>
+                          {dictionary.participatingTeams.articleMissing}
+                        </p>
                       )}
                     </div>
                   </li>

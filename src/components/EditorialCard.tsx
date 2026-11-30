@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { OriginalImage } from "@/components/OriginalImage";
-import { blockTitle, justifiedText } from "@/components/classes";
+import { cardTitle, justifiedText } from "@/components/classes";
 
 export function EditorialCard({
   href,
@@ -33,7 +33,7 @@ export function EditorialCard({
                 alt={imageAlt}
                 className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
               />
-              <div className="absolute inset-0 bg-brand-pressed/30" aria-hidden="true" />
+              <div className="absolute inset-0 bg-brand-pressed/20" aria-hidden="true" />
             </>
           ) : (
             <div className="absolute inset-0 bg-action/70" aria-hidden="true" />
@@ -42,8 +42,8 @@ export function EditorialCard({
             {badge}
           </span>
         </div>
-        <div className="flex flex-1 flex-col px-5 py-5 md:px-6">
-          <h3 className={`line-clamp-3 ${blockTitle}`}>{title}</h3>
+        <div className="flex min-h-[4.75rem] flex-1 flex-col justify-center px-5 py-4 md:min-h-[5.25rem] md:px-6 md:py-5">
+          <h3 className={`line-clamp-2 ${cardTitle}`}>{title}</h3>
         </div>
       </Link>
     </article>
@@ -67,9 +67,9 @@ export function EditorialEmptyCard({
           {badge}
         </span>
       </div>
-      <div className="flex flex-1 flex-col px-5 py-5 md:px-6">
-        <h3 className={`line-clamp-3 ${blockTitle}`}>{title}</h3>
-        <p className={`mt-3 line-clamp-3 ${justifiedText}`}>{body}</p>
+      <div className="flex min-h-[4.75rem] flex-1 flex-col justify-center px-5 py-4 md:min-h-[5.25rem] md:px-6 md:py-5">
+        <h3 className={`line-clamp-2 ${cardTitle}`}>{title}</h3>
+        <p className={`mt-2 line-clamp-2 ${justifiedText}`}>{body}</p>
       </div>
     </article>
   );

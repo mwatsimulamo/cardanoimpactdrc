@@ -6,7 +6,7 @@ import { listPublicActivities } from "@/lib/documented-activities";
 import { EDITORIAL_PREVIEW_LIMIT } from "@/lib/editorial-preview";
 import { localePath, type Locale } from "@/lib/locales";
 import { readPublishedAnnouncements } from "@/lib/published-records";
-import { firstRichImage } from "@/lib/rich-text";
+import { cardCoverImage, firstRichImage } from "@/lib/rich-text";
 
 export async function HomeLatest({ locale, dictionary }: { locale: Locale; dictionary: Dictionary }) {
   const announcements = (await readPublishedAnnouncements()).filter(
@@ -82,7 +82,7 @@ export async function HomeLatest({ locale, dictionary }: { locale: Locale; dicti
                     href={localePath(locale, `activites/${item.slug}`)}
                     title={item.title}
                     badge={dictionary.activities.categories[item.category]}
-                    imageSrc={image?.src}
+                    imageSrc={cardCoverImage(image?.src, item.description)}
                     imageAlt={image?.alt ?? ""}
                   />
                 </li>

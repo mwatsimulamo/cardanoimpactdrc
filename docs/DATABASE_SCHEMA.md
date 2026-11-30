@@ -623,7 +623,7 @@ Le courriel, le profil X et l'URL WhatsApp de D-32 restent dans le contenu versi
 | Table | Rôle |
 | --- | --- |
 | `admin_profiles` | Organisateur autorisé. Une ligne par compte `auth.users`. Pas de second rôle (A-06). |
-| `program_phases` | État des sept phases D-42. Clés `sessions_signup`, `training`, `workshop_signup`, `teams`, `competition`, `jury`, `closing`. Statuts `upcoming`, `open`, `current`, `done`, `closed`, `postponed`. Les dates prévues restent dans le contenu versionné. Aucun déclencheur ne change le statut à partir de la date. Les étapes `sessions_signup`, `workshop_signup` et `teams` ouvrent le formulaire lié seulement en `open`. |
+| `program_phases` | État des sept phases D-42. Clés dans l'ordre chronologique d'affichage : `sessions_signup`, `training`, `teams`, `competition`, `workshop_signup`, `jury`, `closing`. Statuts `upcoming`, `open`, `current`, `done`, `closed`, `postponed`. Les dates prévues restent dans le contenu versionné. Aucun déclencheur ne change le statut à partir de la date. Les étapes `sessions_signup`, `workshop_signup` et `teams` ouvrent le formulaire lié seulement en `open`. |
 | `teams` | Équipe du concours. Statuts `submitted`, `suspended`, `rejected` (D-37). Ville et pays obligatoires. Pas de thématique (A-14). |
 | `team_members` | Membre. Rôle `leader`, `deputy` ou `member`. Un seul leader actif, au plus un adjoint actif. Courriel unique tant que `left_at` est nul (A-04). |
 | `team_member_forum_profiles` | Profil forum d'un membre. Les deux champs ensemble ou vides. Statuts `not_provided`, `pending_review`, `verified`, `mismatch`. |

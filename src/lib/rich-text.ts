@@ -98,11 +98,26 @@ export function plainExcerpt(value: string, max = 220): string {
   return `${plain.slice(0, max - 1).trimEnd()}…`;
 }
 
-/** Première image inline du texte riche (data URL), pour les cartes. */
+/** Première image inline du texte riche (data URL), pour les cartes en vue fermée. */
 export function firstRichImage(value: string): string | null {
-  const match = /<img\b[^>]*\ssrc\s*=\s*(?:"([^"]+)"|'([^']+)')/i.exec(sanitizeRichText(value));
-  const src = (match?.[1] ?? match?.[2] ?? "").trim();
-  return src.length > 0 ? src : null;
+  const html = sanitizeRichText(value);
+  const match = /<img\b[^>]*\ssrc\s*=\s*(?:"([^"]+)"|'([^']+)')/i.exec(html);
+  const src = (match?.[1] ?? match?.[2] ?? "").replace(/\s+/g, "").trim();
+  if (src.length === 0) {
+    return null;
+  }
+
+  return IMAGE_SRC.test(src) ? src : null;
+}
+
+/** Vignette : image de couverture dédiée, sinon première image du texte riche. */
+export function cardCoverImage(coverSrc: string | null | undefined, richText: string): string | null {
+  const cover = coverSrc?.trim() ?? "";
+  if (cover.length > 0) {
+    return cover;
+  }
+
+  return firstRichImage(richText);
 }
 
 function readAlign(attrs: string): "left" | "justify" | "" {

@@ -1002,11 +1002,11 @@ export const en = {
   },
   gallery: {
     title: "Gallery",
-    lede: "Photographs of Cardano Learning & Research for Real Use Cases in Goma, DR Congo published by the organizers on CIPot-DR Congo. Originals are not transformed.",
+    lede: "",
     empty: "No album has been published yet.",
     loading: "Loading the gallery.",
     error: "The gallery could not be displayed.",
-    hoverHint: "The description appears on hover.",
+    hoverHint: "",
   },
   adminUi: {
     loginTitle: "Administration",

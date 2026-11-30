@@ -1,4 +1,4 @@
-import { justifiedText, supportText } from "@/components/classes";
+import { justifiedText } from "@/components/classes";
 import { OriginalImage } from "@/components/OriginalImage";
 import { StatusMessage } from "@/components/StatusMessage";
 import type { Dictionary } from "@/content/types";
@@ -41,26 +41,38 @@ export function PublicGallery({
   }
 
   return (
-    <div className="mt-8">
-      <p className={`mb-4 ${supportText}`}>{copy.hoverHint}</p>
-      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {items.map((item) => (
+    <ul className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {items.map((item) => {
+        const caption = item.description.trim();
+
+        return (
           <li key={item.id}>
-            <figure className="group relative overflow-hidden">
+            <figure
+              tabIndex={caption ? 0 : undefined}
+              className="gallery-frame group relative overflow-hidden rounded-2xl bg-surface/70 shadow-[0_12px_28px_rgb(2_12_40_/_28%)] ring-1 ring-white/10 outline-none transition-[box-shadow] duration-300 ease-out hover:shadow-[0_18px_40px_rgb(2_12_40_/_42%)] focus-visible:ring-2 focus-visible:ring-brand"
+            >
               <OriginalImage
                 src={item.src}
-                alt={item.description}
-                className="aspect-[4/3] w-full object-cover"
+                alt={caption || ""}
+                className="gallery-shot aspect-[4/3] w-full object-cover"
               />
-              {item.description.trim() ? (
-                <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 bg-brand-pressed/85 px-4 py-3 text-[0.9375rem] leading-[1.5] text-ink opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100">
-                  {item.description}
-                </figcaption>
+              {caption ? (
+                <>
+                  <div
+                    aria-hidden="true"
+                    className="gallery-veil pointer-events-none absolute inset-0 bg-[#020b1f]/0 transition-colors duration-300 ease-out group-hover:bg-[#020b1f]/48 group-focus-visible:bg-[#020b1f]/48"
+                  />
+                  <figcaption className="gallery-caption pointer-events-none absolute inset-0 flex items-center justify-center p-5 text-center">
+                    <span className="line-clamp-4 max-w-[16rem] text-[0.9375rem] font-medium leading-[1.45] text-white md:text-[1rem]">
+                      {caption}
+                    </span>
+                  </figcaption>
+                </>
               ) : null}
             </figure>
           </li>
-        ))}
-      </ul>
-    </div>
+        );
+      })}
+    </ul>
   );
 }

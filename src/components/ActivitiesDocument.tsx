@@ -43,7 +43,6 @@ export function ActivitiesDocument({
           id="section-galerie"
           level={current === "galerie" ? 1 : 2}
           title={dictionary.gallery.title}
-          lede={dictionary.gallery.lede}
         />
         <Suspense fallback={<PublicGallery dictionary={dictionary} status="loading" />}>
           <PublishedGallery dictionary={dictionary} />

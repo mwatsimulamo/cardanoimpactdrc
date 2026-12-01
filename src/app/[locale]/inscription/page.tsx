@@ -6,6 +6,8 @@ import { RegistrationForm } from "@/components/RegistrationForm";
 import { getDictionary } from "@/content/get-dictionary";
 import { isLocale, type Locale } from "@/lib/locales";
 import { pageMetadata } from "@/lib/metadata";
+import { registrationCardImageMeta } from "@/lib/editorial-store";
+import { registrationCardDefaults } from "@/lib/registration-card-images";
 import { readRegistrationAvailability } from "@/lib/registration-gate";
 
 export async function generateMetadata({
@@ -41,7 +43,24 @@ export default async function RegistrationPage({
 
 async function RegistrationScreen({ locale }: { locale: Locale }) {
   const dictionary = getDictionary(locale);
-  const availability = await readRegistrationAvailability();
+  const [availability, workshopImage] = await Promise.all([
+    readRegistrationAvailability(),
+    registrationCardImageMeta("workshop"),
+  ]);
+  const workshopImageSrc =
+    workshopImage !== "missing" &&
+    workshopImage !== "error" &&
+    workshopImage.hasImage &&
+    workshopImage.updatedAt
+      ? `/media/registration/workshop?v=${encodeURIComponent(workshopImage.updatedAt)}`
+      : registrationCardDefaults.workshop;
 
-  return <RegistrationForm locale={locale} dictionary={dictionary} availability={availability} />;
+  return (
+    <RegistrationForm
+      locale={locale}
+      dictionary={dictionary}
+      availability={availability}
+      workshopImageSrc={workshopImageSrc}
+    />
+  );
 }

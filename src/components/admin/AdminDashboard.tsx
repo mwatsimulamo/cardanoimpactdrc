@@ -11,6 +11,7 @@ import {
   readAdminTeams,
   readPublishedRoadmap,
 } from "@/lib/published-records";
+import { calendarDisplayStatus, statusTone } from "@/lib/program-roadmap";
 import { readVercelAnalyticsUrl } from "@/lib/vercel-analytics";
 
 export async function AdminDashboard({ locale, dictionary }: { locale: Locale; dictionary: Dictionary }) {
@@ -160,7 +161,14 @@ export async function AdminDashboard({ locale, dictionary }: { locale: Locale; d
             {phases.phases.map((phase) => (
               <li key={phase.key} className="border-l-2 border-brand/70 pl-4">
                 <p className="font-semibold text-ink">{dictionary.phases[phase.key].title}</p>
-                <p className={`mt-1 ${bodyText}`}>{dictionary.timeline[phase.status]}</p>
+                <p className={`mt-1 flex items-center gap-2 ${bodyText}`}>
+                  <span
+                    aria-hidden="true"
+                    className="inline-block size-2.5 shrink-0"
+                    style={{ backgroundColor: statusTone[phase.status].mark }}
+                  />
+                  {dictionary.timeline[calendarDisplayStatus(phase.status)]}
+                </p>
               </li>
             ))}
           </ol>

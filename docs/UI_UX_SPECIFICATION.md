@@ -208,7 +208,7 @@ Les deux boutons sont côte à côte à partir de 768 pixels, empilés en dessou
 
 Sous l'ouverture :
 
-1. Six phases de D-30, en frise verticale, cartes alternées à partir de 768 pixels. Chaque carte porte le numéro, l'état, le titre et la date officielle. L'état vient des validations organisateur : à venir, en cours, faite ou reportée. Il n'est pas calculé à partir de la date. Le repère sur la ligne est plein pour une phase faite ou en cours, bordé pour une phase reportée, et vide pour une phase à venir. Les formules longues restent sur Programme, Calendrier et Feuille de route. Dates : lancement et inscriptions du 9 au 21 novembre 2026 ; sessions de formation en ligne du 23 au 24 novembre 2026 ; constitution des équipes du 25 au 29 novembre 2026 ; concours et soumission des articles du 30 novembre au 13 décembre 2026 ; évaluation par le jury du 14 au 17 décembre 2026 ; atelier de clôture en présentiel le vendredi 18 décembre 2026 à Goma.
+1. Six phases de D-30, en frise verticale, cartes alternées à partir de 768 pixels. Chaque carte porte le numéro, l'état, le titre et la date officielle. L'état vient des validations organisateur : à venir, en cours, terminé ou reporté, chacun avec sa couleur. Il n'est pas calculé à partir de la date. Le repère sur la ligne est plein pour une phase terminée ou en cours, bordé pour une phase reportée, et vide pour une phase à venir. Les formules longues restent sur Programme, Calendrier et Feuille de route. Dates : lancement et inscriptions du 9 au 21 novembre 2026 ; sessions de formation en ligne du 23 au 24 novembre 2026 ; constitution des équipes du 25 au 29 novembre 2026 ; concours et soumission des articles du 30 novembre au 13 décembre 2026 ; évaluation par le jury du 14 au 17 décembre 2026 ; atelier de clôture en présentiel le vendredi 18 décembre 2026 à Goma.
 2. Six domaines, comme sujets d'exploration : éducation, agriculture, entrepreneuriat, traçabilité, certification, inclusion financière.
 
 Aucun témoignage, aucun partenaire et aucune réalisation inventée. Le seul chiffre d'équipes, s'il est supérieur à zéro, est le nombre réel d'équipes `submitted`. S'il est zéro, le bloc n'est pas affiché.
@@ -313,7 +313,7 @@ Hiérarchie :
 7. Équipes constituées par les organisateurs. La page des équipes participantes reste vide tant qu'aucune équipe réelle n'est saisie.
 8. Liens vers l'inscription, les évaluations et les résultats.
 
-Pour les sessions 1 et 2 : 100 ADA partagés (pool sharing) entre les 5 meilleurs participants. La page Inscription le présente sous les cartes d'inscription : grand « 100 » à gauche, texte à droite. Dotation du concours : 2 000 ADA à partager entre les meilleures équipes ; merchandising Cardano pour les équipes à article valide. À droite des 2 000 ADA, une petite case affiche l'équivalent USD indicatif au cours du marché (mise à jour automatique), sans paragraphe explicatif. Versement : après confirmation, les équipes gagnantes seront contactées pour leurs adresses de portefeuille ; les récompenses leur seront envoyées dans les 48 heures suivant la session en présentiel. Ce qui reste non publié : noms des jurés, heures et adresse précise à Bakanja. Les deux sessions en ligne sont obligatoires pour le concours, hors bloc récompenses.
+Les sessions 1 et 2 terminées apparaissent sur Inscription comme terminées, avec un bouton « Resuivre l'enregistrement » / « Rewatch the recording » vers l'enregistrement X de chaque session. Aucune carte 100 ADA n'est affichée. Dotation du concours : 2 000 ADA à partager entre les meilleures équipes ; merchandising Cardano pour les équipes à article valide. À droite des 2 000 ADA, une petite case affiche l'équivalent USD indicatif au cours du marché (mise à jour automatique), sans paragraphe explicatif. Versement : après confirmation, les équipes gagnantes seront contactées pour leurs adresses de portefeuille ; les récompenses leur seront envoyées dans les 48 heures suivant la session en présentiel. Ce qui reste non publié : noms des jurés, heures et adresse précise à Bakanja. Les deux sessions en ligne sont obligatoires pour le concours, hors bloc récompenses.
 
 Interactions : le lien forum s'ouvre dans un nouvel onglet. Le site ne crée pas le compte et ne demande pas de mot de passe.
 
@@ -329,18 +329,19 @@ But : enregistrer une équipe, pas une personne isolée.
 
 Hiérarchie :
 
-1. Titre Inscription, deux phrases (Luma / concours), trois cartes Luma.
-2. Formulaire d'équipe plus bas, fermé tant que A-13 manque : nom d'équipe, ville, 3 à 5 membres (prénom, nom, courriel, rôle). Le pays n'est pas demandé. Pas de forum. Pas d'article.
-3. Période : 9–21 novembre 2026.
-4. Succès : « Votre équipe a été enregistrée. Elle apparaît parmi les équipes participantes. » Le code d'accès du team leader est affiché, avec un bouton « Copier » / « Copy ».
+1. Case d'ouverture : titre Inscriptions et deux phrases (Luma / concours), centrées.
+2. Titre « Sessions en ligne et atelier en présentiel », puis trois cartes (sessions 1 et 2, atelier).
+3. Titre « Concours », case courte et lisible (textes centrés ou justifiés, case verte centrée « Inscriptions ouvertes : 1er au 5 décembre 2026 » ou case rouge de fermeture, renvoi vers la page Concours), puis formulaire d'équipe : nom d'équipe, ville, 3 à 5 membres (prénom, nom, courriel, rôle). Le pays n'est pas demandé. Pas de forum. Pas d'article.
+4. Période : formation des équipes du 1er au 5 décembre 2026, selon l'état de l'étape.
+5. Succès : case verte lisible — « Votre équipe a été enregistrée… », code d'accès mis en avant avec « Copier », rappel que le code a aussi été envoyé au courriel du team leader, puis liens vers les équipes et l'espace team leader.
 
-Interactions : notice absente → bouton inactif ; courriel déjà lié → message approuvé ; moins de 3 ou plus de 5 membres → erreur sous le groupe. Aucun mot de passe forum.
+Interactions : étape fermée → bouton inactif ; courriel déjà lié → message approuvé ; moins de 3 ou plus de 5 membres → erreur sous le groupe. Aucun mot de passe forum.
 
 ### Équipes participantes
 
 But : montrer les équipes soumises, sans courriel.
 
-Hiérarchie : titre, une petite carte sobre (conditions, formation, informations affichées, puces simples), fiches de même équilibre (nom, effectif, membres, titre du sujet, courte description, bouton bleu vers l'article), état vide « Aucune équipe n'est encore enregistrée. ». Après publication, les trois équipes placées sont vertes et montrent leur rang en numéro. Les notes n'y figurent pas.
+Hiérarchie : titre, trois cases (conditions, formation, informations affichées) avec textes justifiés et pastilles carrées, fiches de même équilibre (nom, effectif, membres, titre du sujet, courte description, bouton bleu vers l'article), état vide « Aucune équipe n'est encore enregistrée. ». Après publication, les trois équipes placées sont vertes et montrent leur rang en numéro. Les notes n'y figurent pas.
 
 ### Accueil — statistique d'équipes
 

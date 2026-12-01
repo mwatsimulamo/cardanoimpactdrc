@@ -51,60 +51,76 @@ export const phaseAccent: Record<PhaseKey, string> = {
   closing: "#8eafff",
 };
 
+/** À venir : ancienne couleur de « Reporté » (ambre). */
+const toneUpcoming = {
+  mark: "#f6d48a",
+  card: "rgb(58 38 8 / 70%)",
+  ink: "#f6d48a",
+  paintsCard: true,
+} as const;
+
+/** Vert : étape en cours (activité ou inscriptions actives). */
+const toneCurrent = {
+  mark: "#3dcf8e",
+  card: "rgb(10 48 34 / 72%)",
+  ink: "#b6ecd4",
+  paintsCard: true,
+} as const;
+
+/** Terminé : bleu Cardano. */
+const toneDone = {
+  mark: "#0033AD",
+  card: "rgb(0 51 173 / 48%)",
+  ink: "#b7cdff",
+  paintsCard: true,
+} as const;
+
+/** Reporté : ancienne couleur de « À venir ». */
+const tonePostponed = {
+  mark: "#8ea3c4",
+  card: "rgb(18 36 74 / 55%)",
+  ink: "#c5d0e2",
+  paintsCard: true,
+} as const;
+
 /**
- * Couleurs de statut pour le calendrier d'accueil :
- * marqueur, pastille et fond de case.
+ * Couleurs de statut pour le calendrier :
+ * À venir, En cours (vert), Terminé, Reporté.
+ * `open` partage En cours ; `closed` partage Terminé.
  */
 export const statusTone: Record<
   RoadmapStatus,
   { mark: string; card: string; ink: string; paintsCard: boolean }
 > = {
-  upcoming: {
-    mark: "#8ea3c4",
-    card: "rgb(18 36 74 / 55%)",
-    ink: "#c5d0e2",
-    paintsCard: false,
-  },
-  open: {
-    mark: "#3dcf8e",
-    card: "rgb(10 48 34 / 72%)",
-    ink: "#b6ecd4",
-    paintsCard: true,
-  },
-  current: {
-    mark: "#5b8cff",
-    card: "rgb(0 51 173 / 48%)",
-    ink: "#b7cdff",
-    paintsCard: true,
-  },
-  done: {
-    mark: "#6ec9a8",
-    card: "rgb(10 48 34 / 48%)",
-    ink: "#b6ecd4",
-    paintsCard: true,
-  },
-  closed: {
-    mark: "#9aa8bd",
-    card: "rgb(18 36 74 / 78%)",
-    ink: "#c5d0e2",
-    paintsCard: true,
-  },
-  postponed: {
-    mark: "#f6d48a",
-    card: "rgb(58 38 8 / 70%)",
-    ink: "#f6d48a",
-    paintsCard: true,
-  },
+  upcoming: toneUpcoming,
+  open: toneCurrent,
+  current: toneCurrent,
+  done: toneDone,
+  closed: toneDone,
+  postponed: tonePostponed,
 };
 
-export const legendStatuses: readonly RoadmapStatus[] = [
-  "upcoming",
-  "open",
-  "current",
-  "done",
-  "closed",
-  "postponed",
-];
+/** Légende publique : quatre cas visibles, sans « Ouvert » ni « Clôturé ». */
+export const legendStatuses = ["upcoming", "current", "done", "postponed"] as const;
+
+/** Statut montré dans la légende / pastilles (open → en cours, closed → terminé). */
+export function calendarDisplayStatus(
+  status: RoadmapStatus,
+): (typeof legendStatuses)[number] {
+  if (status === "open" || status === "current") {
+    return "current";
+  }
+
+  if (status === "closed" || status === "done") {
+    return "done";
+  }
+
+  if (status === "postponed") {
+    return "postponed";
+  }
+
+  return "upcoming";
+}
 
 /**
  * Source unique des statuts publics (accueil, calendrier, feuille de route,
@@ -151,13 +167,38 @@ export function phaseTargetHref(locale: Locale, key: PhaseKey): string {
 
 export function statusesForPhase(key: PhaseKey): readonly RoadmapStatus[] {
   if (isRegistrationPhase(key)) {
-    return ["upcoming", "open", "closed", "done", "postponed"];
+    // `open` = En cours (débloque le formulaire). `closed` = Terminé.
+    return ["upcoming", "open", "closed", "postponed"];
   }
 
   return ["upcoming", "current", "done", "postponed"];
 }
 
-/** Formulaire lié accessible uniquement lorsque l'admin a posé « Ouvert ». */
+/**
+ * Valeur du sélecteur admin : aligne d'anciens statuts techniques
+ * sur les quatre choix visibles (À venir, En cours, Terminé, Reporté).
+ */
+export function adminPhaseStatusValue(key: PhaseKey, status: RoadmapStatus): RoadmapStatus {
+  if (isRegistrationPhase(key)) {
+    if (status === "current") {
+      return "open";
+    }
+    if (status === "done") {
+      return "closed";
+    }
+    return status;
+  }
+
+  if (status === "open") {
+    return "current";
+  }
+  if (status === "closed") {
+    return "done";
+  }
+  return status;
+}
+
+/** Formulaire lié accessible uniquement lorsque l'admin a posé « En cours » (`open`). */
 export function isRegistrationOpen(status: RoadmapStatus): boolean {
   return status === "open";
 }

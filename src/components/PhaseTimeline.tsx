@@ -4,6 +4,7 @@ import type { Dictionary } from "@/content/types";
 import { type Locale } from "@/lib/locales";
 import { readPublishedRoadmap } from "@/lib/published-records";
 import {
+  calendarDisplayStatus,
   inclusiveDayCount,
   isStageActive,
   isStageFilled,
@@ -90,7 +91,7 @@ export async function PhaseTimeline({
                   style={{ color: tone.ink }}
                 >
                   <span aria-hidden="true" className="inline-block size-2.5" style={{ backgroundColor: tone.mark }} />
-                  {dictionary.timeline[phase.status]}
+                  {dictionary.timeline[calendarDisplayStatus(phase.status)]}
                 </p>
 
                 <h3 className={`relative z-[1] mt-3 ${blockTitle}`}>

@@ -20,9 +20,13 @@
 # production
 /build
 
-# misc
+# misc / OS
 .DS_Store
+Thumbs.db
+Desktop.ini
 *.pem
+*.key
+*.p12
 
 # debug
 npm-debug.log*
@@ -30,22 +34,28 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# secrets and local env (keep .env.example)
+.env
+.env.*
 !.env.example
 
-# vercel
+# vercel / local deploy
 .vercel
 
-# typescript
+# typescript / build caches
 *.tsbuildinfo
 next-env.d.ts
+.turbo/
 
-# local tooling and logs, not for the public repository
+# local tooling — not for the public repository
 .cursor/
+.idea/
+.vscode/
 AGENTS.md
 debug.log
 *.log
 
 # Supabase local temporary files
 /supabase/.temp/
+/supabase/.branches/
+/supabase/.temp/**

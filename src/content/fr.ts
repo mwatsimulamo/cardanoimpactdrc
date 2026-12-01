@@ -28,16 +28,6 @@ export const fr = {
     footerContact: "Contactez-nous",
     followX: "Suivez-nous sur X",
     joinWhatsApp: "Groupe WhatsApp",
-    sessionIncentiveAmount: "100",
-    sessionIncentiveUnit: "ADA",
-    sessionIncentiveHeadline: "à partager",
-    sessionIncentiveBody:
-      "Entre les 5 meilleurs participants des sessions 1 et 2, en pool sharing.",
-    sessionIncentivePoints: [
-      "Venez à temps",
-      "Posez des questions pertinentes",
-      "Participez activement",
-    ],
   },
   newsletter: {
     title: "Recevoir les informations",
@@ -226,9 +216,9 @@ export const fr = {
     current: "En cours",
     next: "Prochaine",
     upcoming: "À venir",
-    open: "Ouvert",
-    closed: "Clôturé",
-    postponed: "Reportée",
+    open: "En cours",
+    closed: "Terminé",
+    postponed: "Reporté",
   },
   registrationState: {
     upcoming: "Inscriptions à venir.",
@@ -627,10 +617,10 @@ export const fr = {
       "Les heures, les noms des jurés et l'adresse précise à Bakanja ne sont pas publiés.",
   },
   registration: {
-    title: "Inscription",
+    title: "Inscriptions",
     period: "Période prévue : du 1er au 5 décembre 2026.",
-    periodOpen: "Inscriptions ouvertes du 1er au 5 décembre 2026.",
-    closed: "Les inscriptions d'équipes ne sont pas ouvertes pour le moment.",
+    periodOpen: "Inscriptions ouvertes : 1er au 5 décembre 2026.",
+    closed: "Il n'est plus possible de s'enregistrer à ce concours.",
     closedHintBefore: "Abonnez-vous à la ",
     closedNewsletter: "lettre d'information",
     closedHintMiddle: " ou ",
@@ -642,6 +632,7 @@ export const fr = {
     sessionsUpcoming: "Inscriptions à venir.",
     sessionsOpen: "Inscriptions ouvertes.",
     sessionsClosed: "Inscriptions clôturées.",
+    sessionsDone: "Session terminée.",
     workshopUpcoming: "Inscriptions à venir.",
     workshopOpen: "Inscriptions ouvertes.",
     workshopClosed: "Inscriptions clôturées.",
@@ -672,8 +663,14 @@ export const fr = {
       roleMember: "Membre",
       addMember: "Ajouter un membre",
       removeMember: "Retirer",
-      rules:
-        "L'équipe compte de 3 à 5 membres. Un seul leader est obligatoire. Un adjoint au maximum. Le leader fait partie de l'équipe. Chaque adresse e-mail est individuelle et unique. Une personne n'appartient qu'à une équipe.",
+      rules: [
+        "L'équipe compte de 3 à 5 membres.",
+        "Un seul leader est obligatoire.",
+        "Un adjoint au maximum.",
+        "Le leader fait partie de l'équipe.",
+        "Chaque adresse e-mail est individuelle et unique.",
+        "Une personne n'appartient qu'à une équipe.",
+      ],
       forumLater:
         "Le nom d'utilisateur Cardano Forum, l'adresse du profil et le lien de l'article ne sont pas demandés à cet enregistrement.",
       verify: "Vérifier le formulaire",
@@ -688,8 +685,10 @@ export const fr = {
       accessCodeTitle: "Code d'accès du team leader",
       accessCodeCopy: "Copier",
       accessCodeCopied: "Copié",
+      accessCodeMailed:
+        "Ce code a aussi été envoyé au courriel du team leader lors de l'enregistrement.",
       accessCodeKeep:
-        "Attention : conservez ce code. C'est le seul moyen d'entrer dans l'espace du team leader. S'il est perdu, contactez l'équipe.",
+        "Attention : conservez-le précieusement. C'est le seul moyen d'entrer dans l'espace du team leader. S'il est perdu, contactez l'équipe.",
       accessCodeMissing:
         "Le code n'a pas pu être préparé. Contactez l'équipe.",
       duplicateEmail: "Cette adresse est déjà liée à une équipe.",
@@ -723,16 +722,18 @@ export const fr = {
         session1Topic: "Fondamentaux Cardano et blockchain",
         session1When: "30 novembre 2026",
         session1Cta: "S'inscrire à la session 1",
+        session1ReplayCta: "Resuivre l'enregistrement",
         session2Title: "Session 2",
         session2Topic: "La blockchain face aux défis du monde réel",
         session2When: "1er décembre 2026",
         session2Cta: "S'inscrire à la session 2",
+        session2ReplayCta: "Resuivre l'enregistrement",
       },
       competition: {
         index: "02",
         title: "Concours de recherche",
-        teamsWhen: "Formation des équipes : 1er–5 décembre 2026",
-        articlesWhen: "Recherche et soumission des travaux : 6–15 décembre 2026",
+        teamsWhen: "Formation des équipes : 1er au 5 décembre 2026",
+        articlesWhen: "Recherche et soumission des travaux : 6 au 15 décembre 2026",
         body: "Une occasion d'approfondir une problématique réelle de la RDC à travers une recherche structurée et une analyse critique.",
         points: [
           "Identifier un défi concret rencontré en RDC.",
@@ -781,18 +782,34 @@ export const fr = {
       combineClose:
         "Le choix appartient au participant, sous réserve des conditions propres à chaque activité.",
       formTitle: "Inscription au concours",
-      formIntro:
-        "Le responsable enregistre toute l'équipe en une seule fois. Les sessions et l'atelier restent sur Luma.",
+      formIntro: "Le responsable enregistre toute l'équipe en une seule fois.",
+      sessionsSectionTitle: "Sessions en ligne et atelier en présentiel",
+      competitionSectionTitle: "Concours",
       pathsIntro: [
-        "Vous pouvez participer à Cardano Learning & Research for Real Use Cases in Goma, DR Congo : sessions en ligne, atelier en présentiel à Goma et concours de recherche.",
+        "Vous pouvez participer à ce programme : sessions en ligne, atelier en présentiel à Goma et concours de recherche.",
         "Les sessions et l'atelier s'inscrivent sur Luma. Le concours se demande sur ce site, plus bas.",
       ],
+      competitionGuideBefore: "Avant de vous enregistrer, lisez la ",
+      competitionGuideLink: "page Concours",
+      competitionGuideAfter: " pour mieux comprendre.",
+      competitionClosedBefore: "Consultez les ",
+      competitionClosedLink: "équipes déjà enregistrées et leurs recherches",
+      competitionClosedAfter: ".",
+      teamHowToTitle: "À savoir",
+      teamHowToLeader:
+        "Seul le team leader doit enregistrer l'équipe, avec tous les membres.",
+      teamHowToCodeBefore:
+        "Un code d'accès à l'espace team leader est généré. Conservez-le précieusement : il permet d'ouvrir ",
+      teamHowToCodeLink: "l'espace team leader",
+      teamHowToCodeAfter: ".",
+      teamHowToForum:
+        "Les profils Cardano Forum de chaque membre et le lien de l'article sont obligatoires, mais pourront se compléter ensuite depuis l'espace team leader.",
       stepPersonal: "Informations personnelles",
       stepActivities: "Choix des activités",
       stepCompetition: "Concours de recherche",
       stepSummary: "Récapitulatif",
       openToDrc:
-        "Cardano Learning & Research for Real Use Cases in Goma, DR Congo est ouvert aux personnes qui résident partout en République démocratique du Congo. Aucune expérience préalable en blockchain ou en programmation n'est exigée.",
+        "Ce programme est ouvert aux personnes qui résident partout en République démocratique du Congo et ayant pris part aux sessions en ligne. Aucune expérience préalable en blockchain ou en programmation n'est exigée.",
       lumaSeparate:
         "Les inscriptions effectives aux sessions et à l'atelier se font sur Luma. Ce formulaire recueille un intérêt. Il ne réserve pas une place à un événement Luma, et une inscription Luma n'inscrit pas au concours.",
       teamLegend: "Votre situation",

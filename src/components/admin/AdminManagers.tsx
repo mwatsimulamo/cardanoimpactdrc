@@ -22,7 +22,7 @@ import {
   previewMedia,
   type PublicationStatus,
 } from "@/lib/preview/admin-catalog";
-import { listPublishedRoadmap, type RoadmapStatus } from "@/lib/program-roadmap";
+import { calendarDisplayStatus, listPublishedRoadmap, type RoadmapStatus } from "@/lib/program-roadmap";
 
 export function ConfirmBar({
   dictionary,
@@ -79,7 +79,7 @@ export function AdminCalendarManager({ dictionary }: { dictionary: Dictionary })
           <li key={phase.key} className="border border-line bg-canvas px-5 py-5">
             <h2 className={blockTitle}>{dictionary.phases[phase.key].title}</h2>
             <p className={supportText}>{dictionary.phases[phase.key].when}</p>
-            <p className={`mt-2 ${bodyText}`}>{dictionary.timeline[phase.status]}</p>
+            <p className={`mt-2 ${bodyText}`}>{dictionary.timeline[calendarDisplayStatus(phase.status)]}</p>
             <div className="mt-4 flex flex-col gap-3 sm:flex-row">
               <button type="button" className={secondaryLink} onClick={() => setPending({ key: phase.key, status: "current" })}>
                 {copy.startPhase}

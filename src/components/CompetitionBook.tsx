@@ -167,53 +167,67 @@ export function CompetitionBook({ locale }: { locale: Locale }) {
 
       <section className={nextSection} aria-labelledby="section-equipes">
         <SectionHeading id="section-equipes" href={teamsHref} title={copy.title} />
-        <div className="mt-8 space-y-4">
-          <aside className={`${softCard} px-5 py-6 md:px-8 md:py-7`}>
-            <p className="text-[1.125rem] font-semibold leading-[1.45] text-[#1b2430]">{copy.lede}</p>
-            <p className="mt-3 text-[1.0625rem] leading-[1.7] text-[#1b2430] md:text-justify">{copy.intro}</p>
-          </aside>
-          <div className="grid gap-4 md:grid-cols-3">
-            <section className={`${softCard} px-5 py-5`} aria-labelledby="teams-conditions">
-              <h4 id="teams-conditions" className="text-[0.9375rem] font-semibold text-[#1b2430]">
-                {copy.conditionsTitle}
-              </h4>
-              <ul className="mt-3 space-y-2.5">
-                {copy.conditions.map((item) => (
-                  <li key={item} className="flex gap-2.5 text-[0.9375rem] leading-[1.5] text-[#4a5568]">
-                    <span aria-hidden="true" className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-[#0033ad]" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-            <section className={`${softCard} px-5 py-5`} aria-labelledby="teams-formation">
-              <h4 id="teams-formation" className="text-[0.9375rem] font-semibold text-[#1b2430]">
-                {copy.formationTitle}
-              </h4>
-              <ul className="mt-3 space-y-2.5">
-                {copy.formation.map((item) => (
-                  <li key={item} className="flex gap-2.5 text-[0.9375rem] leading-[1.5] text-[#4a5568]">
-                    <span aria-hidden="true" className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-[#0033ad]" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-            <section className={`${softCard} px-5 py-5`} aria-labelledby="teams-displayed">
-              <h4 id="teams-displayed" className="text-[0.9375rem] font-semibold text-[#1b2430]">
-                {copy.displayedTitle}
-              </h4>
-              <ul className="mt-3 space-y-2.5">
-                {copy.displayed.map((item) => (
-                  <li key={item} className="flex gap-2.5 text-[0.9375rem] leading-[1.5] text-[#4a5568]">
-                    <span aria-hidden="true" className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-[#0033ad]" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-3 text-[0.875rem] leading-[1.5] text-[#4a5568]">{copy.forumPrivacyNote}</p>
-            </section>
-          </div>
+        <div className="mt-8 grid gap-3 md:grid-cols-3">
+          <section
+            className={`${softCard} border-l-[3px] border-l-[#0033ad] px-4 py-4 md:px-5 md:py-4`}
+            aria-labelledby="teams-conditions"
+          >
+            <h4 id="teams-conditions" className="text-[1rem] font-semibold leading-snug text-[#1b2430]">
+              {copy.conditionsTitle}
+            </h4>
+            <ul className="mt-2.5 space-y-1.5">
+              {copy.conditions.map((item) => (
+                <li key={item} className="flex gap-2.5 text-[0.875rem] leading-[1.45] text-[#1b2430]">
+                  <span
+                    aria-hidden="true"
+                    className="mt-1.5 size-1.5 shrink-0 rounded-[2px] bg-[#0033ad]"
+                  />
+                  <span className="hyphens-auto text-pretty md:text-justify">{item}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section
+            className={`${softCard} border-l-[3px] border-l-[#0033ad] px-4 py-4 md:px-5 md:py-4`}
+            aria-labelledby="teams-formation"
+          >
+            <h4 id="teams-formation" className="text-[1rem] font-semibold leading-snug text-[#1b2430]">
+              {copy.formationTitle}
+            </h4>
+            <ul className="mt-2.5 space-y-1.5">
+              {copy.formation.map((item) => (
+                <li key={item} className="flex gap-2.5 text-[0.875rem] leading-[1.45] text-[#1b2430]">
+                  <span
+                    aria-hidden="true"
+                    className="mt-1.5 size-1.5 shrink-0 rounded-[2px] bg-[#0033ad]"
+                  />
+                  <span className="hyphens-auto text-pretty md:text-justify">{item}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section
+            className={`${softCard} border-l-[3px] border-l-[#0033ad] px-4 py-4 md:px-5 md:py-4`}
+            aria-labelledby="teams-displayed"
+          >
+            <h4 id="teams-displayed" className="text-[1rem] font-semibold leading-snug text-[#1b2430]">
+              {copy.displayedTitle}
+            </h4>
+            <ul className="mt-2.5 space-y-1.5">
+              {copy.displayed.map((item) => (
+                <li key={item} className="flex gap-2.5 text-[0.875rem] leading-[1.45] text-[#1b2430]">
+                  <span
+                    aria-hidden="true"
+                    className="mt-1.5 size-1.5 shrink-0 rounded-[2px] bg-[#0033ad]"
+                  />
+                  <span className="hyphens-auto text-pretty md:text-justify">{item}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2.5 text-[0.8125rem] leading-[1.45] text-[#4a5568] hyphens-auto text-pretty md:text-justify">
+              {copy.forumPrivacyNote}
+            </p>
+          </section>
         </div>
         <Suspense
           fallback={

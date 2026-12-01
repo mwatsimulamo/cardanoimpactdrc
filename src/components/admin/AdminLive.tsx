@@ -7,13 +7,15 @@ import {
   GalleryForm,
   PhaseStatusForm,
   ResultForm,
+  WorkshopCardImageForm,
 } from "@/components/admin/AdminRecordForms";
 import { AdminEditorialItem } from "@/components/admin/AdminEditorialItem";
 import { bodyText, supportText } from "@/components/classes";
 import type { Dictionary } from "@/content/types";
 import { activityCategories, type ActivityCategory } from "@/lib/documented-activities";
 import { cardCoverImage, firstRichImage } from "@/lib/rich-text";
-import { listGalleryItems } from "@/lib/editorial-store";
+import { listGalleryItems, registrationCardImageMeta } from "@/lib/editorial-store";
+import { registrationCardDefaults } from "@/lib/registration-card-images";
 import {
   readAdminActivities,
   readAdminAnnouncements,
@@ -25,6 +27,13 @@ import {
 
 export async function AdminCalendarScreen({ dictionary }: { dictionary: Dictionary }) {
   const roadmap = await readPublishedRoadmap();
+  const workshopImage = await registrationCardImageMeta("workshop");
+  const workshopAvailability =
+    workshopImage === "missing" || workshopImage === "error" ? workshopImage : "ready";
+  const workshopPreview =
+    workshopImage !== "missing" && workshopImage !== "error" && workshopImage.hasImage && workshopImage.updatedAt
+      ? `/media/registration/workshop?v=${encodeURIComponent(workshopImage.updatedAt)}`
+      : registrationCardDefaults.workshop;
 
   return (
     <div className="space-y-8">
@@ -41,6 +50,14 @@ export async function AdminCalendarScreen({ dictionary }: { dictionary: Dictiona
             dictionary={dictionary}
           />
         ))}
+      </div>
+      <div className="admin-in-right max-w-2xl space-y-4" style={{ ["--admin-delay" as string]: "120ms" }}>
+        <StoreNotice availability={workshopAvailability} dictionary={dictionary} />
+        <WorkshopCardImageForm
+          dictionary={dictionary}
+          hasImage={workshopImage !== "missing" && workshopImage !== "error" && workshopImage.hasImage}
+          previewSrc={workshopPreview}
+        />
       </div>
     </div>
   );

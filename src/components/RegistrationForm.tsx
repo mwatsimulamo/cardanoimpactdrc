@@ -5,26 +5,34 @@ import { useMemo, useState } from "react";
 import {
   blockTitle,
   bodyText,
-  justifiedText,
+  cardTitle,
+  casePanel,
   fieldControl,
   fieldLabel,
   ghostButton,
   pageTitle,
   primaryLink,
+  sectionLede,
   sectionTitle,
-  supportText,
   textLink,
 } from "@/components/classes";
 import { MenuSectionScroll } from "@/components/MenuSectionScroll";
-import { SessionIncentivePanel } from "@/components/SessionIncentiveNotice";
 import { StatusMessage } from "@/components/StatusMessage";
 import type { Dictionary } from "@/content/types";
+import { OriginalImage } from "@/components/OriginalImage";
 import { lumaEvents } from "@/lib/luma-events";
 import { localePath, type Locale } from "@/lib/locales";
+import {
+  calendarDisplayStatus,
+  statusTone,
+  type RoadmapStatus,
+} from "@/lib/program-roadmap";
+import { registrationCardDefaults } from "@/lib/registration-card-images";
 import {
   publicRegistrationState,
   type RegistrationAvailability,
 } from "@/lib/registration-status";
+import { sessionRecordings } from "@/lib/session-recordings";
 import { submitTeamRegistration } from "@/lib/submit-team-registration";
 import {
   emptyMember,
@@ -42,10 +50,12 @@ export function RegistrationForm({
   locale,
   dictionary,
   availability,
+  workshopImageSrc = registrationCardDefaults.workshop,
 }: {
   locale: Locale;
   dictionary: Dictionary;
   availability: RegistrationAvailability;
+  workshopImageSrc?: string;
 }) {
   const fields = dictionary.registration.fields;
   const journey = dictionary.registration.journey;
@@ -74,7 +84,6 @@ export function RegistrationForm({
   );
 
   const registrationOpen = availability.teamsOpen;
-  const sessionsState = publicRegistrationState(availability.sessionsStatus);
   const workshopState = publicRegistrationState(availability.workshopStatus);
   const describedBy = registrationOpen ? "registration-window" : "registration-closed registration-window";
   const teamsHref = localePath(locale, "equipes");
@@ -126,103 +135,165 @@ export function RegistrationForm({
   return (
     <>
       <MenuSectionScroll focusId="registration-lead" />
-      <section aria-labelledby="registration-lead">
-        <h1 id="registration-lead" className={`${pageTitle} scroll-mt-28`}>
-          {dictionary.registration.title}
-        </h1>
-        <div className="mt-4 space-y-3">
-          {journey.pathsIntro.map((paragraph) => (
-            <p key={paragraph} className={justifiedText}>
-              {paragraph}
-            </p>
-          ))}
-        </div>
-        <div
-          id="registration-sessions"
-          className="mt-8 grid scroll-mt-28 gap-4 md:grid-cols-3"
-        >
-          <SessionCard
-            kicker={journey.training.session1Title}
-            title={journey.training.session1Topic}
-            when={journey.training.session1When}
-            cta={journey.training.session1Cta}
-            href={lumaEvents.session1}
-            newTab={dictionary.links.opensNewTab}
-            open={availability.sessionsOpen}
-            stateLabel={
-              sessionsState === "open"
-                ? dictionary.registration.sessionsOpen
-                : sessionsState === "closed"
-                  ? dictionary.registration.sessionsClosed
-                  : dictionary.registration.sessionsUpcoming
-            }
-          />
-          <SessionCard
-            kicker={journey.training.session2Title}
-            title={journey.training.session2Topic}
-            when={journey.training.session2When}
-            cta={journey.training.session2Cta}
-            href={lumaEvents.session2}
-            newTab={dictionary.links.opensNewTab}
-            open={availability.sessionsOpen}
-            stateLabel={
-              sessionsState === "open"
-                ? dictionary.registration.sessionsOpen
-                : sessionsState === "closed"
-                  ? dictionary.registration.sessionsClosed
-                  : dictionary.registration.sessionsUpcoming
-            }
-          />
-          <div id="registration-workshop" className="h-full scroll-mt-28">
+      <section aria-labelledby="registration-lead" className="space-y-10 md:space-y-12">
+        <article className={`${casePanel} path-reveal text-center`}>
+          <h1 id="registration-lead" className={`${pageTitle} scroll-mt-28`}>
+            {dictionary.registration.title}
+          </h1>
+          <div className="mt-5 space-y-3">
+            {journey.pathsIntro.map((paragraph) => (
+              <p key={paragraph} className={sectionLede}>
+                {paragraph}
+              </p>
+            ))}
+          </div>
+        </article>
+
+        <div>
+          <h2 id="registration-sessions" className={`${sectionTitle} scroll-mt-28 text-center`}>
+            {journey.sessionsSectionTitle}
+          </h2>
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
             <SessionCard
-              title={journey.workshop.sessionTitle}
-              when={journey.workshop.when}
-              cta={journey.workshop.cta}
-              href={lumaEvents.workshop}
+              kicker={journey.training.session1Title}
+              title={journey.training.session1Topic}
+              when={journey.training.session1When}
+              cta={journey.training.session1ReplayCta}
+              href={sessionRecordings.session1}
               newTab={dictionary.links.opensNewTab}
-              open={availability.workshopOpen}
-              stateLabel={
-                workshopState === "open"
-                  ? dictionary.registration.workshopOpen
-                  : workshopState === "closed"
-                    ? dictionary.registration.workshopClosed
-                    : dictionary.registration.workshopUpcoming
-              }
+              mode="done"
+              status="done"
+              stateLabel={dictionary.registration.sessionsDone}
+              imageSrc={registrationCardDefaults.session1}
             />
+            <SessionCard
+              kicker={journey.training.session2Title}
+              title={journey.training.session2Topic}
+              when={journey.training.session2When}
+              cta={journey.training.session2ReplayCta}
+              href={sessionRecordings.session2}
+              newTab={dictionary.links.opensNewTab}
+              mode="done"
+              status="done"
+              stateLabel={dictionary.registration.sessionsDone}
+              imageSrc={registrationCardDefaults.session2}
+            />
+            <div id="registration-workshop" className="h-full scroll-mt-28">
+              <SessionCard
+                title={journey.workshop.sessionTitle}
+                when={journey.workshop.when}
+                cta={journey.workshop.cta}
+                href={lumaEvents.workshop}
+                newTab={dictionary.links.opensNewTab}
+                mode={availability.workshopOpen ? "open" : "closed"}
+                status={availability.workshopStatus}
+                stateLabel={
+                  workshopState === "open"
+                    ? dictionary.registration.workshopOpen
+                    : workshopState === "closed"
+                      ? dictionary.registration.workshopClosed
+                      : dictionary.registration.workshopUpcoming
+                }
+                imageSrc={workshopImageSrc}
+              />
+            </div>
           </div>
         </div>
-        <SessionIncentivePanel
-          copy={{
-            amount: dictionary.chrome.sessionIncentiveAmount,
-            unit: dictionary.chrome.sessionIncentiveUnit,
-            headline: dictionary.chrome.sessionIncentiveHeadline,
-            body: dictionary.chrome.sessionIncentiveBody,
-            points: dictionary.chrome.sessionIncentivePoints,
-          }}
-        />
       </section>
 
       <section className="mt-16 border-t border-line pt-12 md:mt-24" aria-labelledby="registration-form">
-        <h2 id="registration-form" className={`${sectionTitle} scroll-mt-28`}>
-          {journey.formTitle}
+        <h2 id="registration-form" className={`${sectionTitle} scroll-mt-28 text-center`}>
+          {journey.competitionSectionTitle}
         </h2>
-        <p className={`mt-3 ${justifiedText}`}>{journey.formIntro}</p>
+        <article className={`${casePanel} path-reveal mt-6`}>
+          <p className={sectionLede}>{journey.openToDrc}</p>
+          {registrationOpen ? (
+            <p
+              id="registration-window"
+              role="status"
+              className="mx-auto mt-6 w-fit max-w-xl rounded-[2px] border border-success bg-success-surface px-5 py-3 text-center text-[0.9375rem] font-semibold leading-snug text-success md:text-base"
+            >
+              {dictionary.registration.periodOpen}
+            </p>
+          ) : (
+            <p
+              id="registration-closed"
+              role="status"
+              className="mx-auto mt-6 w-fit max-w-xl rounded-[2px] border border-danger bg-danger-surface px-5 py-3 text-center text-[0.9375rem] font-semibold leading-snug text-danger md:text-base"
+            >
+              {dictionary.registration.closed}
+            </p>
+          )}
+          {registrationOpen ? (
+            <p className={`mt-6 text-center ${bodyText}`}>
+              {journey.competitionGuideBefore}
+              <Link className={textLink} href={localePath(locale, "concours")}>
+                {journey.competitionGuideLink}
+              </Link>
+              {journey.competitionGuideAfter}
+            </p>
+          ) : (
+            <p className={`mt-6 text-center ${bodyText}`}>
+              {journey.competitionClosedBefore}
+              <Link className={textLink} href={teamsHref}>
+                {journey.competitionClosedLink}
+              </Link>
+              {journey.competitionClosedAfter}
+            </p>
+          )}
+        </article>
+        <article
+          className="path-reveal mt-4 rounded-xl border border-line border-l-[3px] border-l-brand bg-surface px-5 py-6 md:px-8 md:py-7"
+          aria-label={journey.teamHowToTitle}
+        >
+          <ul className="mx-auto max-w-2xl space-y-4 text-left text-[0.9375rem] leading-[1.65] text-ink md:text-[1.0625rem] md:leading-[1.7]">
+            <li className="flex gap-3.5">
+              <span
+                aria-hidden="true"
+                className="mt-2 size-2.5 shrink-0 rounded-[2px] bg-brand"
+              />
+              <span>{journey.teamHowToLeader}</span>
+            </li>
+            <li className="flex gap-3.5">
+              <span
+                aria-hidden="true"
+                className="mt-2 size-2.5 shrink-0 rounded-[2px] bg-brand"
+              />
+              <span>
+                {journey.teamHowToCodeBefore}
+                <Link className={textLink} href={leaderHref}>
+                  {journey.teamHowToCodeLink}
+                </Link>
+                {journey.teamHowToCodeAfter}
+              </span>
+            </li>
+            <li className="flex gap-3.5">
+              <span
+                aria-hidden="true"
+                className="mt-2 size-2.5 shrink-0 rounded-[2px] bg-brand"
+              />
+              <span>{journey.teamHowToForum}</span>
+            </li>
+            <li className="flex gap-3.5">
+              <span
+                aria-hidden="true"
+                className="mt-2 size-2.5 shrink-0 rounded-[2px] bg-brand"
+              />
+              <span>{dictionary.registration.review}</span>
+            </li>
+          </ul>
+        </article>
         <div className="mt-6 space-y-3">
           {registrationOpen ? (
-            <>
-              <StatusMessage id="registration-closed" tone="success">
-                {dictionary.registration.teamsOpen}
-              </StatusMessage>
-              <p id="registration-window" className={justifiedText}>
-                {dictionary.registration.periodOpen}
-              </p>
-              <p className={`text-[0.9375rem] leading-[1.55] text-muted`}>{dictionary.registration.review}</p>
-              <p className={`text-[0.9375rem] leading-[1.55] text-muted`}>{dictionary.registration.laterUpdate}</p>
-            </>
+            <p id="registration-closed" className="sr-only">
+              {dictionary.registration.teamsOpen}
+            </p>
           ) : (
             <>
-              <StatusMessage id="registration-closed" tone="danger">
-                <span className="font-semibold">{dictionary.registration.closed}</span>{" "}
+              <p id="registration-window" className={`text-center text-[0.9375rem] leading-[1.55] text-muted`}>
+                {dictionary.registration.period}
+              </p>
+              <p className={`text-center text-[0.9375rem] leading-[1.55] text-muted`}>
                 {dictionary.registration.closedHintBefore}
                 <Link className={textLink} href={`${localePath(locale)}#newsletter`}>
                   {dictionary.registration.closedNewsletter}
@@ -232,9 +303,6 @@ export function RegistrationForm({
                   {dictionary.registration.closedContact}
                 </Link>
                 {dictionary.registration.closedHintAfter}
-              </StatusMessage>
-              <p id="registration-window" className={`text-[0.9375rem] leading-[1.55] text-muted`}>
-                {dictionary.registration.period}
               </p>
             </>
           )}
@@ -271,8 +339,24 @@ export function RegistrationForm({
 
           <section className="space-y-4 border border-line bg-canvas px-5 py-6 md:px-8">
             <h3 className={blockTitle}>{teamForm.members}</h3>
-            <p className={supportText}>{teamForm.rules}</p>
-            <p className={supportText}>{teamForm.forumLater}</p>
+            <ul className="space-y-2.5 text-[0.9375rem] leading-[1.55] text-ink md:text-base md:leading-[1.6]">
+              {teamForm.rules.map((rule) => (
+                <li key={rule} className="flex gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="mt-2 size-2 shrink-0 rounded-[2px] bg-brand"
+                  />
+                  <span>{rule}</span>
+                </li>
+              ))}
+              <li className="flex gap-3 text-muted">
+                <span
+                  aria-hidden="true"
+                  className="mt-2 size-2 shrink-0 rounded-[2px] bg-brand"
+                />
+                <span>{teamForm.forumLater}</span>
+              </li>
+            </ul>
             {errors?.members ? (
               <p className="text-[0.9375rem] text-danger" role="alert">
                 {errors.members}
@@ -369,16 +453,20 @@ export function RegistrationForm({
 
           {valid && submitMessage === null ? <StatusMessage tone="success">{teamForm.valid}</StatusMessage> : null}
           {submitMessage === "recorded" ? (
-            <div className="space-y-3">
-              <StatusMessage tone="success">{teamForm.recorded}</StatusMessage>
+            <div className="space-y-5 rounded-xl border border-success bg-success-surface px-5 py-6 md:px-8 md:py-7">
+              <p className="text-center text-[1.0625rem] font-semibold leading-snug text-success md:text-[1.125rem]">
+                {teamForm.recorded}
+              </p>
               {accessCode ? (
-                <div className="space-y-2">
-                  <p className={bodyText}>{teamForm.accessCodeTitle}</p>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <p className="font-semibold tabular-nums tracking-[0.2em] text-ink">{accessCode}</p>
+                <div className="mx-auto max-w-xl space-y-3 rounded-xl border border-success/40 bg-canvas/40 px-4 py-5 text-center md:px-6">
+                  <p className="text-[0.9375rem] font-semibold text-ink">{teamForm.accessCodeTitle}</p>
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    <p className="font-semibold tabular-nums tracking-[0.22em] text-[1.25rem] text-ink md:text-[1.375rem]">
+                      {accessCode}
+                    </p>
                     <button
                       type="button"
-                      className="inline-flex min-h-11 items-center rounded-[2px] border border-line bg-canvas px-3 text-[0.9375rem] font-semibold text-ink"
+                      className="inline-flex min-h-11 items-center rounded-[2px] border border-line bg-white px-4 text-[0.9375rem] font-semibold text-action transition-colors duration-150 hover:bg-brand-hover hover:text-action focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                       aria-live="polite"
                       onClick={() => {
                         void navigator.clipboard.writeText(accessCode).then(
@@ -390,21 +478,20 @@ export function RegistrationForm({
                       {accessCodeCopied ? teamForm.accessCodeCopied : teamForm.accessCodeCopy}
                     </button>
                   </div>
-                  <p className={supportText}>{teamForm.accessCodeKeep}</p>
+                  <p className="text-[0.9375rem] leading-[1.55] text-success">{teamForm.accessCodeMailed}</p>
+                  <p className="text-[0.9375rem] leading-[1.55] text-muted">{teamForm.accessCodeKeep}</p>
                 </div>
               ) : (
-                <p className={bodyText}>{teamForm.accessCodeMissing}</p>
+                <p className={`text-center ${bodyText}`}>{teamForm.accessCodeMissing}</p>
               )}
-              <p>
+              <div className="flex flex-col items-center gap-2 text-center sm:flex-row sm:justify-center sm:gap-6">
                 <Link className={textLink} href={teamsHref}>
                   {dictionary.home.statsLink}
                 </Link>
-              </p>
-              <p>
                 <Link className={textLink} href={leaderHref}>
                   {dictionary.workspace.workspaceLink}
                 </Link>
-              </p>
+              </div>
             </div>
           ) : null}
           {submitMessage === "duplicate_email" ? (
@@ -415,10 +502,10 @@ export function RegistrationForm({
           ) : null}
           {submitMessage === "error" ? <StatusMessage tone="danger">{teamForm.saveError}</StatusMessage> : null}
 
-          <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
             <button
               type="button"
-              className={ghostButton}
+              className="inline-flex min-h-12 w-auto max-sm:w-full items-center justify-center rounded-[2px] bg-white px-6 text-[0.9375rem] font-semibold text-action transition-colors duration-150 hover:bg-brand-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               onClick={() => {
                 runCheck();
               }}
@@ -428,7 +515,7 @@ export function RegistrationForm({
             <button
               type="submit"
               disabled={!registrationOpen || pending}
-              className={`${primaryLink} disabled:cursor-not-allowed disabled:opacity-70`}
+              className={`${primaryLink} w-auto max-sm:w-full disabled:cursor-not-allowed disabled:opacity-70`}
             >
               {pending ? teamForm.submitting : dictionary.registration.submit}
             </button>
@@ -506,8 +593,10 @@ function SessionCard({
   cta,
   href,
   newTab,
-  open,
+  mode,
+  status,
   stateLabel,
+  imageSrc,
 }: {
   kicker?: string;
   title: string;
@@ -515,23 +604,60 @@ function SessionCard({
   cta: string;
   href: string;
   newTab: string;
-  open: boolean;
+  mode: "open" | "closed" | "done";
+  status: RoadmapStatus;
   stateLabel: string;
+  imageSrc: string;
 }) {
+  const showAction = mode === "open" || mode === "done";
+  const display = mode === "done" ? "done" : calendarDisplayStatus(status);
+  const tone = statusTone[display];
+  const mark = tone.mark;
+  const ink = tone.ink;
+  const card = tone.paintsCard ? tone.card : "rgb(10 22 52 / 86%)";
+
   return (
-    <article className="path-reveal path-card flex h-full flex-col gap-2 overflow-hidden rounded-xl border border-line bg-surface px-5 py-6">
-      {kicker ? <p className="text-base font-semibold text-brand">{kicker}</p> : null}
-      <h2 className={blockTitle}>{title}</h2>
-      <p className={`${blockTitle} text-brand`}>{when}</p>
-      <p className={supportText}>{stateLabel}</p>
-      <div className="mt-auto pt-6">
-        {open ? (
-          <a className={primaryLink} href={href} target="_blank" rel="noopener noreferrer">
-            {cta}
-            <span className="sr-only"> ({newTab})</span>
-          </a>
+    <article
+      className="path-reveal path-card flex h-full flex-col overflow-hidden rounded-xl border"
+      style={{ borderColor: mark, backgroundColor: card }}
+    >
+      <div className="relative aspect-[2/1] overflow-hidden bg-surface">
+        <OriginalImage src={imageSrc} alt="" className="h-full w-full object-cover object-center" />
+        <div className="absolute inset-0 bg-brand-pressed/18" aria-hidden="true" />
+      </div>
+      <div className="flex flex-1 flex-col items-center gap-1 px-4 pb-3.5 pt-3 text-center md:px-5 md:pb-4 md:pt-3.5">
+        {kicker ? (
+          <p className="text-[0.75rem] font-semibold uppercase tracking-[0.08em]" style={{ color: ink }}>
+            {kicker}
+          </p>
+        ) : null}
+        <h2 className={`${cardTitle} text-balance`}>{title}</h2>
+        <p className="text-[0.9375rem] font-semibold leading-snug text-ink">{when}</p>
+        <p
+          className="inline-flex items-center justify-center gap-1.5 text-[0.75rem] font-semibold uppercase tracking-[0.04em]"
+          style={{ color: ink }}
+        >
+          <span
+            aria-hidden="true"
+            className="inline-block size-2 shrink-0 rounded-[1px]"
+            style={{ backgroundColor: mark }}
+          />
+          {stateLabel}
+        </p>
+        {showAction ? (
+          <div className="mt-auto flex w-full justify-center pt-2">
+            <a
+              className="inline-flex min-h-10 w-full items-center justify-center rounded-[2px] bg-action px-4 text-[0.875rem] font-semibold leading-none text-white transition-colors duration-150 hover:bg-action-hover active:bg-action-pressed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {cta}
+              <span className="sr-only"> ({newTab})</span>
+            </a>
+          </div>
         ) : (
-          <p className={`${supportText} font-semibold`}>{stateLabel}</p>
+          <div className="mt-auto" aria-hidden="true" />
         )}
       </div>
     </article>

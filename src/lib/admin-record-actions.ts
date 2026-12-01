@@ -8,8 +8,10 @@ import {
   isEditorialId,
   removeGalleryItem,
   writeGalleryItem,
+  writeRegistrationCardImage,
   type EditorialImage,
 } from "@/lib/editorial-store";
+import { isRegistrationCardSlot } from "@/lib/registration-card-images";
 import {
   deleteActivity,
   deleteAnnouncement,
@@ -241,6 +243,33 @@ export async function removeGalleryAction(
   const removed = await removeGalleryItem(id);
   if (removed !== "ok") {
     return { status: removed };
+  }
+
+  refreshPublic();
+  return { status: "ok" };
+}
+
+export async function saveWorkshopCardImageAction(
+  _previous: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  if (!(await readAdminSession())) {
+    return { status: "forbidden" };
+  }
+
+  const slot = String(formData.get("slot") ?? "");
+  if (!isRegistrationCardSlot(slot)) {
+    return { status: "invalid", detail: "Emplacement d'image inconnu." };
+  }
+
+  const image = await readUploadedImage(formData.get("image"));
+  if (image === "invalid" || image === null) {
+    return { status: "invalid", detail: IMAGE_DETAIL };
+  }
+
+  const saved = await writeRegistrationCardImage(slot, image);
+  if (saved !== "ok") {
+    return { status: saved };
   }
 
   refreshPublic();

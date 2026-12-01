@@ -2,7 +2,7 @@ import { blockTitle, justifiedText, supportText } from "@/components/classes";
 import type { Dictionary } from "@/content/types";
 import type { Locale } from "@/lib/locales";
 import { readPublishedRoadmap } from "@/lib/published-records";
-import type { RoadmapStatus } from "@/lib/program-roadmap";
+import { calendarDisplayStatus, type RoadmapStatus } from "@/lib/program-roadmap";
 
 export async function PublicRoadmap({ locale, dictionary }: { locale: Locale; dictionary: Dictionary }) {
   const phases = (await readPublishedRoadmap()).phases;
@@ -49,5 +49,5 @@ export async function PublicRoadmap({ locale, dictionary }: { locale: Locale; di
 }
 
 function statusLabel(dictionary: Dictionary, status: RoadmapStatus): string {
-  return dictionary.timeline[status];
+  return dictionary.timeline[calendarDisplayStatus(status)];
 }

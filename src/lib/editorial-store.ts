@@ -549,6 +549,83 @@ export async function readOriginal(
   }
 }
 
+export async function readRegistrationCardImage(
+  slot: string,
+): Promise<{ bytes: Uint8Array; type: string; updatedAt: string } | "missing" | "error" | null> {
+  try {
+    const supabase = createServiceRoleSupabaseClient();
+    const { data, error } = await supabase
+      .from("registration_card_images")
+      .select("has_image,image_type,image_data,updated_at")
+      .eq("slot", slot)
+      .maybeSingle();
+    if (error) {
+      return classify(error);
+    }
+    if (!data || data.has_image !== true || !IMAGE_TYPES.has(data.image_type)) {
+      return null;
+    }
+    const bytes = decodeImage(data.image_data);
+    if (!bytes || bytes.byteLength === 0) {
+      return null;
+    }
+    return { bytes, type: data.image_type, updatedAt: String(data.updated_at) };
+  } catch (error) {
+    unstable_rethrow(error);
+    return "error";
+  }
+}
+
+export async function writeRegistrationCardImage(
+  slot: string,
+  image: EditorialImage,
+): Promise<StoreWrite> {
+  if (!IMAGE_TYPES.has(image.type)) {
+    return "error";
+  }
+
+  try {
+    const supabase = createServiceRoleSupabaseClient();
+    const { error } = await supabase.from("registration_card_images").upsert(
+      {
+        slot,
+        has_image: true,
+        image_type: image.type,
+        image_data: encodeImage(image),
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "slot" },
+    );
+    return error ? classify(error) : "ok";
+  } catch (error) {
+    unstable_rethrow(error);
+    return "error";
+  }
+}
+
+export async function registrationCardImageMeta(
+  slot: string,
+): Promise<{ hasImage: boolean; updatedAt: string | null } | "missing" | "error"> {
+  try {
+    const supabase = createServiceRoleSupabaseClient();
+    const { data, error } = await supabase
+      .from("registration_card_images")
+      .select("has_image,updated_at")
+      .eq("slot", slot)
+      .maybeSingle();
+    if (error) {
+      return classify(error);
+    }
+    return {
+      hasImage: data?.has_image === true,
+      updatedAt: data?.updated_at ? String(data.updated_at) : null,
+    };
+  } catch (error) {
+    unstable_rethrow(error);
+    return "error";
+  }
+}
+
 async function selectRows<T>(table: string, columns: string): Promise<T[] | "missing" | "error"> {
   try {
     const supabase = createServiceRoleSupabaseClient();

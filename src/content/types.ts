@@ -25,11 +25,6 @@ export type Dictionary = {
     footerContact: string;
     followX: string;
     joinWhatsApp: string;
-    sessionIncentiveAmount: string;
-    sessionIncentiveUnit: string;
-    sessionIncentiveHeadline: string;
-    sessionIncentiveBody: string;
-    sessionIncentivePoints: readonly string[];
   };
   newsletter: {
     title: string;
@@ -357,6 +352,7 @@ export type Dictionary = {
     sessionsUpcoming: string;
     sessionsOpen: string;
     sessionsClosed: string;
+    sessionsDone: string;
     workshopUpcoming: string;
     workshopOpen: string;
     workshopClosed: string;
@@ -381,7 +377,7 @@ export type Dictionary = {
       roleMember: string;
       addMember: string;
       removeMember: string;
-      rules: string;
+      rules: readonly string[];
       forumLater: string;
       verify: string;
       valid: string;
@@ -395,6 +391,7 @@ export type Dictionary = {
       accessCodeTitle: string;
       accessCodeCopy: string;
       accessCodeCopied: string;
+      accessCodeMailed: string;
       accessCodeKeep: string;
       accessCodeMissing: string;
       duplicateEmail: string;
@@ -419,10 +416,12 @@ export type Dictionary = {
         session1Topic: string;
         session1When: string;
         session1Cta: string;
+        session1ReplayCta: string;
         session2Title: string;
         session2Topic: string;
         session2When: string;
         session2Cta: string;
+        session2ReplayCta: string;
       };
       competition: {
         index: string;
@@ -455,7 +454,21 @@ export type Dictionary = {
       combineClose: string;
       formTitle: string;
       formIntro: string;
+      sessionsSectionTitle: string;
+      competitionSectionTitle: string;
       pathsIntro: readonly [string, string];
+      competitionGuideBefore: string;
+      competitionGuideLink: string;
+      competitionGuideAfter: string;
+      competitionClosedBefore: string;
+      competitionClosedLink: string;
+      competitionClosedAfter: string;
+      teamHowToTitle: string;
+      teamHowToLeader: string;
+      teamHowToCodeBefore: string;
+      teamHowToCodeLink: string;
+      teamHowToCodeAfter: string;
+      teamHowToForum: string;
       stepPersonal: string;
       stepActivities: string;
       stepCompetition: string;

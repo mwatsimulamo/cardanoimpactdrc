@@ -12,13 +12,16 @@ import {
   saveGalleryAction,
   savePhaseAction,
   saveResultAction,
+  saveWorkshopCardImageAction,
   type AdminActionState,
 } from "@/lib/admin-record-actions";
 import type { ActivityCategory } from "@/lib/documented-activities";
 import {
+  adminPhaseStatusValue,
   isRegistrationOpen,
   isRegistrationPhase,
   phaseKeys,
+  statusTone,
   statusesForPhase,
   type PhaseKey,
   type RoadmapStatus,
@@ -45,6 +48,7 @@ export function PhaseStatusForm({
   const options = key ? statusesForPhase(key) : (["upcoming", "current", "done", "postponed"] as const);
   const registration = key ? isRegistrationPhase(key) : false;
   const formOpen = isRegistrationOpen(status);
+  const selectValue = key ? adminPhaseStatusValue(key, status) : status;
 
   return (
     <form action={action} className="border border-line bg-canvas px-5 py-5 transition-colors duration-150 hover:bg-surface/40">
@@ -54,20 +58,27 @@ export function PhaseStatusForm({
       <label className={`mt-4 ${fieldLabel}`} htmlFor={`phase-${phaseKey}`}>
         {dictionary.adminUi.phaseStatus}
       </label>
-      <select id={`phase-${phaseKey}`} name="status" defaultValue={status} className={`mt-2 ${fieldControl}`}>
-        {options.map((item) => (
-          <option key={item} value={item}>
-            {dictionary.timeline[item]}
-          </option>
-        ))}
-      </select>
+      <div className="mt-2 flex items-center gap-3">
+        <span
+          aria-hidden="true"
+          className="size-3 shrink-0 rounded-sm"
+          style={{ backgroundColor: statusTone[selectValue].mark }}
+        />
+        <select id={`phase-${phaseKey}`} name="status" defaultValue={selectValue} className={fieldControl}>
+          {options.map((item) => (
+            <option key={item} value={item}>
+              {dictionary.timeline[item]}
+            </option>
+          ))}
+        </select>
+      </div>
       {registration ? (
         <p className={`mt-3 ${supportText}`}>
           {dictionary.adminUi.phaseRegistration} :{" "}
           <span className="font-semibold text-ink">
             {formOpen ? dictionary.adminUi.phaseFormOpen : dictionary.adminUi.phaseFormClosed}
           </span>
-          . Ouvert = formulaire accessible. Clôturé ou Terminé = formulaire indisponible. Les enregistrements déjà reçus restent.
+          . En cours = formulaire accessible. Terminé = formulaire indisponible. Les enregistrements déjà reçus restent.
         </p>
       ) : (
         <p className={`mt-3 ${supportText}`}>
@@ -77,6 +88,43 @@ export function PhaseStatusForm({
       <div className="mt-4">
         <button type="submit" className={primaryLink} disabled={pending}>
           {dictionary.adminUi.save}
+        </button>
+      </div>
+      <ActionNotice state={state} dictionary={dictionary} />
+    </form>
+  );
+}
+
+export function WorkshopCardImageForm({
+  dictionary,
+  hasImage,
+  previewSrc,
+}: {
+  dictionary: Dictionary;
+  hasImage: boolean;
+  previewSrc: string | null;
+}) {
+  const [state, action, pending] = useActionState(saveWorkshopCardImageAction, null);
+  const copy = dictionary.adminUi;
+
+  return (
+    <form action={action} className="border border-line bg-canvas px-5 py-5">
+      <input type="hidden" name="slot" value="workshop" />
+      <h2 className="text-[1.25rem] font-semibold text-ink">Image — session en présentiel</h2>
+      <p className={`mt-2 ${bodyText}`}>
+        Cette photographie apparaît sur la carte « Session en présentiel » de la page Inscription. L&apos;original est
+        conservé. Sans dépôt, une image du dépôt public reste affichée.
+      </p>
+      {previewSrc ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={previewSrc} alt="" className="mt-4 aspect-[16/10] w-full max-w-md rounded-xl object-cover" />
+      ) : null}
+      <div className="mt-4">
+        <ImageField hint={hasImage ? "Choisir une nouvelle image remplace l'actuelle." : undefined} />
+      </div>
+      <div className="mt-4">
+        <button type="submit" className={primaryLink} disabled={pending}>
+          {copy.save}
         </button>
       </div>
       <ActionNotice state={state} dictionary={dictionary} />

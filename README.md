@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CIPot-DR Congo
 
-## Getting Started
+Site public et administration de **Cardano Learning & Research for Real Use Cases in Goma, DR Congo**, programme mené à Goma (RDC), soutenu par l’Impact Pot des Ambassadeurs Cardano.
 
-First, run the development server:
+Rôle du site : comprendre le programme, s’inscrire, suivre l’avancement, documenter les activités publiées, et gérer les équipes de recherche côté organisateurs.
+
+Les noms « CIPot-DR Congo » et « Cardano Learning & Research for Real Use Cases in Goma, DR Congo » ne se traduisent pas (D-40).
+
+## Stack
+
+| Élément | Version / notes |
+| --- | --- |
+| Next.js | 16.4.6 (App Router, `src/app`) |
+| React | 19.3.0 |
+| TypeScript | `strict`, alias `@/*` → `./src/*` |
+| Tailwind CSS | 4 |
+| Supabase | Clients dans `src/lib/supabase` ; migrations dans `supabase/migrations/` |
+| Déploiement | Vercel |
+
+Avant d’écrire du code Next.js, lire le guide de la version installée dans `node_modules/next/dist/docs/01-app/`.
+
+## Documentation
+
+| Document | Contenu |
+| --- | --- |
+| [`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md) | Faits, décisions, hypothèses |
+| [`docs/FUNCTIONAL_REQUIREMENTS.md`](docs/FUNCTIONAL_REQUIREMENTS.md) | Exigences et textes d’interface |
+| [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) | Identité visuelle |
+| [`docs/DATABASE_SCHEMA.md`](docs/DATABASE_SCHEMA.md) | Schéma des tables |
+| [`docs/SUPABASE.md`](docs/SUPABASE.md) | Variables d’environnement et clients |
+
+Les règles `.cursor/rules/` reprennent les contraintes actionnables. Une même décision se met à jour dans la règle et dans le document correspondant.
+
+## Démarrage local
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Ouvrir [http://localhost:3000](http://localhost:3000) (redirection vers `/fr`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Renseigner `.env.local` avec les valeurs du projet Supabase et le compte admin (voir `docs/SUPABASE.md`). Ne jamais committer `.env.local` ni `RESEND_API_KEY` / `SUPABASE_SERVICE_ROLE_KEY`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Scripts : `npm run dev`, `npm run build`, `npm run start`, `npm run lint`.
 
-## Learn More
+## Parcours principaux
 
-To learn more about Next.js, take a look at the following resources:
+- **Public** (FR / EN) : accueil, programme, inscription, concours, équipes participantes, évaluations, résultats, annonces, activités, FAQ, contact.
+- **Espace team leader** (`/equipe`) : ouverture par le seul code remis à l’enregistrement. Panneau Membres : seul le **nom d’utilisateur Cardano Forum** est demandé (obligatoire) ; les courriels viennent de l’enregistrement. Soumission de l’article pendant la période officielle.
+- **Administration** : uniquement en français (`/fr/admin`). Un seul compte (`ADMIN_EMAIL` / `ADMIN_PASSWORD`). Calendrier, annonces, activités, galerie, résultats, communications, équipes.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Points d’attention
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Ne pas inventer d’équipe, d’activité, de lauréat, d’heure, d’adresse précise ni de nom de juré.
+- Pas de connexion de portefeuille, pas d’API Cardano Forum, pas de mot de passe forum.
+- Les sessions et l’atelier s’inscrivent sur Luma ; le concours s’enregistre sur ce site.
+- Appliquer les scripts SQL du dossier `supabase/migrations/` sur le projet Supabase avant d’attendre des lectures/écritures réelles.

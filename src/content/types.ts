@@ -581,6 +581,8 @@ export type Dictionary = {
     complete: string;
     forumTitle: string;
     forumUsername: string;
+    memberName: string;
+    memberEmail: string;
     forumStatus: string;
     forumNotProvided: string;
     forumPending: string;

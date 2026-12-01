@@ -935,6 +935,8 @@ export const fr = {
     complete: "Les profils Forum et l'article sont renseignés.",
     forumTitle: "Profils Cardano Forum",
     forumUsername: "Nom d'utilisateur Cardano Forum (obligatoire)",
+    memberName: "Nom",
+    memberEmail: "Adresse e-mail",
     forumStatus: "Vérification",
     forumNotProvided: "Non fourni",
     forumPending: "En attente de vérification",

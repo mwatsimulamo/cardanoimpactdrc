@@ -5,12 +5,8 @@ import {
   blockTitle,
   bodyText,
   justifiedText,
-  fieldControl,
   fieldLabel,
-  ghostButton,
   pageTitle,
-  primaryLink,
-  secondaryLink,
   supportText,
 } from "@/components/classes";
 import { StatusMessage } from "@/components/StatusMessage";
@@ -23,11 +19,33 @@ import {
   submitLeaderArticleAction,
   verifyLeaderAccessAction,
 } from "@/lib/leader-actions";
-import type { ArticleStatus, ForumProfileStatus, LeaderTeam } from "@/lib/leader-types";
+import type { ArticleStatus, LeaderTeam } from "@/lib/leader-types";
 import { localePath, type Locale } from "@/lib/locales";
 import type { MemberRole } from "@/lib/team-registration";
 
 type Panel = "dashboard" | "members" | "article";
+
+/** Palette marque déjà utilisée sur les fiches équipes (PublicTeamsBoard). */
+const BLUE = "#0033AD";
+const YELLOW = "#F7D117";
+const RED = "#CE1126";
+
+const shell =
+  "overflow-hidden rounded-2xl border border-[#2454D6] bg-[#0033AD] shadow-[0_14px_32px_rgb(0_51_173_/_28%)]";
+const softPanel = "rounded-2xl border border-[#2454D6]/60 bg-[rgb(18_36_74_/_72%)]";
+const namePlate = "rounded-2xl bg-[#F7D117] px-5 py-4 text-[#0033AD]";
+const softField =
+  "mt-2 min-h-12 w-full rounded-xl border border-[#2454D6]/55 bg-[rgb(10_22_52_/_78%)] px-3 py-3 text-base text-ink placeholder:text-muted/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7D117] disabled:cursor-not-allowed disabled:text-muted";
+const softPrimary =
+  "inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[#F7D117] px-6 text-[0.9375rem] font-semibold text-[#0033AD] transition-colors duration-150 hover:bg-[#ffe45a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7D117] disabled:cursor-not-allowed disabled:opacity-60 md:w-auto";
+const softSecondary =
+  "inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-[#B7CDFF]/45 bg-[rgb(18_36_74_/_80%)] px-6 text-[0.9375rem] font-semibold text-ink transition-colors duration-150 hover:bg-[rgb(36_84_214_/_35%)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B7CDFF] md:w-auto";
+const softGhost =
+  "inline-flex min-h-12 w-full items-center justify-center rounded-xl px-6 text-[0.9375rem] font-semibold text-[#B7CDFF] transition-colors duration-150 hover:bg-[rgb(18_36_74_/_70%)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B7CDFF] md:w-auto";
+const navIdle =
+  "inline-flex min-h-11 items-center justify-center rounded-full border border-[#B7CDFF]/35 bg-[rgb(18_36_74_/_70%)] px-5 text-[0.9375rem] font-semibold text-ink transition-colors duration-150 hover:border-[#F7D117]/70 hover:bg-[rgb(36_84_214_/_30%)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7D117]";
+const navActive =
+  "inline-flex min-h-11 items-center justify-center rounded-full bg-[#F7D117] px-5 text-[0.9375rem] font-semibold text-[#0033AD] transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7D117]";
 
 export function LeaderWorkspace({
   locale,
@@ -61,6 +79,8 @@ export function LeaderWorkspace({
         team.articleUrl.trim().length === 0,
     };
   }, [team]);
+
+  const ready = missing.forum === 0 && !missing.article;
 
   const nav: { id: Panel; label: string }[] = [
     { id: "dashboard", label: copy.navDashboard },
@@ -179,7 +199,12 @@ export function LeaderWorkspace({
 
   return (
     <div className="space-y-8">
-      <header>
+      <header className="space-y-4">
+        <div
+          className="inline-flex h-2 w-16 rounded-full"
+          style={{ background: `linear-gradient(90deg, ${RED} 0 28%, ${YELLOW} 28% 64%, ${BLUE} 64% 100%)` }}
+          aria-hidden
+        />
         <h1 className={pageTitle}>{copy.accessTitle}</h1>
         <p className={`mt-3 ${justifiedText}`}>{copy.accessLede}</p>
         <p className={`mt-3 ${justifiedText}`}>{copy.accessNeedCode}</p>
@@ -195,9 +220,9 @@ export function LeaderWorkspace({
       {error === "generic" ? <StatusMessage tone="danger">{copy.error}</StatusMessage> : null}
 
       {team === null ? (
-        <section className="space-y-4 border border-line bg-canvas px-5 py-6 md:px-8">
+        <section className={`${shell} px-5 py-7 md:px-8`}>
           <form
-            className="space-y-4"
+            className="space-y-5"
             noValidate
             onSubmit={(event) => {
               event.preventDefault();
@@ -214,12 +239,12 @@ export function LeaderWorkspace({
                 autoComplete="one-time-code"
                 spellCheck={false}
                 required
-                className={fieldControl}
+                className={softField}
                 value={code}
                 onChange={(event) => setCode(event.target.value)}
               />
             </div>
-            <button type="submit" className={primaryLink} disabled={pending}>
+            <button type="submit" className={softPrimary} disabled={pending}>
               {copy.accessVerify}
             </button>
           </form>
@@ -231,7 +256,7 @@ export function LeaderWorkspace({
               <button
                 key={item.id}
                 type="button"
-                className={panel === item.id ? primaryLink : secondaryLink}
+                className={panel === item.id ? navActive : navIdle}
                 onClick={() => setPanel(item.id)}
               >
                 {item.label}
@@ -240,35 +265,82 @@ export function LeaderWorkspace({
           </nav>
 
           {panel === "dashboard" ? (
-            <section className="space-y-6 border border-line bg-canvas px-5 py-6 md:px-8">
-              <h2 className={blockTitle}>{copy.dashboardTitle}</h2>
-              <p className={bodyText}>{copy.dashboardLede}</p>
-              <p className={bodyText}>
-                {copy.teamName}: {team.name}
-              </p>
-              <p className={supportText}>
-                {copy.membersTitle}: {team.members.length}
-              </p>
-              <p className={supportText}>
-                {copy.statusLabel}: {statusLabel(copy, team.status)}
-              </p>
-              <div>
-                <h3 className={blockTitle}>{copy.missingTitle}</h3>
-                <ul className={`mt-3 space-y-2 ${bodyText}`}>
+            <section className={`${shell} space-y-6 px-5 py-7 md:px-8`}>
+              <div className={namePlate}>
+                <p className="text-[0.8125rem] font-semibold uppercase tracking-[0.06em]">{copy.teamName}</p>
+                <h2 className="mt-1 text-[1.5rem] font-semibold leading-tight md:text-[1.75rem]">{team.name}</h2>
+              </div>
+
+              <p className={`${bodyText} text-white/90`}>{copy.dashboardLede}</p>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className={`${softPanel} px-4 py-4`}>
+                  <p className="text-[0.8125rem] font-semibold uppercase tracking-[0.05em] text-[#B7CDFF]">
+                    {copy.membersTitle}
+                  </p>
+                  <p className="mt-2 text-3xl font-semibold text-ink">{team.members.length}</p>
+                </div>
+                <div className={`${softPanel} px-4 py-4`}>
+                  <p className="text-[0.8125rem] font-semibold uppercase tracking-[0.05em] text-[#B7CDFF]">
+                    {copy.statusLabel}
+                  </p>
+                  <p className="mt-2 text-lg font-semibold text-ink">{statusLabel(copy, team.status)}</p>
+                </div>
+                <div className={`${softPanel} px-4 py-4`}>
+                  <p className="text-[0.8125rem] font-semibold uppercase tracking-[0.05em] text-[#B7CDFF]">
+                    {copy.missingTitle}
+                  </p>
+                  <p className="mt-2 text-3xl font-semibold text-ink">
+                    {ready ? (
+                      <span className="text-[#B6ECD4]">0</span>
+                    ) : (
+                      <span style={{ color: YELLOW }}>
+                        {missing.forum + (missing.article ? 1 : 0)}
+                      </span>
+                    )}
+                  </p>
+                </div>
+              </div>
+
+              <div className={`${softPanel} space-y-3 px-4 py-4`}>
+                <h3 className={`${blockTitle} text-white`}>{copy.missingTitle}</h3>
+                <ul className={`space-y-2 ${bodyText}`}>
                   {missing.forum > 0 ? (
-                    <li>
-                      {copy.missingForum}: {missing.forum}
+                    <li className="flex items-start gap-3">
+                      <span
+                        className="mt-1.5 inline-block size-2.5 shrink-0 rounded-sm"
+                        style={{ backgroundColor: RED }}
+                        aria-hidden
+                      />
+                      <span>
+                        {copy.missingForum}: {missing.forum}
+                      </span>
                     </li>
                   ) : null}
-                  {missing.article ? <li>{copy.missingArticle}</li> : null}
-                  {missing.forum === 0 && !missing.article ? <li>{copy.complete}</li> : null}
+                  {missing.article ? (
+                    <li className="flex items-start gap-3">
+                      <span
+                        className="mt-1.5 inline-block size-2.5 shrink-0 rounded-sm"
+                        style={{ backgroundColor: YELLOW }}
+                        aria-hidden
+                      />
+                      <span>{copy.missingArticle}</span>
+                    </li>
+                  ) : null}
+                  {ready ? (
+                    <li className="flex items-start gap-3">
+                      <span className="mt-1.5 inline-block size-2.5 shrink-0 rounded-sm bg-[#B6ECD4]" aria-hidden />
+                      <span className="text-[#B6ECD4]">{copy.complete}</span>
+                    </li>
+                  ) : null}
                 </ul>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <button type="button" className={secondaryLink} onClick={() => setPanel("members")}>
+
+              <div className="flex flex-wrap gap-3">
+                <button type="button" className={softPrimary} onClick={() => setPanel("members")}>
                   {copy.openMembers}
                 </button>
-                <button type="button" className={secondaryLink} onClick={() => setPanel("article")}>
+                <button type="button" className={softSecondary} onClick={() => setPanel("article")}>
                   {copy.openArticle}
                 </button>
               </div>
@@ -276,28 +348,32 @@ export function LeaderWorkspace({
           ) : null}
 
           {panel === "members" ? (
-            <section className="space-y-4 border border-line bg-canvas px-5 py-6 md:px-8">
-              <h2 className={blockTitle}>{copy.membersTitle}</h2>
-              <p className={bodyText}>{copy.membersForumLede}</p>
-              <p className={supportText}>{copy.membersPrivateNote}</p>
-              <ul className="space-y-6">
+            <section className={`${shell} space-y-5 px-5 py-7 md:px-8`}>
+              <div className={namePlate}>
+                <h2 className="text-[1.35rem] font-semibold leading-tight md:text-[1.5rem]">{copy.membersTitle}</h2>
+              </div>
+              <p className={`${bodyText} text-white/90`}>{copy.membersForumLede}</p>
+              <p className={`${supportText} text-[#B7CDFF]`}>{copy.membersPrivateNote}</p>
+              <ul className="space-y-4">
                 {team.members.map((member) => (
-                  <li key={member.id} className="space-y-3 border border-line px-4 py-4">
-                    <p className="font-semibold text-ink">
+                  <li key={member.id} className={`${softPanel} space-y-4 px-4 py-4`}>
+                    <p className={bodyText}>
+                      <span className="font-semibold text-ink">{copy.memberName} :</span>{" "}
                       {member.givenName} {member.familyName}
+                      <span className="ml-2 rounded-full bg-[#F7D117]/15 px-2.5 py-0.5 text-[0.75rem] font-semibold text-[#F7D117]">
+                        {roleLabel(teamForm, member.role)}
+                      </span>
                     </p>
-                    <p className={supportText}>{roleLabel(teamForm, member.role)}</p>
-                    <p className={`mt-2 ${bodyText}`}>{member.email}</p>
-                    <p className={supportText}>
-                      {copy.forumStatus}: {forumLabel(copy, member.forumStatus)}
+                    <p className={bodyText}>
+                      <span className="font-semibold text-ink">{copy.memberEmail} :</span> {member.email}
                     </p>
                     <div>
                       <label className={fieldLabel} htmlFor={`forum-user-${member.id}`}>
-                        {copy.forumUsername}
+                        {copy.forumUsername} :
                       </label>
                       <input
                         id={`forum-user-${member.id}`}
-                        className={fieldControl}
+                        className={softField}
                         required
                         autoComplete="username"
                         spellCheck={false}
@@ -308,17 +384,19 @@ export function LeaderWorkspace({
                   </li>
                 ))}
               </ul>
-              <button type="button" className={primaryLink} disabled={pending} onClick={() => void onSaveForum()}>
+              <button type="button" className={softPrimary} disabled={pending} onClick={() => void onSaveForum()}>
                 {copy.saveForum}
               </button>
             </section>
           ) : null}
 
           {panel === "article" ? (
-            <section className="space-y-4 border border-line bg-canvas px-5 py-6 md:px-8">
-              <h2 className={blockTitle}>{copy.articleTitle}</h2>
-              <p className={bodyText}>{copy.articlePeriod}</p>
-              <p className={supportText}>
+            <section className={`${shell} space-y-5 px-5 py-7 md:px-8`}>
+              <div className={namePlate}>
+                <h2 className="text-[1.35rem] font-semibold leading-tight md:text-[1.5rem]">{copy.articleTitle}</h2>
+              </div>
+              <p className={`${bodyText} text-white/90`}>{copy.articlePeriod}</p>
+              <p className={`${supportText} text-[#B7CDFF]`}>
                 {copy.articleStatus}: {articleLabel(copy, team.articleStatus)}
               </p>
               <div>
@@ -327,7 +405,7 @@ export function LeaderWorkspace({
                 </label>
                 <input
                   id="article-title"
-                  className={fieldControl}
+                  className={softField}
                   value={team.articleTitle}
                   onChange={(event) => setTeam({ ...team, articleTitle: event.target.value })}
                 />
@@ -338,7 +416,7 @@ export function LeaderWorkspace({
                 </label>
                 <textarea
                   id="article-summary"
-                  className={`${fieldControl} min-h-28`}
+                  className={`${softField} min-h-28`}
                   maxLength={ARTICLE_SUMMARY_MAX}
                   value={team.articleSummary}
                   onChange={(event) => setTeam({ ...team, articleSummary: event.target.value })}
@@ -354,14 +432,14 @@ export function LeaderWorkspace({
                 <input
                   id="article-url"
                   type="url"
-                  className={fieldControl}
+                  className={softField}
                   value={team.articleUrl}
                   onChange={(event) => setTeam({ ...team, articleUrl: event.target.value })}
                 />
               </div>
               <button
                 type="button"
-                className={primaryLink}
+                className={softPrimary}
                 disabled={pending || articleWindow() !== "open"}
                 onClick={() => void onSubmitArticle()}
               >
@@ -370,14 +448,14 @@ export function LeaderWorkspace({
             </section>
           ) : null}
 
-          <button type="button" className={ghostButton} disabled={pending} onClick={() => void onSignOut()}>
+          <button type="button" className={softGhost} disabled={pending} onClick={() => void onSignOut()}>
             {copy.signOut}
           </button>
         </>
       )}
 
       <p>
-        <a className={ghostButton} href={localePath(locale, "equipes")}>
+        <a className={softGhost} href={localePath(locale, "equipes")}>
           {dictionary.nav.participatingTeams}
         </a>
       </p>
@@ -423,20 +501,4 @@ function articleLabel(copy: Dictionary["workspace"], status: ArticleStatus): str
   }
 
   return copy.articleNotSubmitted;
-}
-
-function forumLabel(copy: Dictionary["workspace"], status: ForumProfileStatus): string {
-  if (status === "pending_review") {
-    return copy.forumPending;
-  }
-
-  if (status === "verified") {
-    return copy.forumVerified;
-  }
-
-  if (status === "mismatch") {
-    return copy.forumMismatch;
-  }
-
-  return copy.forumNotProvided;
 }

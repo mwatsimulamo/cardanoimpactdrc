@@ -928,6 +928,8 @@ export const en = {
     complete: "Forum profiles and the article are filled in.",
     forumTitle: "Cardano Forum profiles",
     forumUsername: "Cardano Forum username (required)",
+    memberName: "Name",
+    memberEmail: "Email address",
     forumStatus: "Verification",
     forumNotProvided: "Not provided",
     forumPending: "Pending review",

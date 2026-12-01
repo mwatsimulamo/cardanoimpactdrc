@@ -241,14 +241,26 @@ export function CompetitionBook({ locale }: { locale: Locale }) {
         >
           <LivePublicTeams copy={copy} newTabLabel={dictionary.links.opensNewTab} />
         </Suspense>
-        <section className={`mt-12 ${softCard} px-5 py-6 md:px-7 md:py-8`} aria-labelledby="section-leader">
-          <h2 id="section-leader" className={bookHeading}>
-            {dictionary.workspace.accessTitle}
-          </h2>
-          <div className="mt-4 space-y-4">
-            <p className={bookProse}>{dictionary.workspace.accessLede}</p>
-            <p className={bookProse}>{dictionary.workspace.accessNeedCode}</p>
-            <Link className={primaryLink} href={localePath(locale, "equipe")}>
+        <section
+          className="mt-14 overflow-hidden rounded-2xl border border-[#2454D6] bg-[#0033AD] shadow-[0_14px_32px_rgb(0_51_173_/_22%)]"
+          aria-labelledby="section-leader"
+        >
+          <div className="bg-[#F7D117] px-5 py-4 md:px-7">
+            <h2 id="section-leader" className="scroll-mt-28 text-[1.5rem] font-semibold leading-tight text-[#0033AD] md:text-[1.75rem]">
+              {dictionary.workspace.accessTitle}
+            </h2>
+          </div>
+          <div className="space-y-5 px-5 py-6 md:px-7 md:py-8">
+            <p className="w-full text-[1.0625rem] leading-[1.75] text-white md:text-justify md:hyphens-auto">
+              {dictionary.workspace.accessLede}
+            </p>
+            <p className="w-full rounded-xl border border-[#F7D117]/45 bg-[rgb(18_36_74_/_55%)] px-4 py-3 text-[1.0625rem] leading-[1.65] text-[#F7D117] md:text-justify md:hyphens-auto">
+              {dictionary.workspace.accessNeedCode}
+            </p>
+            <Link
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[#F7D117] px-6 text-[0.9375rem] font-semibold text-[#0033AD] transition-colors duration-150 hover:bg-[#ffe45a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7D117] md:w-auto"
+              href={localePath(locale, "equipe")}
+            >
               {dictionary.workspace.workspaceLink}
             </Link>
           </div>

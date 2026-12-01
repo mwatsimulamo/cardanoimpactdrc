@@ -23,7 +23,7 @@ export async function signOutLeaderAction() {
 }
 
 export async function saveLeaderForumAction(
-  members: readonly { memberId: string; forumUsername: string; forumProfileUrl: string }[],
+  members: readonly { memberId: string; forumUsername: string }[],
 ): Promise<LeaderSaveResult> {
   const result = await saveLeaderForumProfiles(members);
   if (result.status === "ok") {

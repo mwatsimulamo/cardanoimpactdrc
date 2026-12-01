@@ -100,8 +100,8 @@ const faqItems: readonly FaqItem[] = [
       en: "Is a Cardano Forum account required?",
     },
     answer: {
-      fr: "Le compte est obligatoire pour que l'équipe soit prête pour le concours. Il ne l'est pas pour les sessions en ligne ni pour l'atelier. Chacun crée son propre compte sur https://forum.cardano.org/. Ce site ne demande jamais le mot de passe du forum. La présentation personnelle est encouragée, elle n'est pas exigée. Le nom d'utilisateur et le lien du profil se complètent ensuite dans l'espace du responsable.",
-      en: "The account is required for the team to be ready for the competition. It is not required for the online sessions or the workshop. Each person creates their own account on https://forum.cardano.org/. This site never asks for the forum password. A personal introduction is encouraged, and it is not required. The username and the profile link are completed later in the team leader space.",
+      fr: "Le compte est obligatoire pour que l'équipe soit prête pour le concours. Il ne l'est pas pour les sessions en ligne ni pour l'atelier. Chacun crée son propre compte sur https://forum.cardano.org/. Ce site ne demande jamais le mot de passe du forum. La présentation personnelle est encouragée, elle n'est pas exigée. Le responsable complète ensuite, dans son espace, le seul nom d'utilisateur Cardano Forum de chaque membre.",
+      en: "The account is required for the team to be ready for the competition. It is not required for the online sessions or the workshop. Each person creates their own account on https://forum.cardano.org/. This site never asks for the forum password. A personal introduction is encouraged, and it is not required. The team leader later enters, in their space, only each member's Cardano Forum username.",
     },
   },
   {

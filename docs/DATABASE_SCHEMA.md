@@ -627,7 +627,7 @@ Le courriel, le profil X et l'URL WhatsApp de D-32 restent dans le contenu versi
 | `registration_card_images` | Image de la carte « Session en présentiel » sur Inscription. Slot `workshop`. Déposée depuis Admin → Calendrier. Servie à `/media/registration/workshop`. Sans image déposée, le site utilise `public/accueil/atelier-3.jpg`. |
 | `teams` | Équipe du concours. Statuts `submitted`, `suspended`, `rejected` (D-37). Ville et pays obligatoires. Pas de thématique (A-14). |
 | `team_members` | Membre. Rôle `leader`, `deputy` ou `member`. Un seul leader actif, au plus un adjoint actif. Courriel unique tant que `left_at` est nul (A-04). |
-| `team_member_forum_profiles` | Profil forum d'un membre. Les deux champs ensemble ou vides. Statuts `not_provided`, `pending_review`, `verified`, `mismatch`. |
+| `team_member_forum_profiles` | Profil forum d'un membre. Les deux champs ensemble ou vides. Le responsable saisit seulement `forum_username` ; `forum_profile_url` est dérivée (`https://forum.cardano.org/u/{username}`). Statuts `not_provided`, `pending_review`, `verified`, `mismatch`. |
 | `team_articles` | Soumission d'article. Une ligne courante par équipe. Statuts `submitted`, `verified`, `correction_requested`. L'absence de ligne vaut « non soumis ». |
 | `article_verification_history` | Historique des contrôles d'article, y compris un remplacement pendant la période. |
 | `leader_access_challenges` | Code d'accès du team leader (D-24). `secret_hash` sert à l'ouverture. `access_code` conserve le code pour les organisateurs. La table n'est pas lisible par le public. Réutilisable tant que `used_at` est nul et que `expires_at` n'est pas passé. |

@@ -592,7 +592,7 @@ export const fr = {
     distinct:
       "L'inscription sur ce site ne crée pas de compte Cardano Forum : chaque participant crée le sien, et ce site ne demande jamais le mot de passe du forum.",
     invitation:
-      "Indiquez votre nom d'utilisateur Cardano Forum et l'adresse publique de votre profil dès l'inscription. Une modification ultérieure exige une vérification de votre courriel.",
+      "Chaque membre crée son propre compte sur Cardano Forum. Le responsable indique ensuite, dans son espace, le seul nom d'utilisateur Cardano Forum de chaque membre ; il est obligatoire.",
     period:
       "Recherche et soumission des travaux du 6 au 15 décembre 2026 sur Cardano Forum (https://forum.cardano.org/), où les équipes mènent leurs recherches et publient leurs articles.",
     condition:
@@ -606,8 +606,8 @@ export const fr = {
       "Les participants forment leur équipe, ou demandent aux organisateurs de l'aide pour trouver des coéquipiers.",
       "Chaque équipe a exactement un responsable principal. Un adjoint est facultatif.",
       "Cocher un intérêt pour le concours n'ajoute personne à une équipe. L'ajout est fait par un organisateur.",
-      "L'ajout est refusé tant que le nom d'utilisateur ou l'adresse publique du profil manque.",
-      "Chaque membre conserve son propre prénom, son nom, son courriel, son nom d'utilisateur et l'adresse publique de son profil.",
+      "L'équipe n'est prête que lorsque le nom d'utilisateur Cardano Forum de chaque membre est renseigné.",
+      "Chaque membre conserve son propre prénom, son nom, son courriel et son nom d'utilisateur Cardano Forum.",
       "Le compte du responsable ne remplace pas celui des autres.",
       "Le concours est maintenu si au moins cinq équipes sont inscrites. La conséquence d'un nombre inférieur n'est pas publiée.",
       "L'heure limite d'inscription de l'équipe n'est pas publiée. La formation des équipes a lieu du 1er au 5 décembre 2026, lorsque l'étape est ouverte.",
@@ -918,7 +918,7 @@ export const fr = {
     confirm: "Demande prise en compte dans cet aperçu. Aucune donnée réelle n'est enregistrée.",
     accessTitle: "Espace du team leader",
     accessLede:
-      "Seul le team leader ouvre cet espace, avec le code d'accès de son équipe. Il y ajoute les identifiants Cardano Forum de chaque membre, le sujet de recherche et le lien public de l'article.",
+      "Seul le team leader ouvre cet espace, avec le code d'accès de son équipe. Il y ajoute le nom d'utilisateur Cardano Forum obligatoire de chaque membre, le sujet de recherche et le lien public de l'article.",
     accessEmail: "Adresse e-mail enregistrée",
     accessSubmit: "Demander l'accès",
     accessSent:
@@ -930,12 +930,11 @@ export const fr = {
     saveName: "Enregistrer le nom",
     membersTitle: "Membres",
     missingTitle: "Informations manquantes",
-    missingForum: "Profils Cardano Forum à compléter",
+    missingForum: "Noms d'utilisateur Cardano Forum à compléter",
     missingArticle: "Article non soumis",
     complete: "Les profils Forum et l'article sont renseignés.",
     forumTitle: "Profils Cardano Forum",
-    forumUsername: "Nom d'utilisateur",
-    forumUrl: "Adresse publique du profil",
+    forumUsername: "Nom d'utilisateur Cardano Forum (obligatoire)",
     forumStatus: "Vérification",
     forumNotProvided: "Non fourni",
     forumPending: "En attente de vérification",
@@ -1000,14 +999,14 @@ export const fr = {
     saveForum: "Enregistrer les profils Forum",
     forumSaved: "Les identifiants Cardano Forum sont enregistrés. Ils apparaissent sur la page des équipes participantes.",
     forumInvalid:
-      "Chaque profil doit avoir un nom d'utilisateur et une adresse https://forum.cardano.org/…, ou rester vide.",
+      "Chaque membre doit avoir un nom d'utilisateur Cardano Forum valide, sans espace ni @.",
     articleSaved: "L'article est enregistré. Le sujet et le lien apparaissent sur la page des équipes participantes.",
     articleInvalid:
       "Indiquez un titre, une description de 300 caractères au plus, et un lien public https://forum.cardano.org/…",
     articleClosed: "La soumission de l'article a lieu du 6 au 15 décembre 2026.",
-    membersPrivateNote: "Ces courriels restent dans l'espace du leader. Ils ne sont pas publiés.",
+    membersPrivateNote: "Ces courriels viennent de l'enregistrement. Ils restent dans l'espace du leader et ne sont pas publiés.",
     membersForumLede:
-      "Ajoutez ou modifiez le nom d'utilisateur Cardano Forum et le lien public du profil de chaque membre.",
+      "Pour chaque membre, indiquez uniquement le nom d'utilisateur Cardano Forum. Il est obligatoire. Les courriels sont déjà enregistrés.",
     workspaceLink: "Ouvrir l'espace du team leader",
     openMembers: "Compléter les membres",
     openArticle: "Soumettre l'article",

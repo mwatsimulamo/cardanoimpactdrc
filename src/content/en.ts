@@ -591,7 +591,7 @@ export const en = {
     distinct:
       "Registration on this site does not create a Cardano Forum account: each participant creates their own, and this site never asks for the forum password.",
     invitation:
-      "Enter your Cardano Forum username and public profile address when you register. A later change requires verification of your email address.",
+      "Each member creates their own Cardano Forum account. The team leader later enters, in their space, only each member's Cardano Forum username; it is required.",
     period:
       "Research and submission of work from December 6 to 15, 2026 on Cardano Forum (https://forum.cardano.org/), where teams conduct their research and publish their articles.",
     condition:
@@ -605,8 +605,8 @@ export const en = {
       "Participants form their own team, or ask the organizers for help finding teammates.",
       "Each team has exactly one principal leader. An assistant is optional.",
       "Checking an interest in the competition does not add anyone to a team. Organizers add members.",
-      "A person cannot be added until the username and the public profile address are recorded.",
-      "Each member keeps their own first name, last name, email, username, and public profile address.",
+      "The team is ready only when each member's Cardano Forum username has been entered.",
+      "Each member keeps their own first name, last name, email, and Cardano Forum username.",
       "The leader's account does not replace anyone else's.",
       "The competition is held if at least five teams are registered. What happens with fewer teams is not published.",
       "The deadline time for registering a team is not published. Team formation runs from December 1 to 5, 2026, when that stage is open.",
@@ -911,7 +911,7 @@ export const en = {
     confirm: "Noted in this preview. No real data is stored.",
     accessTitle: "Team leader space",
     accessLede:
-      "Only the team leader opens this space, with the team's access code. They add each member's Cardano Forum ID, the research topic, and the public article link.",
+      "Only the team leader opens this space, with the team's access code. They add each member's required Cardano Forum username, the research topic, and the public article link.",
     accessEmail: "Registered email address",
     accessSubmit: "Request access",
     accessSent:
@@ -923,12 +923,11 @@ export const en = {
     saveName: "Save the name",
     membersTitle: "Members",
     missingTitle: "Missing information",
-    missingForum: "Cardano Forum profiles to complete",
+    missingForum: "Cardano Forum usernames to complete",
     missingArticle: "Article not submitted",
     complete: "Forum profiles and the article are filled in.",
     forumTitle: "Cardano Forum profiles",
-    forumUsername: "Username",
-    forumUrl: "Public profile URL",
+    forumUsername: "Cardano Forum username (required)",
     forumStatus: "Verification",
     forumNotProvided: "Not provided",
     forumPending: "Pending review",
@@ -994,14 +993,15 @@ export const en = {
     forumSaved:
       "The Cardano Forum IDs are saved. They appear on the participating teams page.",
     forumInvalid:
-      "Each profile must have a username and a https://forum.cardano.org/… address, or stay empty.",
+      "Each member must have a valid Cardano Forum username, with no spaces or @.",
     articleSaved: "The article is saved. The topic and the link appear on the participating teams page.",
     articleInvalid:
       "Enter a title, a description of at most 300 characters, and a public https://forum.cardano.org/… link.",
     articleClosed: "Article submission runs from 6 to 15 December 2026.",
-    membersPrivateNote: "These emails stay in the leader space. They are not published.",
+    membersPrivateNote:
+      "These emails come from registration. They stay in the leader space and are not published.",
     membersForumLede:
-      "Add or edit each member's Cardano Forum username and public profile link.",
+      "For each member, enter only the Cardano Forum username. It is required. Emails are already recorded.",
     workspaceLink: "Open the team leader space",
     openMembers: "Complete the members",
     openArticle: "Submit the article",

@@ -6,8 +6,10 @@ import {
   ARTICLE_SUMMARY_MAX,
   ARTICLE_TITLE_MAX,
   FORUM_USERNAME_MAX,
+  forumProfileUrlFromUsername,
   isForumUrl,
   isForumUsername,
+  normalizeForumUsername,
 } from "@/lib/forum-links";
 import {
   clearLeaderChallenge,
@@ -124,7 +126,7 @@ export async function signOutLeader() {
 }
 
 export async function saveLeaderForumProfiles(
-  members: readonly { memberId: string; forumUsername: string; forumProfileUrl: string }[],
+  members: readonly { memberId: string; forumUsername: string }[],
 ): Promise<LeaderSaveResult> {
   const session = await readLeaderSession();
   if (session === null) {
@@ -143,9 +145,8 @@ export async function saveLeaderForumProfiles(
       return { status: "invalid" };
     }
 
-    const username = member.forumUsername.trim();
-    const url = member.forumProfileUrl.trim();
-    if (username.length === 0 && url.length === 0) {
+    const username = normalizeForumUsername(member.forumUsername);
+    if (username.length === 0) {
       rows.push({
         member_id: member.memberId,
         forum_username: null,
@@ -156,7 +157,12 @@ export async function saveLeaderForumProfiles(
       continue;
     }
 
-    if (!isForumUsername(username) || username.length > FORUM_USERNAME_MAX || !isForumUrl(url)) {
+    if (!isForumUsername(username) || username.length > FORUM_USERNAME_MAX) {
+      return { status: "invalid" };
+    }
+
+    const url = forumProfileUrlFromUsername(username);
+    if (!isForumUrl(url)) {
       return { status: "invalid" };
     }
 

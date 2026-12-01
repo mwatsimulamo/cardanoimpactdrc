@@ -53,9 +53,7 @@ export function LeaderWorkspace({
     }
 
     return {
-      forum: team.members.filter(
-        (member) => member.forumUsername.length === 0 || member.forumProfileUrl.length === 0,
-      ).length,
+      forum: team.members.filter((member) => member.forumUsername.length === 0).length,
       article:
         team.articleStatus === "not_submitted" ||
         team.articleTitle.trim().length === 0 ||
@@ -117,7 +115,6 @@ export function LeaderWorkspace({
         team.members.map((member) => ({
           memberId: member.id,
           forumUsername: member.forumUsername,
-          forumProfileUrl: member.forumProfileUrl,
         })),
       );
       if (result.status === "ok") {
@@ -301,20 +298,11 @@ export function LeaderWorkspace({
                       <input
                         id={`forum-user-${member.id}`}
                         className={fieldControl}
+                        required
+                        autoComplete="username"
+                        spellCheck={false}
                         value={member.forumUsername}
                         onChange={(event) => patchMember(member.id, { forumUsername: event.target.value })}
-                      />
-                    </div>
-                    <div>
-                      <label className={fieldLabel} htmlFor={`forum-url-${member.id}`}>
-                        {copy.forumUrl}
-                      </label>
-                      <input
-                        id={`forum-url-${member.id}`}
-                        type="url"
-                        className={fieldControl}
-                        value={member.forumProfileUrl}
-                        onChange={(event) => patchMember(member.id, { forumProfileUrl: event.target.value })}
                       />
                     </div>
                   </li>

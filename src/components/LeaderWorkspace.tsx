@@ -16,6 +16,7 @@ import { ARTICLE_SUMMARY_MAX } from "@/lib/forum-links";
 import {
   addLeaderMemberAction,
   removeLeaderMemberAction,
+  renameLeaderTeamAction,
   saveLeaderForumAction,
   signOutLeaderAction,
   submitLeaderArticleAction,
@@ -26,11 +27,12 @@ import { localePath, type Locale } from "@/lib/locales";
 import {
   MAX_TEAM_MEMBERS,
   MIN_TEAM_MEMBERS,
+  TEAM_NAME_MAX,
   type MemberRole,
 } from "@/lib/team-registration";
 
 type Panel = "dashboard" | "members" | "article";
-type Notice = "forum" | "article" | "memberAdded" | "memberRemoved";
+type Notice = "forum" | "article" | "memberAdded" | "memberRemoved" | "name";
 type ErrorKind =
   | "access"
   | "code"
@@ -41,6 +43,8 @@ type ErrorKind =
   | "memberDuplicate"
   | "memberLimit"
   | "memberInvalid"
+  | "nameInvalid"
+  | "nameDuplicate"
   | "generic";
 
 type NewMemberDraft = {
@@ -100,6 +104,7 @@ export function LeaderWorkspace({
   const [error, setError] = useState<ErrorKind | null>(null);
   const [newMember, setNewMember] = useState<NewMemberDraft>(emptyNewMember);
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
+  const [teamNameDraft, setTeamNameDraft] = useState(initialTeam?.name ?? "");
 
   const missing = useMemo(() => {
     if (team === null) {
@@ -134,6 +139,7 @@ export function LeaderWorkspace({
       const result = await verifyLeaderAccessAction(code);
       if (result.status === "ok") {
         setTeam(result.team);
+        setTeamNameDraft(result.team.name);
         setPanel("dashboard");
         setCode("");
         return;
@@ -183,6 +189,32 @@ export function LeaderWorkspace({
       }
 
       setError(result.status === "invalid" ? "forum" : "generic");
+    } catch {
+      setError("generic");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function onSaveTeamName() {
+    setError(null);
+    setNotice(null);
+    setPending(true);
+    try {
+      const result = await renameLeaderTeamAction(teamNameDraft);
+      if (result.status === "ok") {
+        setTeam(result.team);
+        setTeamNameDraft(result.team.name);
+        setNotice("name");
+        return;
+      }
+
+      if (result.status === "duplicate") {
+        setError("nameDuplicate");
+        return;
+      }
+
+      setError(result.status === "invalid" ? "nameInvalid" : "generic");
     } catch {
       setError("generic");
     } finally {
@@ -318,6 +350,7 @@ export function LeaderWorkspace({
 
       {notice === "forum" ? <StatusMessage tone="success">{copy.forumSaved}</StatusMessage> : null}
       {notice === "article" ? <StatusMessage tone="success">{copy.articleSaved}</StatusMessage> : null}
+      {notice === "name" ? <StatusMessage tone="success">{copy.nameSaved}</StatusMessage> : null}
       {notice === "memberAdded" ? <StatusMessage tone="success">{copy.memberAdded}</StatusMessage> : null}
       {notice === "memberRemoved" ? <StatusMessage tone="success">{copy.memberRemoved}</StatusMessage> : null}
       {error === "access" ? <StatusMessage tone="danger">{copy.accessError}</StatusMessage> : null}
@@ -326,6 +359,8 @@ export function LeaderWorkspace({
       {error === "article" ? <StatusMessage tone="danger">{copy.articleInvalid}</StatusMessage> : null}
       {error === "closed" ? <StatusMessage tone="warning">{copy.articleClosed}</StatusMessage> : null}
       {error === "membersClosed" ? <StatusMessage tone="warning">{copy.membersEditClosed}</StatusMessage> : null}
+      {error === "nameInvalid" ? <StatusMessage tone="danger">{copy.nameInvalid}</StatusMessage> : null}
+      {error === "nameDuplicate" ? <StatusMessage tone="danger">{copy.nameDuplicate}</StatusMessage> : null}
       {error === "memberDuplicate" ? <StatusMessage tone="danger">{copy.memberDuplicate}</StatusMessage> : null}
       {error === "memberLimit" ? <StatusMessage tone="warning">{copy.memberLimit}</StatusMessage> : null}
       {error === "memberInvalid" ? <StatusMessage tone="danger">{copy.memberInvalid}</StatusMessage> : null}
@@ -380,7 +415,28 @@ export function LeaderWorkspace({
             <section className={`${shell} space-y-6 px-5 py-7 md:px-8`}>
               <div className={namePlate}>
                 <p className="text-[0.8125rem] font-semibold uppercase tracking-[0.06em]">{copy.teamName}</p>
-                <h2 className="mt-1 text-[1.5rem] font-semibold leading-tight md:text-[1.75rem]">{team.name}</h2>
+                <h2
+                  className="mt-1 truncate text-[1.5rem] font-semibold leading-tight md:text-[1.75rem]"
+                  title={team.name}
+                >
+                  {team.name}
+                </h2>
+              </div>
+
+              <div className={`${softPanel} space-y-3 px-4 py-4`}>
+                <label className={fieldLabel} htmlFor="leader-team-name">
+                  {copy.teamName}
+                </label>
+                <input
+                  id="leader-team-name"
+                  className={softField}
+                  maxLength={TEAM_NAME_MAX}
+                  value={teamNameDraft}
+                  onChange={(event) => setTeamNameDraft(event.target.value)}
+                />
+                <button type="button" className={softPrimary} disabled={pending} onClick={() => void onSaveTeamName()}>
+                  {copy.saveName}
+                </button>
               </div>
 
               <p className={`${bodyText} text-white/90`}>{copy.dashboardLede}</p>

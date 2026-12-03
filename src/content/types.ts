@@ -574,6 +574,9 @@ export type Dictionary = {
     dashboardLede: string;
     teamName: string;
     saveName: string;
+    nameSaved: string;
+    nameInvalid: string;
+    nameDuplicate: string;
     membersTitle: string;
     missingTitle: string;
     missingForum: string;

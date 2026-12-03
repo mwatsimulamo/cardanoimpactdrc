@@ -34,6 +34,7 @@ import {
   MAX_TEAM_MEMBERS,
   MIN_TEAM_MEMBERS,
   PERSON_NAME_MAX,
+  TEAM_NAME_MAX,
   isMemberRole,
   isPlausibleEmail,
   normalizeEmail,
@@ -142,6 +143,45 @@ export async function verifyLeaderAccess(codeInput: string): Promise<LeaderVerif
 
 export async function signOutLeader() {
   await clearLeaderSession();
+}
+
+export async function renameLeaderTeam(nameInput: string): Promise<LeaderSaveResult> {
+  const session = await readLeaderSession();
+  if (session === null) {
+    return { status: "error" };
+  }
+
+  const team = await readLeaderTeam(session.teamId, session.memberId);
+  if (team === null) {
+    return { status: "error" };
+  }
+
+  const name = nameInput.trim();
+  if (name.length === 0 || name.length > TEAM_NAME_MAX) {
+    return { status: "invalid" };
+  }
+
+  if (name.toLowerCase() === team.name.toLowerCase()) {
+    return { status: "ok", team };
+  }
+
+  try {
+    const response = await restPatch(
+      `/rest/v1/teams?id=eq.${encodeURIComponent(team.id)}&status=eq.submitted`,
+      { name, updated_at: new Date().toISOString() },
+    );
+
+    if (!response.ok) {
+      return mapWriteError(await response.json().catch(() => null));
+    }
+
+    await logLeaderAction(team.id, session.memberId, "team_renamed", name);
+
+    const next = await readLeaderTeam(session.teamId, session.memberId);
+    return next === null ? { status: "error" } : { status: "ok", team: next };
+  } catch {
+    return { status: "error" };
+  }
 }
 
 export async function addLeaderMember(draft: LeaderMemberDraft): Promise<LeaderSaveResult> {
@@ -726,7 +766,7 @@ function mapWriteError(body: unknown): LeaderSaveResult {
   const record = body as { code?: unknown; message?: unknown };
   const message = typeof record.message === "string" ? record.message : "";
   if (record.code === "23505") {
-    if (message.includes("team_members_active_email_key")) {
+    if (message.includes("team_members_active_email_key") || message.includes("teams_submitted_name_key")) {
       return { status: "duplicate" };
     }
 

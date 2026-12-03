@@ -5,6 +5,7 @@ import type { LeaderTeam } from "@/lib/leader-types";
 import {
   addLeaderMember,
   removeLeaderMember,
+  renameLeaderTeam,
   saveLeaderForumProfiles,
   signOutLeader,
   submitLeaderArticle,
@@ -23,6 +24,15 @@ export async function verifyLeaderAccessAction(code: string): Promise<LeaderVeri
 
 export async function signOutLeaderAction() {
   await signOutLeader();
+}
+
+export async function renameLeaderTeamAction(name: string): Promise<LeaderSaveResult> {
+  const result = await renameLeaderTeam(name);
+  if (result.status === "ok") {
+    revalidatePublicTeams();
+  }
+
+  return result;
 }
 
 export async function addLeaderMemberAction(draft: LeaderMemberDraft): Promise<LeaderSaveResult> {

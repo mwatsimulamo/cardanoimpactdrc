@@ -307,14 +307,17 @@ async function PublishedResults({
                     : `${dictionary.participatingTeams.placeLabel} ${place.place}`;
                 return (
                   <li key={place.teamId} className={`flex h-full flex-col overflow-hidden rounded-2xl ${tone.shell}`}>
-                    <div className={`flex items-start gap-3 px-4 py-4 ${tone.namePlate}`}>
+                    <div className={`flex min-w-0 items-start gap-3 px-4 py-4 ${tone.namePlate}`}>
                       <p
                         className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full text-[1.05rem] font-bold tabular-nums ${tone.badge}`}
                       >
                         <span className="sr-only">{label} </span>
                         {place.place}
                       </p>
-                      <h3 className="text-[1.2rem] font-bold leading-[1.25] tracking-[-0.01em] md:text-[1.3rem]">
+                      <h3
+                        className="min-w-0 truncate text-[1.2rem] font-bold leading-[1.25] tracking-[-0.01em] md:text-[1.3rem]"
+                        title={place.name}
+                      >
                         {place.name}
                       </h3>
                     </div>

@@ -184,7 +184,10 @@ export function PublicTeamsBoard({
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-start gap-2.5">
                     {place ? <RankMark place={place} label={placeLabel(copy, place)} badge={tone.badge} /> : null}
-                    <h3 className="min-w-0 text-[1.2rem] font-bold leading-[1.25] tracking-[-0.01em] md:text-[1.3rem]">
+                    <h3
+                      className="min-w-0 truncate text-[1.2rem] font-bold leading-[1.25] tracking-[-0.01em] md:text-[1.3rem]"
+                      title={team.name}
+                    >
                       {team.name}
                     </h3>
                   </div>
@@ -204,7 +207,10 @@ export function PublicTeamsBoard({
                         key={`${team.id}-${memberIndex}-${member.role}-${member.givenName}-${member.familyName}`}
                         className="flex items-center justify-between gap-3"
                       >
-                        <p className="min-w-0 font-semibold leading-snug">
+                        <p
+                          className="min-w-0 truncate font-semibold leading-snug"
+                          title={`${member.givenName} ${member.familyName}`}
+                        >
                           {member.givenName} {member.familyName}
                         </p>
                         <RoleBadge

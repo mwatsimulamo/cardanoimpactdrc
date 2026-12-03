@@ -976,6 +976,22 @@ export const en = {
     accessWaiting: "Request noted in this preview. No email is sent.",
     accessError: "Enter the registered email address.",
     addMember: "Add a member",
+    removeMember: "Remove",
+    removeMemberConfirm: "Confirm removing this member",
+    cancel: "Cancel",
+    memberAdded: "The member has been added to the team.",
+    memberRemoved: "The member has been removed from the team.",
+    memberDuplicate: "This email address is already linked to a team.",
+    memberLimit: "The team must have between 3 and 5 members.",
+    memberInvalid: "Check the given name, family name, email address, and role.",
+    membersSizeNote:
+      "You can add or remove members while competition registration is open and the team stays between 3 and 5 people. The team leader cannot be removed.",
+    membersEditClosed:
+      "Adding and removing members is only possible during competition registration, when that stage is open.",
+    addMemberTitle: "New member",
+    givenName: "Given name",
+    familyName: "Family name",
+    memberRole: "Role",
     transferTitle: "Leadership transfer",
     transferLede:
       "Controlled leadership transfer will be defined with the backend. This screen prepares the interface, without inventing the final rule.",
@@ -1000,10 +1016,9 @@ export const en = {
     articleInvalid:
       "Enter a title, a description of at most 300 characters, and a public https://forum.cardano.org/… link.",
     articleClosed: "Article submission runs from 6 to 15 December 2026.",
-    membersPrivateNote:
-      "These emails come from registration. They stay in the leader space and are not published.",
+    membersPrivateNote: "Emails stay in the leader space. They are not published.",
     membersForumLede:
-      "For each member, enter only the Cardano Forum username. It is required. Emails are already recorded.",
+      "Add or remove members (3 to 5). For each member, the Cardano Forum username is required.",
     workspaceLink: "Open the team leader space",
     openMembers: "Complete the members",
     openArticle: "Submit the article",

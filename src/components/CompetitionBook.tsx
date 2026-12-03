@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArticleBody } from "@/components/ArticleBody";
-import { justifiedText, primaryLink, secondaryLink, sectionTitle, textLink } from "@/components/classes";
+import { justifiedText, secondaryLink, sectionTitle, textLink } from "@/components/classes";
 import { MenuBook, SectionHeading } from "@/components/MenuBook";
 import { guideSectionLinks, ParticipantGuide } from "@/components/ParticipantGuide";
 import { ForumArticleButton, placeAppearance, PublicTeamsBoard, ResultsWorkbookButton, type PublicTeamRank } from "@/components/PublicTeamsBoard";

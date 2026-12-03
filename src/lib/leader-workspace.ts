@@ -20,6 +20,7 @@ import {
   writeLeaderSession,
   LEADER_CODE_EXPIRES_AT,
 } from "@/lib/leader-session";
+import { teamRegistrationGate } from "@/lib/registration-gate";
 import { getServiceRoleAuth } from "@/lib/supabase/service-role";
 import type {
   ArticleStatus,
@@ -28,7 +29,16 @@ import type {
   LeaderTeam,
   TeamLifecycleStatus,
 } from "@/lib/leader-types";
-import { isMemberRole, isPlausibleEmail, normalizeEmail, type MemberRole } from "@/lib/team-registration";
+import {
+  EMAIL_MAX,
+  MAX_TEAM_MEMBERS,
+  MIN_TEAM_MEMBERS,
+  PERSON_NAME_MAX,
+  isMemberRole,
+  isPlausibleEmail,
+  normalizeEmail,
+  type MemberRole,
+} from "@/lib/team-registration";
 
 export type { ArticleStatus, ForumProfileStatus, LeaderMember, LeaderTeam, TeamLifecycleStatus };
 
@@ -41,7 +51,16 @@ export type LeaderSaveResult =
   | { status: "ok"; team: LeaderTeam }
   | { status: "invalid" }
   | { status: "closed" }
+  | { status: "duplicate" }
+  | { status: "limit" }
   | { status: "error" };
+
+export type LeaderMemberDraft = {
+  givenName: string;
+  familyName: string;
+  email: string;
+  role: Exclude<MemberRole, "leader">;
+};
 
 const CODE_DIGITS = 6;
 const ACCESS_CODE = /^[A-Z]{2}\d{6}$/;
@@ -123,6 +142,130 @@ export async function verifyLeaderAccess(codeInput: string): Promise<LeaderVerif
 
 export async function signOutLeader() {
   await clearLeaderSession();
+}
+
+export async function addLeaderMember(draft: LeaderMemberDraft): Promise<LeaderSaveResult> {
+  if ((await teamRegistrationGate()) !== "open") {
+    return { status: "closed" };
+  }
+
+  const session = await readLeaderSession();
+  if (session === null) {
+    return { status: "error" };
+  }
+
+  const team = await readLeaderTeam(session.teamId, session.memberId);
+  if (team === null) {
+    return { status: "error" };
+  }
+
+  if (team.members.length >= MAX_TEAM_MEMBERS) {
+    return { status: "limit" };
+  }
+
+  const givenName = draft.givenName.trim();
+  const familyName = draft.familyName.trim();
+  const email = normalizeEmail(draft.email);
+  const role = draft.role;
+  if (
+    givenName.length === 0 ||
+    givenName.length > PERSON_NAME_MAX ||
+    familyName.length === 0 ||
+    familyName.length > PERSON_NAME_MAX ||
+    email.length === 0 ||
+    email.length > EMAIL_MAX ||
+    !isPlausibleEmail(draft.email) ||
+    (role !== "deputy" && role !== "member")
+  ) {
+    return { status: "invalid" };
+  }
+
+  if (role === "deputy" && team.members.some((member) => member.role === "deputy")) {
+    return { status: "invalid" };
+  }
+
+  if (team.members.some((member) => member.email === email)) {
+    return { status: "duplicate" };
+  }
+
+  try {
+    const inserted = await restPost("/rest/v1/team_members", {
+      team_id: team.id,
+      given_name: givenName,
+      family_name: familyName,
+      email,
+      member_role: role,
+    });
+
+    if (!inserted.ok) {
+      return mapWriteError(await inserted.json().catch(() => null));
+    }
+
+    await logLeaderAction(
+      team.id,
+      session.memberId,
+      "member_added",
+      `${givenName} ${familyName} (${role})`,
+    );
+
+    const next = await readLeaderTeam(session.teamId, session.memberId);
+    return next === null ? { status: "error" } : { status: "ok", team: next };
+  } catch {
+    return { status: "error" };
+  }
+}
+
+export async function removeLeaderMember(memberId: string): Promise<LeaderSaveResult> {
+  if ((await teamRegistrationGate()) !== "open") {
+    return { status: "closed" };
+  }
+
+  const session = await readLeaderSession();
+  if (session === null) {
+    return { status: "error" };
+  }
+
+  if (!UUID.test(memberId)) {
+    return { status: "invalid" };
+  }
+
+  const team = await readLeaderTeam(session.teamId, session.memberId);
+  if (team === null) {
+    return { status: "error" };
+  }
+
+  if (team.members.length <= MIN_TEAM_MEMBERS) {
+    return { status: "limit" };
+  }
+
+  const target = team.members.find((member) => member.id === memberId);
+  if (target === undefined || target.role === "leader" || target.id === session.memberId) {
+    return { status: "invalid" };
+  }
+
+  try {
+    const leftAt = new Date().toISOString();
+    const response = await restPatch(
+      `/rest/v1/team_members?id=eq.${encodeURIComponent(memberId)}&team_id=eq.${encodeURIComponent(team.id)}&left_at=is.null`,
+      { left_at: leftAt, updated_at: leftAt },
+    );
+
+    if (!response.ok) {
+      return mapWriteError(await response.json().catch(() => null));
+    }
+
+    await logLeaderAction(
+      team.id,
+      session.memberId,
+      "member_removed",
+      `${target.givenName} ${target.familyName}`,
+    );
+
+    const next = await readLeaderTeam(session.teamId, session.memberId);
+    return next === null ? { status: "error" } : { status: "ok", team: next };
+  } catch {
+    return { status: "error" };
+  }
 }
 
 export async function saveLeaderForumProfiles(
@@ -560,6 +703,21 @@ function isMissingColumn(body: unknown, column: string): boolean {
   return record.code === "PGRST204" || record.code === "42703" || message.includes(`'${column}' column`);
 }
 
+async function logLeaderAction(
+  teamId: string,
+  memberId: string,
+  action: string,
+  summary: string,
+): Promise<void> {
+  await restPost("/rest/v1/team_activity_logs", {
+    team_id: teamId,
+    actor_kind: "leader",
+    actor_member_id: memberId,
+    action,
+    summary: summary.slice(0, 500),
+  }).catch(() => null);
+}
+
 function mapWriteError(body: unknown): LeaderSaveResult {
   if (typeof body !== "object" || body === null) {
     return { status: "error" };
@@ -567,7 +725,15 @@ function mapWriteError(body: unknown): LeaderSaveResult {
 
   const record = body as { code?: unknown; message?: unknown };
   const message = typeof record.message === "string" ? record.message : "";
-  if (record.code === "23505" || message.includes("incomplete forum profile") || message.includes("invalid article")) {
+  if (record.code === "23505") {
+    if (message.includes("team_members_active_email_key")) {
+      return { status: "duplicate" };
+    }
+
+    return { status: "invalid" };
+  }
+
+  if (message.includes("incomplete forum profile") || message.includes("invalid article")) {
     return { status: "invalid" };
   }
 

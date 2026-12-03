@@ -3,16 +3,19 @@
 import { revalidatePath } from "next/cache";
 import type { LeaderTeam } from "@/lib/leader-types";
 import {
+  addLeaderMember,
+  removeLeaderMember,
   saveLeaderForumProfiles,
   signOutLeader,
   submitLeaderArticle,
   verifyLeaderAccess,
   type LeaderAccessResult,
+  type LeaderMemberDraft,
   type LeaderSaveResult,
   type LeaderVerifyResult,
 } from "@/lib/leader-workspace";
 
-export type { LeaderAccessResult, LeaderSaveResult, LeaderTeam, LeaderVerifyResult };
+export type { LeaderAccessResult, LeaderMemberDraft, LeaderSaveResult, LeaderTeam, LeaderVerifyResult };
 
 export async function verifyLeaderAccessAction(code: string): Promise<LeaderVerifyResult> {
   return verifyLeaderAccess(code);
@@ -20,6 +23,24 @@ export async function verifyLeaderAccessAction(code: string): Promise<LeaderVeri
 
 export async function signOutLeaderAction() {
   await signOutLeader();
+}
+
+export async function addLeaderMemberAction(draft: LeaderMemberDraft): Promise<LeaderSaveResult> {
+  const result = await addLeaderMember(draft);
+  if (result.status === "ok") {
+    revalidatePublicTeams();
+  }
+
+  return result;
+}
+
+export async function removeLeaderMemberAction(memberId: string): Promise<LeaderSaveResult> {
+  const result = await removeLeaderMember(memberId);
+  if (result.status === "ok") {
+    revalidatePublicTeams();
+  }
+
+  return result;
 }
 
 export async function saveLeaderForumAction(

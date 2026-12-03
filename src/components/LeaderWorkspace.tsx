@@ -14,6 +14,8 @@ import type { Dictionary } from "@/content/types";
 import { articleWindow } from "@/lib/article-window";
 import { ARTICLE_SUMMARY_MAX } from "@/lib/forum-links";
 import {
+  addLeaderMemberAction,
+  removeLeaderMemberAction,
   saveLeaderForumAction,
   signOutLeaderAction,
   submitLeaderArticleAction,
@@ -21,9 +23,39 @@ import {
 } from "@/lib/leader-actions";
 import type { ArticleStatus, LeaderTeam } from "@/lib/leader-types";
 import { localePath, type Locale } from "@/lib/locales";
-import type { MemberRole } from "@/lib/team-registration";
+import {
+  MAX_TEAM_MEMBERS,
+  MIN_TEAM_MEMBERS,
+  type MemberRole,
+} from "@/lib/team-registration";
 
 type Panel = "dashboard" | "members" | "article";
+type Notice = "forum" | "article" | "memberAdded" | "memberRemoved";
+type ErrorKind =
+  | "access"
+  | "code"
+  | "forum"
+  | "article"
+  | "closed"
+  | "membersClosed"
+  | "memberDuplicate"
+  | "memberLimit"
+  | "memberInvalid"
+  | "generic";
+
+type NewMemberDraft = {
+  givenName: string;
+  familyName: string;
+  email: string;
+  role: "deputy" | "member";
+};
+
+const emptyNewMember = (): NewMemberDraft => ({
+  givenName: "",
+  familyName: "",
+  email: "",
+  role: "member",
+});
 
 /** Palette marque déjà utilisée sur les fiches équipes (PublicTeamsBoard). */
 const BLUE = "#0033AD";
@@ -51,10 +83,12 @@ export function LeaderWorkspace({
   locale,
   dictionary,
   initialTeam,
+  membersEditable,
 }: {
   locale: Locale;
   dictionary: Dictionary;
   initialTeam: LeaderTeam | null;
+  membersEditable: boolean;
 }) {
   const copy = dictionary.workspace;
   const teamForm = dictionary.registration.teamForm;
@@ -62,8 +96,10 @@ export function LeaderWorkspace({
   const [panel, setPanel] = useState<Panel>("dashboard");
   const [code, setCode] = useState("");
   const [pending, setPending] = useState(false);
-  const [notice, setNotice] = useState<"forum" | "article" | null>(null);
-  const [error, setError] = useState<"access" | "code" | "forum" | "article" | "closed" | "generic" | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [error, setError] = useState<ErrorKind | null>(null);
+  const [newMember, setNewMember] = useState<NewMemberDraft>(emptyNewMember);
+  const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
 
   const missing = useMemo(() => {
     if (team === null) {
@@ -81,6 +117,9 @@ export function LeaderWorkspace({
   }, [team]);
 
   const ready = missing.forum === 0 && !missing.article;
+  const canAdd = membersEditable && team !== null && team.members.length < MAX_TEAM_MEMBERS;
+  const canRemove = membersEditable && team !== null && team.members.length > MIN_TEAM_MEMBERS;
+  const hasDeputy = team?.members.some((member) => member.role === "deputy") ?? false;
 
   const nav: { id: Panel; label: string }[] = [
     { id: "dashboard", label: copy.navDashboard },
@@ -151,6 +190,73 @@ export function LeaderWorkspace({
     }
   }
 
+  async function onAddMember() {
+    setError(null);
+    setNotice(null);
+    setPending(true);
+    try {
+      const result = await addLeaderMemberAction(newMember);
+      if (result.status === "ok") {
+        setTeam(result.team);
+        setNewMember(emptyNewMember());
+        setNotice("memberAdded");
+        return;
+      }
+
+      if (result.status === "closed") {
+        setError("membersClosed");
+        return;
+      }
+
+      if (result.status === "duplicate") {
+        setError("memberDuplicate");
+        return;
+      }
+
+      if (result.status === "limit") {
+        setError("memberLimit");
+        return;
+      }
+
+      setError(result.status === "invalid" ? "memberInvalid" : "generic");
+    } catch {
+      setError("generic");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function onRemoveMember(memberId: string) {
+    setError(null);
+    setNotice(null);
+    setPending(true);
+    try {
+      const result = await removeLeaderMemberAction(memberId);
+      if (result.status === "ok") {
+        setTeam(result.team);
+        setConfirmRemoveId(null);
+        setNotice("memberRemoved");
+        return;
+      }
+
+      if (result.status === "closed") {
+        setError("membersClosed");
+        return;
+      }
+
+      if (result.status === "limit") {
+        setError("memberLimit");
+        return;
+      }
+
+      setError(result.status === "invalid" ? "memberInvalid" : "generic");
+    } catch {
+      setError("generic");
+    } finally {
+      setPending(false);
+    }
+  }
+
   async function onSubmitArticle() {
     if (team === null) {
       return;
@@ -212,11 +318,17 @@ export function LeaderWorkspace({
 
       {notice === "forum" ? <StatusMessage tone="success">{copy.forumSaved}</StatusMessage> : null}
       {notice === "article" ? <StatusMessage tone="success">{copy.articleSaved}</StatusMessage> : null}
+      {notice === "memberAdded" ? <StatusMessage tone="success">{copy.memberAdded}</StatusMessage> : null}
+      {notice === "memberRemoved" ? <StatusMessage tone="success">{copy.memberRemoved}</StatusMessage> : null}
       {error === "access" ? <StatusMessage tone="danger">{copy.accessError}</StatusMessage> : null}
       {error === "code" ? <StatusMessage tone="danger">{copy.accessCodeError}</StatusMessage> : null}
       {error === "forum" ? <StatusMessage tone="danger">{copy.forumInvalid}</StatusMessage> : null}
       {error === "article" ? <StatusMessage tone="danger">{copy.articleInvalid}</StatusMessage> : null}
       {error === "closed" ? <StatusMessage tone="warning">{copy.articleClosed}</StatusMessage> : null}
+      {error === "membersClosed" ? <StatusMessage tone="warning">{copy.membersEditClosed}</StatusMessage> : null}
+      {error === "memberDuplicate" ? <StatusMessage tone="danger">{copy.memberDuplicate}</StatusMessage> : null}
+      {error === "memberLimit" ? <StatusMessage tone="warning">{copy.memberLimit}</StatusMessage> : null}
+      {error === "memberInvalid" ? <StatusMessage tone="danger">{copy.memberInvalid}</StatusMessage> : null}
       {error === "generic" ? <StatusMessage tone="danger">{copy.error}</StatusMessage> : null}
 
       {team === null ? (
@@ -351,8 +463,16 @@ export function LeaderWorkspace({
             <section className={`${shell} space-y-5 px-5 py-7 md:px-8`}>
               <div className={namePlate}>
                 <h2 className="text-[1.35rem] font-semibold leading-tight md:text-[1.5rem]">{copy.membersTitle}</h2>
+                <p className="mt-1 text-[0.9375rem] font-semibold">
+                  {team.members.length}/{MAX_TEAM_MEMBERS}
+                </p>
               </div>
               <p className={`${bodyText} text-white/90`}>{copy.membersForumLede}</p>
+              {membersEditable ? (
+                <p className={`${supportText} text-[#B7CDFF]`}>{copy.membersSizeNote}</p>
+              ) : (
+                <p className={`${supportText} text-[#F7D117]`}>{copy.membersEditClosed}</p>
+              )}
               <p className={`${supportText} text-[#B7CDFF]`}>{copy.membersPrivateNote}</p>
               <ul className="space-y-4">
                 {team.members.map((member) => (
@@ -381,12 +501,115 @@ export function LeaderWorkspace({
                         onChange={(event) => patchMember(member.id, { forumUsername: event.target.value })}
                       />
                     </div>
+                    {member.role !== "leader" && canRemove ? (
+                      <div className="flex flex-wrap gap-2">
+                        {confirmRemoveId === member.id ? (
+                          <>
+                            <button
+                              type="button"
+                              className={softPrimary}
+                              disabled={pending}
+                              onClick={() => void onRemoveMember(member.id)}
+                            >
+                              {copy.removeMemberConfirm}
+                            </button>
+                            <button
+                              type="button"
+                              className={softSecondary}
+                              disabled={pending}
+                              onClick={() => setConfirmRemoveId(null)}
+                            >
+                              {copy.cancel}
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            className={softGhost}
+                            disabled={pending}
+                            onClick={() => setConfirmRemoveId(member.id)}
+                          >
+                            {copy.removeMember}
+                          </button>
+                        )}
+                      </div>
+                    ) : null}
                   </li>
                 ))}
               </ul>
               <button type="button" className={softPrimary} disabled={pending} onClick={() => void onSaveForum()}>
                 {copy.saveForum}
               </button>
+
+              {canAdd ? (
+                <div className={`${softPanel} space-y-4 px-4 py-5`}>
+                  <h3 className={`${blockTitle} text-white`}>{copy.addMemberTitle}</h3>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <div>
+                      <label className={fieldLabel} htmlFor="new-member-given">
+                        {copy.givenName} ({dictionary.registration.fields.required})
+                      </label>
+                      <input
+                        id="new-member-given"
+                        className={softField}
+                        required
+                        autoComplete="given-name"
+                        value={newMember.givenName}
+                        onChange={(event) => setNewMember({ ...newMember, givenName: event.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <label className={fieldLabel} htmlFor="new-member-family">
+                        {copy.familyName} ({dictionary.registration.fields.required})
+                      </label>
+                      <input
+                        id="new-member-family"
+                        className={softField}
+                        required
+                        autoComplete="family-name"
+                        value={newMember.familyName}
+                        onChange={(event) => setNewMember({ ...newMember, familyName: event.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <label className={fieldLabel} htmlFor="new-member-email">
+                        {copy.memberEmail} ({dictionary.registration.fields.required})
+                      </label>
+                      <input
+                        id="new-member-email"
+                        type="email"
+                        className={softField}
+                        required
+                        autoComplete="email"
+                        value={newMember.email}
+                        onChange={(event) => setNewMember({ ...newMember, email: event.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <label className={fieldLabel} htmlFor="new-member-role">
+                        {copy.memberRole}
+                      </label>
+                      <select
+                        id="new-member-role"
+                        className={softField}
+                        value={newMember.role}
+                        onChange={(event) =>
+                          setNewMember({
+                            ...newMember,
+                            role: event.target.value === "deputy" ? "deputy" : "member",
+                          })
+                        }
+                      >
+                        <option value="member">{teamForm.roleMember}</option>
+                        {!hasDeputy ? <option value="deputy">{teamForm.roleDeputy}</option> : null}
+                      </select>
+                    </div>
+                  </div>
+                  <button type="button" className={softPrimary} disabled={pending} onClick={() => void onAddMember()}>
+                    {copy.addMember}
+                  </button>
+                </div>
+              ) : null}
             </section>
           ) : null}
 

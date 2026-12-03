@@ -9,6 +9,7 @@ import { getDictionary } from "@/content/get-dictionary";
 import { loadLeaderTeam } from "@/lib/leader-workspace";
 import { isLocale, type Locale } from "@/lib/locales";
 import { privateMetadata } from "@/lib/metadata";
+import { teamRegistrationGate } from "@/lib/registration-gate";
 
 export async function generateMetadata({
   params,
@@ -47,6 +48,13 @@ async function LiveLeaderWorkspace({
   dictionary: Dictionary;
 }) {
   await connection();
-  const initialTeam = await loadLeaderTeam();
-  return <LeaderWorkspace locale={locale} dictionary={dictionary} initialTeam={initialTeam} />;
+  const [initialTeam, gate] = await Promise.all([loadLeaderTeam(), teamRegistrationGate()]);
+  return (
+    <LeaderWorkspace
+      locale={locale}
+      dictionary={dictionary}
+      initialTeam={initialTeam}
+      membersEditable={gate === "open"}
+    />
+  );
 }

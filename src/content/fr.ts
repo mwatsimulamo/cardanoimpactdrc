@@ -983,6 +983,21 @@ export const fr = {
     accessWaiting: "Demande enregistrée dans cet aperçu. Aucun courriel n'est envoyé.",
     accessError: "Indiquez l'adresse e-mail enregistrée.",
     addMember: "Ajouter un membre",
+    removeMember: "Retirer",
+    removeMemberConfirm: "Confirmer le retrait de ce membre",
+    cancel: "Annuler",
+    memberAdded: "Le membre a été ajouté à l'équipe.",
+    memberRemoved: "Le membre a été retiré de l'équipe.",
+    memberDuplicate: "Cette adresse e-mail est déjà liée à une équipe.",
+    memberLimit: "L'équipe doit compter de 3 à 5 membres.",
+    memberInvalid: "Vérifiez le prénom, le nom, l'adresse e-mail et le rôle.",
+    membersSizeNote: "Vous pouvez ajouter ou retirer des membres tant que les inscriptions au concours sont ouvertes et que l'équipe reste entre 3 et 5 personnes. Le team leader ne peut pas être retiré.",
+    membersEditClosed:
+      "L'ajout et le retrait de membres ne sont possibles que pendant les inscriptions au concours, lorsque cette étape est ouverte.",
+    addMemberTitle: "Nouveau membre",
+    givenName: "Prénom",
+    familyName: "Nom",
+    memberRole: "Rôle",
     transferTitle: "Transfert du leadership",
     transferLede:
       "Le transfert contrôlé du leadership sera défini avec le backend. Cet écran prépare l'interface, sans règle définitive inventée.",
@@ -1006,9 +1021,9 @@ export const fr = {
     articleInvalid:
       "Indiquez un titre, une description de 300 caractères au plus, et un lien public https://forum.cardano.org/…",
     articleClosed: "La soumission de l'article a lieu du 6 au 15 décembre 2026.",
-    membersPrivateNote: "Ces courriels viennent de l'enregistrement. Ils restent dans l'espace du leader et ne sont pas publiés.",
+    membersPrivateNote: "Les courriels restent dans l'espace du leader. Ils ne sont pas publiés.",
     membersForumLede:
-      "Pour chaque membre, indiquez uniquement le nom d'utilisateur Cardano Forum. Il est obligatoire. Les courriels sont déjà enregistrés.",
+      "Ajoutez ou retirez des membres (3 à 5). Pour chaque membre, le nom d'utilisateur Cardano Forum est obligatoire.",
     workspaceLink: "Ouvrir l'espace du team leader",
     openMembers: "Compléter les membres",
     openArticle: "Soumettre l'article",

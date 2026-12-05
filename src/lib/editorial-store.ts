@@ -8,6 +8,11 @@ const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]
 
 export type StoreWrite = "ok" | "missing" | "error";
 
+export type StoreWriteResult = {
+  status: StoreWrite;
+  detail?: string;
+};
+
 export type EditorialImage = {
   bytes: Uint8Array;
   type: string;
@@ -102,15 +107,23 @@ export async function readPhaseFile(): Promise<Record<string, string> | "missing
   return Object.fromEntries(result.map((row) => [row.phase_key, row.status]));
 }
 
-export async function writePhaseFile(values: Record<string, string>): Promise<StoreWrite> {
-  const rows = Object.entries(values).map(([phaseKey, status]) => ({
-    phase_key: phaseKey,
-    status,
-    updated_at: new Date().toISOString(),
-  }));
-  const supabase = createServiceRoleSupabaseClient();
-  const { error } = await supabase.from("program_phases").upsert(rows, { onConflict: "phase_key" });
-  return error ? classify(error) : "ok";
+export async function writePhaseFile(values: Record<string, string>): Promise<StoreWriteResult> {
+  try {
+    const rows = Object.entries(values).map(([phaseKey, status]) => ({
+      phase_key: phaseKey,
+      status,
+      updated_at: new Date().toISOString(),
+    }));
+    const supabase = createServiceRoleSupabaseClient();
+    const { error } = await supabase.from("program_phases").upsert(rows, { onConflict: "phase_key" });
+    return error ? classifyDetailed(error) : { status: "ok" };
+  } catch (error) {
+    unstable_rethrow(error);
+    return {
+      status: "error",
+      detail: error instanceof Error ? error.message : "Écriture du calendrier impossible.",
+    };
+  }
 }
 
 export async function listAnnouncements(): Promise<readonly StoredAnnouncement[] | "missing" | "error"> {
@@ -147,12 +160,12 @@ export async function listAnnouncements(): Promise<readonly StoredAnnouncement[]
   });
 }
 
-export async function writeAnnouncement(record: StoredAnnouncement): Promise<StoreWrite> {
+export async function writeAnnouncement(record: StoredAnnouncement): Promise<StoreWriteResult> {
   if (!isEditorialId(record.id)) {
-    return "error";
+    return { status: "error", detail: "Identifiant d'annonce invalide." };
   }
 
-  return insertRow("announcements", {
+  const frenchOnly = {
     id: record.id,
     slug: record.slug,
     title_fr: record.title,
@@ -161,21 +174,39 @@ export async function writeAnnouncement(record: StoredAnnouncement): Promise<Sto
     published_at: record.publishedAt,
     created_at: record.createdAt,
     updated_at: record.updatedAt,
-  });
+  };
+  // D-39 : le français est repris tel quel ; si la table a title_en/body_en, on les remplit.
+  const withEnglish = {
+    ...frenchOnly,
+    title_en: record.title,
+    body_en: record.body,
+  };
+
+  return insertPreferringOptionalColumns("announcements", withEnglish, frenchOnly, ["title_en", "body_en"]);
 }
 
-export async function updateAnnouncement(record: StoredAnnouncement): Promise<StoreWrite> {
+export async function updateAnnouncement(record: StoredAnnouncement): Promise<StoreWriteResult> {
   if (!isEditorialId(record.id)) {
-    return "error";
+    return { status: "error", detail: "Identifiant d'annonce invalide." };
   }
 
-  return updateRow("announcements", record.id, {
+  const frenchOnly = {
     title_fr: record.title,
     body_fr: record.body,
     status: record.status,
     published_at: record.publishedAt,
     updated_at: record.updatedAt,
-  });
+  };
+  const withEnglish = {
+    ...frenchOnly,
+    title_en: record.title,
+    body_en: record.body,
+  };
+
+  return updatePreferringOptionalColumns("announcements", record.id, withEnglish, frenchOnly, [
+    "title_en",
+    "body_en",
+  ]);
 }
 
 export async function removeAnnouncement(id: string): Promise<StoreWrite> {
@@ -224,12 +255,15 @@ export async function listActivities(): Promise<readonly StoredActivity[] | "mis
   });
 }
 
-export async function writeActivity(record: StoredActivity, image?: EditorialImage | null): Promise<StoreWrite> {
+export async function writeActivity(
+  record: StoredActivity,
+  image?: EditorialImage | null,
+): Promise<StoreWriteResult> {
   if (!isEditorialId(record.id) || (image && !IMAGE_TYPES.has(image.type))) {
-    return "error";
+    return { status: "error", detail: "Fiche activité ou image invalide." };
   }
 
-  return insertRow("documented_activities", {
+  const frenchOnly: Record<string, unknown> = {
     id: record.id,
     slug: record.slug,
     category: record.category,
@@ -243,15 +277,28 @@ export async function writeActivity(record: StoredActivity, image?: EditorialIma
     image_data: image ? encodeImage(image) : "",
     created_at: record.createdAt,
     updated_at: record.updatedAt,
-  });
+  };
+  const withEnglish = {
+    ...frenchOnly,
+    title_en: record.title,
+    description_en: record.description,
+  };
+
+  return insertPreferringOptionalColumns("documented_activities", withEnglish, frenchOnly, [
+    "title_en",
+    "description_en",
+  ]);
 }
 
-export async function updateActivity(record: StoredActivity, image?: EditorialImage | null): Promise<StoreWrite> {
+export async function updateActivity(
+  record: StoredActivity,
+  image?: EditorialImage | null,
+): Promise<StoreWriteResult> {
   if (!isEditorialId(record.id) || (image && !IMAGE_TYPES.has(image.type))) {
-    return "error";
+    return { status: "error", detail: "Fiche activité ou image invalide." };
   }
 
-  const values: Record<string, unknown> = {
+  const frenchOnly: Record<string, unknown> = {
     category: record.category,
     title_fr: record.title,
     description_fr: record.description,
@@ -261,12 +308,21 @@ export async function updateActivity(record: StoredActivity, image?: EditorialIm
     updated_at: record.updatedAt,
   };
   if (image) {
-    values.has_image = true;
-    values.image_type = image.type;
-    values.image_data = encodeImage(image);
+    frenchOnly.has_image = true;
+    frenchOnly.image_type = image.type;
+    frenchOnly.image_data = encodeImage(image);
   }
 
-  return updateRow("documented_activities", record.id, values);
+  const withEnglish = {
+    ...frenchOnly,
+    title_en: record.title,
+    description_en: record.description,
+  };
+
+  return updatePreferringOptionalColumns("documented_activities", record.id, withEnglish, frenchOnly, [
+    "title_en",
+    "description_en",
+  ]);
 }
 
 export async function removeActivity(id: string): Promise<StoreWrite> {
@@ -369,12 +425,15 @@ export async function listGalleryItems(): Promise<readonly StoredGalleryItem[] |
   });
 }
 
-export async function writeGalleryItem(record: StoredGalleryItem, image?: EditorialImage | null): Promise<StoreWrite> {
+export async function writeGalleryItem(
+  record: StoredGalleryItem,
+  image?: EditorialImage | null,
+): Promise<StoreWriteResult> {
   if (!isEditorialId(record.id) || (image && !IMAGE_TYPES.has(image.type))) {
-    return "error";
+    return { status: "error", detail: "Image ou fiche galerie invalide." };
   }
 
-  return insertRow("gallery_items", {
+  return insertRowDetailed("gallery_items", {
     id: record.id,
     description: record.description,
     status: record.status,
@@ -441,11 +500,15 @@ export async function readResultFile(): Promise<StoredResult | null | "missing" 
   }
 }
 
-export async function writeResultFile(record: StoredResult, workbook?: ResultWorkbook): Promise<StoreWrite> {
+export async function writeResultFile(
+  record: StoredResult,
+  workbook?: ResultWorkbook,
+): Promise<StoreWriteResult> {
   try {
     const supabase = createServiceRoleSupabaseClient();
     const payload: Record<string, unknown> = {
       statement_fr: record.statement,
+      statement_en: record.statement,
       place_1_team_id: record.place1 || null,
       place_2_team_id: record.place2 || null,
       place_3_team_id: record.place3 || null,
@@ -462,7 +525,7 @@ export async function writeResultFile(record: StoredResult, workbook?: ResultWor
     payload.team_places = record.teamPlaces;
     const current = await supabase.from("competition_results").select("id").limit(1).maybeSingle();
     if (current.error) {
-      return classify(current.error);
+      return classifyDetailed(current.error);
     }
 
     const write = (values: Record<string, unknown>) =>
@@ -470,6 +533,11 @@ export async function writeResultFile(record: StoredResult, workbook?: ResultWor
         ? supabase.from("competition_results").update(values).eq("id", current.data.id)
         : supabase.from("competition_results").insert(values);
     let { error } = await write(payload);
+    if (error && isUnknownColumn(error.message, ["statement_en"])) {
+      const withoutEn = { ...payload };
+      delete withoutEn.statement_en;
+      error = (await write(withoutEn)).error;
+    }
     if (error && /workbook_url/i.test(error.message ?? "")) {
       const withoutUrl = { ...payload };
       delete withoutUrl.workbook_url;
@@ -477,16 +545,22 @@ export async function writeResultFile(record: StoredResult, workbook?: ResultWor
     }
     if (error && /team_places/i.test(error.message ?? "")) {
       if (record.teamPlaces.length > 0) {
-        return "error";
+        return {
+          status: "error",
+          detail: "La colonne des places suivantes manque. Appliquez la migration des places résultats.",
+        };
       }
       const withoutPlaces = { ...payload };
       delete withoutPlaces.team_places;
       error = (await write(withoutPlaces)).error;
     }
-    return error ? classify(error) : "ok";
+    return error ? classifyDetailed(error) : { status: "ok" };
   } catch (error) {
     unstable_rethrow(error);
-    return "error";
+    return {
+      status: "error",
+      detail: error instanceof Error ? error.message : "Écriture du résultat impossible.",
+    };
   }
 }
 
@@ -579,9 +653,9 @@ export async function readRegistrationCardImage(
 export async function writeRegistrationCardImage(
   slot: string,
   image: EditorialImage,
-): Promise<StoreWrite> {
+): Promise<StoreWriteResult> {
   if (!IMAGE_TYPES.has(image.type)) {
-    return "error";
+    return { status: "error", detail: "Type d'image non pris en charge." };
   }
 
   try {
@@ -596,10 +670,13 @@ export async function writeRegistrationCardImage(
       },
       { onConflict: "slot" },
     );
-    return error ? classify(error) : "ok";
+    return error ? classifyDetailed(error) : { status: "ok" };
   } catch (error) {
     unstable_rethrow(error);
-    return "error";
+    return {
+      status: "error",
+      detail: error instanceof Error ? error.message : "Écriture de l'image impossible.",
+    };
   }
 }
 
@@ -641,30 +718,77 @@ async function selectRows<T>(table: string, columns: string): Promise<T[] | "mis
   }
 }
 
-async function updateRow(table: string, id: string, values: Record<string, unknown>): Promise<StoreWrite> {
+async function updateRowDetailed(
+  table: string,
+  id: string,
+  values: Record<string, unknown>,
+): Promise<StoreWriteResult> {
   if (!isEditorialId(id)) {
-    return "error";
+    return { status: "error", detail: "Identifiant invalide." };
   }
 
   try {
     const supabase = createServiceRoleSupabaseClient();
     const { error } = await supabase.from(table).update(values).eq("id", id);
-    return error ? classify(error) : "ok";
+    return error ? classifyDetailed(error) : { status: "ok" };
   } catch (error) {
     unstable_rethrow(error);
-    return "error";
+    return {
+      status: "error",
+      detail: error instanceof Error ? error.message : "Écriture impossible.",
+    };
   }
 }
 
 async function insertRow(table: string, values: Record<string, unknown>): Promise<StoreWrite> {
+  const result = await insertRowDetailed(table, values);
+  return result.status;
+}
+
+async function insertRowDetailed(
+  table: string,
+  values: Record<string, unknown>,
+): Promise<StoreWriteResult> {
   try {
     const supabase = createServiceRoleSupabaseClient();
     const { error } = await supabase.from(table).insert(values);
-    return error ? classify(error) : "ok";
+    return error ? classifyDetailed(error) : { status: "ok" };
   } catch (error) {
     unstable_rethrow(error);
-    return "error";
+    return {
+      status: "error",
+      detail: error instanceof Error ? error.message : "Écriture impossible.",
+    };
   }
+}
+
+async function insertPreferringOptionalColumns(
+  table: string,
+  preferred: Record<string, unknown>,
+  fallback: Record<string, unknown>,
+  optionalColumns: readonly string[],
+): Promise<StoreWriteResult> {
+  const first = await insertRowDetailed(table, preferred);
+  if (first.status === "ok" || !isUnknownColumn(first.detail, optionalColumns)) {
+    return first;
+  }
+
+  return insertRowDetailed(table, fallback);
+}
+
+async function updatePreferringOptionalColumns(
+  table: string,
+  id: string,
+  preferred: Record<string, unknown>,
+  fallback: Record<string, unknown>,
+  optionalColumns: readonly string[],
+): Promise<StoreWriteResult> {
+  const first = await updateRowDetailed(table, id, preferred);
+  if (first.status === "ok" || !isUnknownColumn(first.detail, optionalColumns)) {
+    return first;
+  }
+
+  return updateRowDetailed(table, id, fallback);
 }
 
 async function removeRow(table: string, id: string): Promise<StoreWrite> {
@@ -683,12 +807,53 @@ async function removeRow(table: string, id: string): Promise<StoreWrite> {
 }
 
 function classify(error: RowError): "missing" | "error" {
+  return classifyDetailed(error).status === "missing" ? "missing" : "error";
+}
+
+function classifyDetailed(error: RowError): StoreWriteResult {
   const message = error.message ?? "";
   if (error.code === "PGRST205" || error.code === "42P01" || /schema cache|does not exist|Could not find the table/i.test(message)) {
-    return "missing";
+    return { status: "missing", detail: message || undefined };
   }
 
-  return "error";
+  if (
+    error.code === "23514" ||
+    /announcements_published_complete|documented_activities_published_complete|competition_results_published_complete|gallery_items_published_complete|check constraint/i.test(
+      message,
+    )
+  ) {
+    return {
+      status: "error",
+      detail:
+        "La publication est incomplète pour la base (titre, texte, date ou image manquant). Vérifiez les champs obligatoires et réessayez.",
+    };
+  }
+
+  if (error.code === "23505" || /duplicate key|unique/i.test(message)) {
+    return { status: "error", detail: "Une annonce avec la même adresse existe déjà. Changez le titre et réessayez." };
+  }
+
+  if (/request entity too large|payload|bytes|timeout|57014/i.test(message)) {
+    return {
+      status: "error",
+      detail: "Le contenu est trop lourd (souvent à cause des images). Réduisez les images du texte et réessayez.",
+    };
+  }
+
+  return { status: "error", detail: message || undefined };
+}
+
+function isUnknownColumn(detail: string | undefined, columns: readonly string[]): boolean {
+  if (!detail) {
+    return false;
+  }
+
+  return columns.some(
+    (column) =>
+      detail.includes(`'${column}'`) ||
+      detail.includes(`"${column}"`) ||
+      detail.includes(column),
+  ) && /PGRST204|Could not find|column/i.test(detail);
 }
 
 export function teamPlacesFrom(value: unknown): TeamPlace[] {

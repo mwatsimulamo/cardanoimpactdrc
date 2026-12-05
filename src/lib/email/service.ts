@@ -277,8 +277,12 @@ export async function sendAdminCampaign(input: {
     return { sent: 0, failed: 0, remaining: recipients.length, availability: campaign };
   }
 
-  await enqueue(campaign, recipients, (person) => scopedMailKey(`${input.kind}:${campaign}`, person.email));
-  return dispatchCampaign(campaign, false);
+  const queued = await enqueue(campaign, recipients, (person) => scopedMailKey(`${input.kind}:${campaign}`, person.email));
+  if (!queued) {
+    return { sent: 0, failed: recipients.length, remaining: recipients.length, availability: "error" };
+  }
+
+  return dispatchCampaignUntilDone(campaign);
 }
 
 export async function retryFailedDeliveries(): Promise<MailBatch> {
@@ -534,7 +538,11 @@ async function insertCampaign(input: {
   return result.data.id;
 }
 
-async function enqueue(campaignId: string, people: readonly MailRecipient[], keyFor: (person: MailRecipient) => string) {
+async function enqueue(
+  campaignId: string,
+  people: readonly MailRecipient[],
+  keyFor: (person: MailRecipient) => string,
+): Promise<boolean> {
   const supabase = createServiceRoleSupabaseClient();
   for (const person of dedupeRecipients(people)) {
     const inserted = await supabase.from("email_deliveries").insert({
@@ -546,9 +554,31 @@ async function enqueue(campaignId: string, people: readonly MailRecipient[], key
       status: "pending",
     });
     if (inserted.error && inserted.error.code !== "23505") {
-      return;
+      return false;
     }
   }
+
+  return true;
+}
+
+async function dispatchCampaignUntilDone(campaignId: string): Promise<MailBatch> {
+  let sent = 0;
+  let failed = 0;
+  let remaining = 0;
+  let availability: StoreFlag = "ok";
+
+  for (let round = 0; round < 40; round += 1) {
+    const batch = await dispatchCampaign(campaignId, false);
+    sent += batch.sent;
+    failed += batch.failed;
+    remaining = batch.remaining;
+    availability = batch.availability;
+    if (availability !== "ok" || batch.stopped || remaining === 0) {
+      break;
+    }
+  }
+
+  return { sent, failed, remaining, availability };
 }
 
 async function sendPlain(campaignId: string, mail: MailBody): Promise<MailBatch> {

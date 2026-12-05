@@ -588,7 +588,7 @@ body {
   display: block;
   width: auto;
   max-width: 100%;
-  max-height: 22rem;
+  max-height: min(85vh, 40rem);
   height: auto;
   margin: 1.5rem auto;
   border-radius: 0.75rem;
@@ -600,62 +600,23 @@ body {
   background: #f4f7fb;
 }
 
-@media (min-width: 768px) {
-  .article-body img {
-    max-height: 26rem;
-  }
-}
-
-.gallery-shot {
-  transform: scale(1);
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-}
-
 .gallery-caption > span {
   opacity: 0;
-  transform: scale(0.92) translateY(0.4rem);
+  transform: translateY(0.4rem);
   transition:
     opacity 280ms ease,
-    transform 420ms cubic-bezier(0.34, 1.45, 0.64, 1);
-}
-
-.gallery-frame:hover .gallery-shot,
-.gallery-frame:focus-visible .gallery-shot {
-  animation: gallery-bounce-zoom 620ms cubic-bezier(0.34, 1.45, 0.64, 1) both;
+    transform 320ms ease;
 }
 
 .gallery-frame:hover .gallery-caption > span,
 .gallery-frame:focus-visible .gallery-caption > span {
   opacity: 1;
-  transform: scale(1) translateY(0);
-}
-
-@keyframes gallery-bounce-zoom {
-  0% {
-    transform: scale(1);
-  }
-  55% {
-    transform: scale(1.07);
-  }
-  78% {
-    transform: scale(1.035);
-  }
-  100% {
-    transform: scale(1.045);
-  }
+  transform: translateY(0);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gallery-shot,
   .gallery-caption > span {
-    animation: none !important;
     transition: opacity 160ms ease;
-  }
-
-  .gallery-frame:hover .gallery-shot,
-  .gallery-frame:focus-visible .gallery-shot {
-    transform: scale(1.02);
   }
 
   .gallery-frame:hover .gallery-caption > span,

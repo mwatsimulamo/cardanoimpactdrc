@@ -40,12 +40,12 @@ export async function savePhaseAction(
     return { status: "forbidden" };
   }
 
-  const status = await savePhaseStatus(String(formData.get("phase") ?? ""), String(formData.get("status") ?? ""));
-  if (status === "ok") {
+  const saved = await savePhaseStatus(String(formData.get("phase") ?? ""), String(formData.get("status") ?? ""));
+  if (saved.status === "ok") {
     refreshPublic();
   }
 
-  return { status };
+  return { status: saved.status, detail: saved.detail };
 }
 
 export async function saveAnnouncementAction(
@@ -132,7 +132,7 @@ export async function saveResultAction(
     return finishPublication(saved.publicPath, formData, "Résultat publié");
   }
 
-  return { status: saved.status };
+  return { status: saved.status, detail: saved.detail };
 }
 
 export async function saveActivityAction(
@@ -219,8 +219,8 @@ export async function saveGalleryAction(
     },
     image,
   );
-  if (saved !== "ok") {
-    return { status: saved };
+  if (saved.status !== "ok") {
+    return { status: saved.status, detail: saved.detail };
   }
 
   refreshPublic();
@@ -268,8 +268,8 @@ export async function saveWorkshopCardImageAction(
   }
 
   const saved = await writeRegistrationCardImage(slot, image);
-  if (saved !== "ok") {
-    return { status: saved };
+  if (saved.status !== "ok") {
+    return { status: saved.status, detail: saved.detail };
   }
 
   refreshPublic();
@@ -441,9 +441,17 @@ function refreshPublic() {
 }
 
 async function finishPublication(publicPath: string | null, formData: FormData, title: string): Promise<AdminActionState> {
-  const audiences = parseAudiences(formData.getAll("audience").map(String));
-  if (!publicPath || !isPublicMailPath(publicPath) || audiences.length === 0) {
+  if (!publicPath || !isPublicMailPath(publicPath)) {
     return { status: "ok" };
+  }
+
+  const audiences = parseAudiences(formData.getAll("audience").map(String));
+  if (audiences.length === 0) {
+    return {
+      status: "ok",
+      detail:
+        "Publication enregistrée. Aucun courriel n'est parti : cochez au moins un groupe (équipes, responsables, membres ou abonnés) avant de publier.",
+    };
   }
 
   try {
@@ -455,18 +463,37 @@ async function finishPublication(publicPath: string | null, formData: FormData, 
       locale: "fr",
       kind: "publication",
     });
-    if (batch.availability !== "ok" || batch.failed > 0 || batch.remaining > 0) {
+    if (batch.availability !== "ok") {
       return {
         status: "ok",
-        detail: "La publication est enregistrée. L'envoi des courriels est incomplet : reprenez-le dans Communications.",
+        detail:
+          batch.availability === "missing"
+            ? "Publication enregistrée. Les tables de courriel manquent : appliquez la migration Communications, puis reprenez dans Communications."
+            : "Publication enregistrée. L'envoi des courriels a échoué : vérifiez RESEND_API_KEY et reprenez dans Communications.",
       };
     }
+    if (batch.sent === 0 && batch.failed === 0 && batch.remaining === 0) {
+      return {
+        status: "ok",
+        detail:
+          "Publication enregistrée. Aucun destinataire dans les groupes cochés (pas d'abonné actif, ni d'équipe soumise). Vérifiez la lettre d'information ou les équipes.",
+      };
+    }
+    if (batch.failed > 0 || batch.remaining > 0) {
+      return {
+        status: "ok",
+        detail: `Publication enregistrée. Courriels : ${batch.sent} envoyé(s), ${batch.failed} échec(s), ${batch.remaining} restant(s). Reprenez dans Communications.`,
+      };
+    }
+
+    return {
+      status: "ok",
+      detail: `Publication enregistrée. ${batch.sent} courriel(s) envoyé(s).`,
+    };
   } catch {
     return {
       status: "ok",
-      detail: "La publication est enregistrée. L'envoi des courriels a échoué : reprenez-le dans Communications.",
+      detail: "Publication enregistrée. L'envoi des courriels a échoué : reprenez-le dans Communications.",
     };
   }
-
-  return { status: "ok" };
 }

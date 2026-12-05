@@ -132,23 +132,30 @@ export async function readPublishedRoadmap(): Promise<{
   };
 }
 
-export async function savePhaseStatus(phaseKey: string, status: string): Promise<AdminWriteStatus> {
+export async function savePhaseStatus(
+  phaseKey: string,
+  status: string,
+): Promise<{ status: AdminWriteStatus; detail?: string }> {
   if (!phaseKeys.includes(phaseKey as PhaseKey) || !PHASE_STATUS.has(status as RoadmapStatus)) {
-    return "invalid";
+    return { status: "invalid" };
   }
 
   const key = phaseKey as PhaseKey;
   const next = status as RoadmapStatus;
   if (!statusesForPhase(key).includes(next)) {
-    return "invalid";
+    return { status: "invalid" };
   }
 
   const current = await readPhaseFile();
   if (current === "missing" || current === "error") {
-    return current;
+    return { status: current };
   }
 
-  return writePhaseFile({ ...current, [phaseKey]: next });
+  const saved = await writePhaseFile({ ...current, [phaseKey]: next });
+  return {
+    status: saved.status === "missing" ? "missing" : saved.status === "ok" ? "ok" : "error",
+    detail: saved.detail,
+  };
 }
 
 export async function readPublishedAnnouncements(): Promise<readonly PublishedAnnouncement[]> {
@@ -247,8 +254,9 @@ export async function saveAnnouncement(input: {
       updatedAt: now,
     });
     return {
-      status: saved,
-      publicPath: saved === "ok" && input.publish ? `/fr/annonces/${current.slug}` : null,
+      status: saved.status === "missing" ? "missing" : saved.status === "ok" ? "ok" : "error",
+      publicPath: saved.status === "ok" && input.publish ? `/fr/annonces/${current.slug}` : null,
+      detail: saved.detail,
     };
   }
 
@@ -264,8 +272,9 @@ export async function saveAnnouncement(input: {
     updatedAt: now,
   });
   return {
-    status: saved,
-    publicPath: saved === "ok" && input.publish ? `/fr/annonces/${slug}` : null,
+    status: saved.status === "missing" ? "missing" : saved.status === "ok" ? "ok" : "error",
+    publicPath: saved.status === "ok" && input.publish ? `/fr/annonces/${slug}` : null,
+    detail: saved.detail,
   };
 }
 
@@ -374,7 +383,7 @@ export async function saveResult(input: {
   }
 
   const now = new Date().toISOString();
-  const status = await writeResultFile({
+  const saved = await writeResultFile({
     statement,
     place1: input.place1,
     place2: input.place2,
@@ -387,8 +396,9 @@ export async function saveResult(input: {
     teamPlaces: extras,
   }, input.workbook ?? undefined);
   return {
-    status,
-    publicPath: status === "ok" && input.publish ? "/fr/resultats" : null,
+    status: saved.status === "missing" ? "missing" : saved.status === "ok" ? "ok" : "error",
+    publicPath: saved.status === "ok" && input.publish ? "/fr/resultats" : null,
+    detail: saved.detail,
   };
 }
 
@@ -489,8 +499,9 @@ export async function saveDocumentedActivity(input: {
       input.image,
     );
     return {
-      status: saved,
-      publicPath: saved === "ok" && input.publish ? `/fr/activites/${current.slug}` : null,
+      status: saved.status === "missing" ? "missing" : saved.status === "ok" ? "ok" : "error",
+      publicPath: saved.status === "ok" && input.publish ? `/fr/activites/${current.slug}` : null,
+      detail: saved.detail,
     };
   }
 
@@ -513,8 +524,9 @@ export async function saveDocumentedActivity(input: {
     input.image,
   );
   return {
-    status: saved,
-    publicPath: saved === "ok" && input.publish ? `/fr/activites/${slug}` : null,
+    status: saved.status === "missing" ? "missing" : saved.status === "ok" ? "ok" : "error",
+    publicPath: saved.status === "ok" && input.publish ? `/fr/activites/${slug}` : null,
+    detail: saved.detail,
   };
 }
 

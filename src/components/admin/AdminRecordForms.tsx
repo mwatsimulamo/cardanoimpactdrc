@@ -377,7 +377,7 @@ function NotifyFields() {
     <fieldset className="space-y-2 border border-line px-4 py-4">
       <legend className={fieldLabel}>Courriel après publication</legend>
       <p className={supportText}>
-        La publication est enregistrée même si l&apos;envoi échoue. Le sujet indique la catégorie et le titre. Le bouton ouvre la page publiée. Aucun envoi sans case cochée. Les abonnés ne reçoivent que cette nouvelle liée au site.
+        Pour prévenir quelqu&apos;un, cochez au moins un groupe puis publiez. Sans case cochée, la page est publiée mais aucun courriel ne part. Le sujet indique la catégorie et le titre. Le bouton du message ouvre la page publiée. La publication reste enregistrée même si l&apos;envoi échoue.
       </p>
       <label className="flex min-h-11 items-center gap-3 text-base text-ink">
         <input name="audience" type="checkbox" value="teams" />
@@ -392,7 +392,7 @@ function NotifyFields() {
         Membres, hors responsables
       </label>
       <label className="flex min-h-11 items-center gap-3 text-base text-ink">
-        <input name="audience" type="checkbox" value="subscribers" />
+        <input name="audience" type="checkbox" value="subscribers" defaultChecked />
         Abonnés à la lettre
       </label>
       <label className={fieldLabel}>

@@ -91,7 +91,7 @@ export function ActivityGallery({
             {closeLabel}
           </button>
         </div>
-        <OriginalImage src={active.src} alt={active.alt} className="mt-4 max-h-[70vh] w-full object-contain" />
+        <OriginalImage src={active.src} alt={active.alt} className="mt-4 max-h-[min(85vh,48rem)] w-full object-contain" />
         {images.length > 1 ? (
           <div className="mt-4 flex gap-3">
             <button

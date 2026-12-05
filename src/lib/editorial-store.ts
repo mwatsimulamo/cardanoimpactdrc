@@ -769,11 +769,14 @@ async function insertPreferringOptionalColumns(
   optionalColumns: readonly string[],
 ): Promise<StoreWriteResult> {
   const first = await insertRowDetailed(table, preferred);
-  if (first.status === "ok" || !isUnknownColumn(first.detail, optionalColumns)) {
+  if (first.status === "ok") {
     return first;
   }
+  if (isUnknownColumn(first.detail, optionalColumns)) {
+    return insertRowDetailed(table, fallback);
+  }
 
-  return insertRowDetailed(table, fallback);
+  return first;
 }
 
 async function updatePreferringOptionalColumns(
@@ -784,11 +787,14 @@ async function updatePreferringOptionalColumns(
   optionalColumns: readonly string[],
 ): Promise<StoreWriteResult> {
   const first = await updateRowDetailed(table, id, preferred);
-  if (first.status === "ok" || !isUnknownColumn(first.detail, optionalColumns)) {
+  if (first.status === "ok") {
     return first;
   }
+  if (isUnknownColumn(first.detail, optionalColumns)) {
+    return updateRowDetailed(table, id, fallback);
+  }
 
-  return updateRowDetailed(table, id, fallback);
+  return first;
 }
 
 async function removeRow(table: string, id: string): Promise<StoreWrite> {
@@ -815,20 +821,26 @@ function classify(error: RowError): "missing" | "error" {
 
 function classifyDetailed(error: RowError): StoreWriteResult {
   const message = error.message ?? "";
-  if (error.code === "PGRST205" || error.code === "42P01" || /schema cache|does not exist|Could not find the table/i.test(message)) {
+  // Colonne absente (PGRST204) ≠ table absente : on laisse le détail pour le repli FR.
+  if (error.code === "PGRST204" || /Could not find the '[^']+' column/i.test(message)) {
+    return { status: "error", detail: message || undefined };
+  }
+  if (error.code === "PGRST205" || error.code === "42P01" || /Could not find the table|relation .+ does not exist/i.test(message)) {
     return { status: "missing", detail: message || undefined };
   }
 
-  if (
-    error.code === "23514" ||
-    /announcements_published_complete|documented_activities_published_complete|competition_results_published_complete|gallery_items_published_complete|check constraint/i.test(
-      message,
-    )
-  ) {
+  if (/announcements_published_complete|documented_activities_published_complete|competition_results_published_complete|gallery_items_published_complete/i.test(message)) {
     return {
       status: "error",
       detail:
-        "La publication est incomplète pour la base (titre, texte, date ou image manquant). Vérifiez les champs obligatoires et réessayez.",
+        "La base refuse la publication : le titre ou le texte n'est pas arrivé jusqu'au serveur. Réécrivez un court paragraphe dans le corps, puis publiez à nouveau.",
+    };
+  }
+
+  if (error.code === "23514" || /check constraint|violates check/i.test(message)) {
+    return {
+      status: "error",
+      detail: message || "Une règle de la base a refusé cet enregistrement.",
     };
   }
 
@@ -851,12 +863,15 @@ function isUnknownColumn(detail: string | undefined, columns: readonly string[])
     return false;
   }
 
-  return columns.some(
-    (column) =>
-      detail.includes(`'${column}'`) ||
-      detail.includes(`"${column}"`) ||
-      detail.includes(column),
-  ) && /PGRST204|Could not find|column/i.test(detail);
+  return (
+    /PGRST204|Could not find the '[^']+' column|Could not find the "[^"]+" column/i.test(detail) &&
+    columns.some(
+      (column) =>
+        detail.includes(`'${column}'`) ||
+        detail.includes(`"${column}"`) ||
+        detail.includes(column),
+    )
+  );
 }
 
 export function teamPlacesFrom(value: unknown): TeamPlace[] {

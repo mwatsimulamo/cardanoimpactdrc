@@ -250,7 +250,7 @@ export async function saveAnnouncement(input: {
       title,
       body,
       status,
-      publishedAt: status === "published" ? current.publishedAt ?? now : null,
+      publishedAt: status === "published" ? current.publishedAt || now : null,
       updatedAt: now,
     });
     return {

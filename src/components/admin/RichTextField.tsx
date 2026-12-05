@@ -53,6 +53,21 @@ export function RichTextField({
     setSize(initial.length);
   }, [initial]);
 
+  function sync() {
+    const next = sanitizeRichText(editorRef.current?.innerHTML ?? "");
+    if (fieldRef.current) {
+      fieldRef.current.value = next;
+    }
+    setSize(next.length);
+    if (next.length > RICH_TEXT_MAX_CHARS) {
+      setNotice(
+        `Limite dépassée : ${next.length.toLocaleString("fr-FR")} / ${RICH_TEXT_MAX_CHARS.toLocaleString("fr-FR")} caractères HTML (images comprises). Réduisez le contenu avant d'enregistrer.`,
+      );
+    } else if (notice?.startsWith("Limite dépassée")) {
+      setNotice(null);
+    }
+  }
+
   useEffect(() => {
     const editor = editorRef.current;
     const form = editor?.closest("form");
@@ -71,24 +86,22 @@ export function RichTextField({
       setSize(0);
       setNotice(null);
     };
+    // Avant l'envoi (action serveur comprise), recopier le contentEditable
+    // dans le champ caché : sinon titre/texte semblent remplis à l'écran
+    // mais le serveur reçoit un corps vide et la publication est refusée.
+    const onSubmit = () => {
+      const next = sanitizeRichText(editorRef.current?.innerHTML ?? "");
+      if (fieldRef.current) {
+        fieldRef.current.value = next;
+      }
+    };
     form.addEventListener("reset", onReset);
-    return () => form.removeEventListener("reset", onReset);
+    form.addEventListener("submit", onSubmit);
+    return () => {
+      form.removeEventListener("reset", onReset);
+      form.removeEventListener("submit", onSubmit);
+    };
   }, []);
-
-  function sync() {
-    const next = sanitizeRichText(editorRef.current?.innerHTML ?? "");
-    if (fieldRef.current) {
-      fieldRef.current.value = next;
-    }
-    setSize(next.length);
-    if (next.length > RICH_TEXT_MAX_CHARS) {
-      setNotice(
-        `Limite dépassée : ${next.length.toLocaleString("fr-FR")} / ${RICH_TEXT_MAX_CHARS.toLocaleString("fr-FR")} caractères HTML (images comprises). Réduisez le contenu avant d'enregistrer.`,
-      );
-    } else if (notice?.startsWith("Limite dépassée")) {
-      setNotice(null);
-    }
-  }
 
   function apply(command: string) {
     const editor = editorRef.current;
@@ -311,7 +324,18 @@ export function RichTextField({
         {overLimit ? " — limite dépassée" : ""}
       </p>
       {notice ? <p className="mt-2 text-[0.9375rem] font-semibold text-warning">{notice}</p> : null}
-      <textarea ref={fieldRef} name={name} defaultValue={initial} hidden readOnly aria-hidden="true" />
+      <textarea
+        ref={fieldRef}
+        name={name}
+        defaultValue={initial}
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden="true"
+        onFocus={(event) => {
+          event.preventDefault();
+          editorRef.current?.focus();
+        }}
+      />
     </div>
   );
 }

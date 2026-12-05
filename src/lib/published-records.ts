@@ -779,15 +779,19 @@ async function selectRows<T>(table: string, columns: string): Promise<{ availabi
 }
 
 function uniqueSlug(value: string): string {
+  // Le tiret final doit être retiré APRÈS le slice : sinon « …titre- » + « -abcd »
+  // donne « …titre--abcd », refusé par announcements_slug_check.
   const base = value
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 60);
-  const suffix = Date.now().toString(36).slice(-4);
-  return `${base || "fiche"}-${suffix}`;
+    .replace(/-+/g, "-")
+    .slice(0, 60)
+    .replace(/^-+|-+$/g, "");
+  const suffix = Date.now().toString(36).replace(/[^a-z0-9]/g, "").slice(-4) || "ann";
+  const slug = `${base || "fiche"}-${suffix}`;
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ? slug : `fiche-${suffix}`;
 }
 
 function isMissing(error: { code?: string; message?: string }): boolean {

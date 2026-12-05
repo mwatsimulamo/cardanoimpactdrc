@@ -844,6 +844,13 @@ function classifyDetailed(error: RowError): StoreWriteResult {
     };
   }
 
+  if (/announcements_slug_check|documented_activities_slug_check|slug_check/i.test(message)) {
+    return {
+      status: "error",
+      detail: "L'adresse générée depuis le titre est invalide. Raccourcissez ou simplifiez le titre, puis réessayez.",
+    };
+  }
+
   if (error.code === "23505" || /duplicate key|unique/i.test(message)) {
     return { status: "error", detail: "Une annonce avec la même adresse existe déjà. Changez le titre et réessayez." };
   }

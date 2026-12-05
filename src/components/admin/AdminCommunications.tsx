@@ -278,14 +278,27 @@ function CampaignForm() {
         </label>
         <label className={fieldLabel}>
           Lien public du bouton (facultatif)
-          <input name="publicPath" placeholder="/fr/annonces/exemple" value={publicPath} onChange={(event) => setPublicPath(event.target.value)} className={fieldControl} />
+          <input
+            name="publicPath"
+            placeholder="/fr/annonces/exemple"
+            value={publicPath}
+            onChange={(event) => setPublicPath(event.target.value)}
+            className={fieldControl}
+          />
+          <span className={`mt-1 block ${supportText}`}>
+            Chemin du site uniquement, ex. /fr/annonces ou /en/activites. Une URL complète https://… est aussi acceptée : seul le chemin /fr ou /en est gardé. Pas /admin ni /equipe.
+          </span>
         </label>
         <div className="border border-line bg-surface px-4 py-4">
           <p className="font-semibold text-ink">Aperçu</p>
           <p className={`mt-2 ${bodyText}`}>{subject.trim() || "Sujet non saisi"}</p>
           <p className={`mt-2 whitespace-pre-wrap ${bodyText}`}>{body.trim() || "Message non saisi"}</p>
-          {ctaLabel.trim() && publicPath.trim() ? <p className={`mt-3 inline-block bg-action px-4 py-2 font-semibold text-white`}>{ctaLabel.trim()}</p> : null}
-          {publicPath.trim() ? <p className={`mt-2 ${supportText}`}>{publicPath.trim()}</p> : null}
+          {ctaLabel.trim() && publicPath.trim() ? (
+            <p className={`mt-3 inline-block bg-action px-4 py-2 font-semibold text-white`}>{ctaLabel.trim()}</p>
+          ) : null}
+          {publicPath.trim() && !ctaLabel.trim() ? (
+            <p className={`mt-2 ${supportText}`}>Ajoutez un libellé pour que le lien n&apos;apparaisse que derrière le bouton.</p>
+          ) : null}
           <p className={`mt-2 ${supportText}`}>Les désinscrits sont exclus. Une adresse présente dans plusieurs groupes ne compte qu&apos;une fois. Quinze courriels au plus partent par envoi.</p>
         </div>
         <label className="flex min-h-11 items-center gap-3 text-ink">

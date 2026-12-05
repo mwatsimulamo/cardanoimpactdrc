@@ -37,6 +37,35 @@ export function parseAudiences(values: readonly string[]): EmailAudience[] {
   return emailAudiences.filter((item) => selected.has(item));
 }
 
+/**
+ * Transforme une saisie admin en chemin public utilisable dans un courriel.
+ * Accepte `/fr/…`, `fr/…`, ou une URL https dont le chemin commence par /fr|/en.
+ */
+export function normalizePublicMailPath(value: string): string {
+  let path = value.trim();
+  if (path.length === 0) {
+    return "";
+  }
+
+  if (/^https?:\/\//i.test(path)) {
+    try {
+      path = new URL(path).pathname;
+    } catch {
+      return value.trim();
+    }
+  }
+
+  path = path.split("?")[0]?.split("#")[0] ?? path;
+  if (!path.startsWith("/") && /^(fr|en)(\/|$)/i.test(path)) {
+    path = `/${path}`;
+  }
+  if (path.length > 1 && path.endsWith("/")) {
+    path = path.slice(0, -1);
+  }
+
+  return path;
+}
+
 export function isPublicMailPath(value: string): boolean {
   return value.length > 0 && value.length <= 180 && PUBLIC_PATH.test(value) && !PRIVATE_PATH.test(value);
 }

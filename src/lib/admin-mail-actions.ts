@@ -2,7 +2,7 @@
 
 import { readAdminSession } from "@/lib/admin-session";
 import { countAudience, retryFailedDeliveries, sendAdminCampaign } from "@/lib/email/service";
-import { cleanText, isPublicMailPath, parseAudiences } from "@/lib/email/rules";
+import { cleanText, isPublicMailPath, normalizePublicMailPath, parseAudiences } from "@/lib/email/rules";
 
 export type MailActionState = {
   status: "forbidden" | "invalid" | "preview" | "sent" | "error";
@@ -48,7 +48,7 @@ export async function sendCampaignAction(
   const rawCta = String(formData.get("ctaLabel") ?? "");
   const subject = cleanText(rawSubject, CAMPAIGN_SUBJECT_MAX);
   const body = cleanText(rawBody, CAMPAIGN_BODY_MAX);
-  const path = cleanText(rawPath, 180);
+  const path = normalizePublicMailPath(cleanText(rawPath, 220));
   const ctaLabel = cleanText(rawCta, 80);
   const locale = formData.get("locale") === "en" ? "en" : "fr";
   const audiences = parseAudiences(formData.getAll("audience").map(String));
@@ -80,7 +80,8 @@ export async function sendCampaignAction(
   if (path.length > 0 && !isPublicMailPath(path)) {
     return {
       status: "invalid",
-      detail: "Le lien du bouton doit être un chemin public /fr/… ou /en/…. Votre message est conservé.",
+      detail:
+        "Le lien du bouton est refusé. Utilisez un chemin public du site, par ex. /fr/annonces ou /fr/annonces/mon-slug (sans https://, sans /admin ni /equipe). Votre message est conservé.",
     };
   }
   if (ctaLabel.length > 0 && path.length === 0) {

@@ -153,8 +153,10 @@ export function campaignMail(input: {
   firstName?: string | null;
 }): MailBody {
   const parsed = splitCta(input.body);
-  const action = actionFor(input.locale, input.publicPath, parsed.label);
   const isPublication = input.kind === "publication";
+  // Campagne libre : bouton seulement si un libellé a été fourni (lien derrière le bouton).
+  // Notification de publication : libellés par défaut selon la page.
+  const action = actionFor(input.locale, input.publicPath, parsed.label, isPublication);
   const paragraphs = parsed.message
     .split(/\n{2,}/)
     .map((part) => part.trim())
@@ -217,6 +219,7 @@ function actionFor(
   locale: Locale,
   publicPath: string | null,
   customLabel: string | null,
+  allowDefaultLabel: boolean,
 ): { label: string; href: string } | null {
   if (!publicPath) {
     return null;
@@ -225,6 +228,9 @@ function actionFor(
   const href = `${origin}${publicPath}`;
   if (customLabel) {
     return { label: customLabel, href };
+  }
+  if (!allowDefaultLabel) {
+    return null;
   }
   if (publicPath.includes("/annonces")) {
     return { label: locale === "en" ? "Read the announcement" : "Lire l'annonce", href };

@@ -53,7 +53,6 @@ export function renderMail(content: MailContent): MailBody {
 
 const frenchVoice = {
   team: "Cardano Impact DR Congo Team",
-  fallback: "Si le bouton ne s'affiche pas, ouvrez cette adresse :",
   unsubscribeLead: "Vous pouvez vous désinscrire à tout moment :",
   unsubscribeLabel: "Se désinscrire",
   followX: "Suivez-nous sur X",
@@ -63,7 +62,6 @@ const frenchVoice = {
 
 const englishVoice = {
   team: "Cardano Impact DR Congo Team",
-  fallback: "If the button does not appear, open this address:",
   unsubscribeLead: "You can unsubscribe at any time:",
   unsubscribeLabel: "Unsubscribe",
   followX: "Follow us on X",
@@ -149,8 +147,10 @@ function htmlDocument(
       ? `<tr><td style="padding:8px ${padX} 8px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f1f5f9;border-radius:8px;"><tr><td style="padding:20px 22px;">${details}</td></tr></table></td></tr>`
       : "";
   const noteBlock = notes.length > 0 ? `<tr><td style="padding:4px ${padX} 0;">${notes}</td></tr>` : "";
+  // Le lien n'apparaît que derrière le bouton (libellé). L'URL brute reste
+  // uniquement dans la version texte, pour les clients sans HTML.
   const actionBlock = action
-    ? `<tr><td style="padding:20px ${padX} 0;">${button(action.label, action.href, font)}${fallbackLine(voice.fallback, action.href, font)}</td></tr>`
+    ? `<tr><td style="padding:20px ${padX} 0;">${button(action.label, action.href, font)}</td></tr>`
     : "";
   const closingBlock = content.closing
     ? `<tr><td style="padding:28px ${padX} 0;"><p style="margin:0;font-family:${font};font-size:${bodySize};line-height:1.7;color:${INK};">${richText(content.closing)}</p></td></tr>`
@@ -257,11 +257,6 @@ function button(label: string, href: string, font: string): string {
 <a href="${safe}" style="display:inline-block;padding:14px 28px;font-family:${font};font-size:16px;line-height:1.2;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:6px;"><span style="color:#ffffff;">${text}</span></a>
 </td></tr>
 </table>`;
-}
-
-function fallbackLine(label: string, href: string, font: string): string {
-  const safe = escapeHtml(href);
-  return `<p style="margin:14px 0 0;font-family:${font};font-size:12px;line-height:1.5;color:${MUTED};">${escapeHtml(label)} <a href="${safe}" style="color:${BLUE};word-break:break-all;">${safe}</a></p>`;
 }
 
 function richText(value: string): string {

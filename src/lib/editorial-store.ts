@@ -798,8 +798,11 @@ async function removeRow(table: string, id: string): Promise<StoreWrite> {
 
   try {
     const supabase = createServiceRoleSupabaseClient();
-    const { error } = await supabase.from(table).delete().eq("id", id);
-    return error ? classify(error) : "ok";
+    const { data, error } = await supabase.from(table).delete().eq("id", id).select("id");
+    if (error) {
+      return classify(error);
+    }
+    return data && data.length > 0 ? "ok" : "error";
   } catch (error) {
     unstable_rethrow(error);
     return "error";

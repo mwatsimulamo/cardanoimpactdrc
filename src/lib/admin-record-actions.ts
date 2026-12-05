@@ -82,9 +82,16 @@ export async function removeAnnouncementAction(
   const status = await deleteAnnouncement(String(formData.get("id") ?? ""));
   if (status === "ok") {
     refreshPublic();
+    return { status: "ok", detail: "Annonce retirée." };
   }
 
-  return { status };
+  return {
+    status,
+    detail:
+      status === "missing"
+        ? "La table des annonces est absente."
+        : "Le retrait de l'annonce n'a pas abouti. Rechargez la page et réessayez.",
+  };
 }
 
 export async function saveResultAction(
@@ -178,9 +185,16 @@ export async function removeActivityAction(
   const status = await deleteActivity(String(formData.get("id") ?? ""));
   if (status === "ok") {
     refreshPublic();
+    return { status: "ok", detail: "Activité retirée." };
   }
 
-  return { status };
+  return {
+    status,
+    detail:
+      status === "missing"
+        ? "La table des activités est absente."
+        : "Le retrait de l'activité n'a pas abouti. Rechargez la page et réessayez.",
+  };
 }
 
 export async function saveGalleryAction(
@@ -242,11 +256,17 @@ export async function removeGalleryAction(
 
   const removed = await removeGalleryItem(id);
   if (removed !== "ok") {
-    return { status: removed };
+    return {
+      status: removed,
+      detail:
+        removed === "missing"
+          ? "La table de la galerie est absente."
+          : "Le retrait de l'image n'a pas abouti. Rechargez la page et réessayez.",
+    };
   }
 
   refreshPublic();
-  return { status: "ok" };
+  return { status: "ok", detail: "Image retirée." };
 }
 
 export async function saveWorkshopCardImageAction(
@@ -434,6 +454,7 @@ function refreshPublic() {
   revalidatePath("/en", "layout");
   revalidatePath("/fr");
   revalidatePath("/en");
+  revalidatePath("/fr/admin", "layout");
   revalidatePath("/fr/calendrier");
   revalidatePath("/en/calendrier");
   revalidatePath("/fr/feuille-de-route");

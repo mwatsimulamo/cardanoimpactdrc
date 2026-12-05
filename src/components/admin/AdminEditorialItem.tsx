@@ -39,7 +39,8 @@ export function AdminEditorialItem({
             <span
               className="inline-flex"
               onClick={(event) => {
-                event.preventDefault();
+                // Empêche seulement l'ouverture/fermeture du <details>,
+                // sans bloquer la soumission du formulaire « Retirer ».
                 event.stopPropagation();
               }}
             >

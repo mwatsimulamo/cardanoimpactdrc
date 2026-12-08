@@ -9,6 +9,7 @@ import {
   pageTitle,
   supportText,
 } from "@/components/classes";
+import { ForumGuideVideo } from "@/components/ForumGuideVideo";
 import { StatusMessage } from "@/components/StatusMessage";
 import type { Dictionary } from "@/content/types";
 import { articleWindow } from "@/lib/article-window";
@@ -530,6 +531,13 @@ export function LeaderWorkspace({
                 <p className={`${supportText} text-[#F7D117]`}>{copy.membersEditClosed}</p>
               )}
               <p className={`${supportText} text-[#B7CDFF]`}>{copy.membersPrivateNote}</p>
+              <ForumGuideVideo
+                title={copy.forumVideoTitle}
+                lede={copy.forumVideoLede}
+                openLabel={copy.forumVideoOpen}
+                newTabLabel={dictionary.links.opensNewTab}
+                tone="dark"
+              />
               <ul className="space-y-4">
                 {team.members.map((member) => (
                   <li key={member.id} className={`${softPanel} space-y-4 px-4 py-4`}>

@@ -251,6 +251,11 @@ export type Dictionary = {
     forumCompetition: string;
     forumAccountLabel: string;
     forumAccount: string;
+    forumVideoTitle: string;
+    forumVideoLede: string;
+    forumVideoOpen: string;
+    forumVideoWatch: string;
+    forumVideoClose: string;
     overviewTitle: string;
     overview: string;
     presentationTitle: string;
@@ -584,6 +589,9 @@ export type Dictionary = {
     complete: string;
     forumTitle: string;
     forumUsername: string;
+    forumVideoTitle: string;
+    forumVideoLede: string;
+    forumVideoOpen: string;
     memberName: string;
     memberEmail: string;
     forumStatus: string;

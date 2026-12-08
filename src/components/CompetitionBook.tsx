@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ArticleBody } from "@/components/ArticleBody";
 import { justifiedText, secondaryLink, sectionTitle, textLink } from "@/components/classes";
+import { ForumGuideVideoDock } from "@/components/ForumGuideVideoDock";
 import { MenuBook, SectionHeading } from "@/components/MenuBook";
 import { guideSectionLinks, ParticipantGuide } from "@/components/ParticipantGuide";
 import { ForumArticleButton, placeAppearance, PublicTeamsBoard, ResultsWorkbookButton, type PublicTeamRank } from "@/components/PublicTeamsBoard";
@@ -43,9 +44,12 @@ export function CompetitionBook({ locale }: { locale: Locale }) {
   const resultsHref = localePath(locale, "resultats");
   const copy = dictionary.participatingTeams;
 
+  const guide = dictionary.guide;
+
   return (
+    <>
     <MenuBook
-      label={dictionary.guide.contents}
+      label={guide.contents}
       items={[
         {
           id: "nav-concours",
@@ -274,6 +278,15 @@ export function CompetitionBook({ locale }: { locale: Locale }) {
         </Suspense>
       </section>
     </MenuBook>
+    <ForumGuideVideoDock
+      title={guide.forumVideoTitle}
+      lede={guide.forumVideoLede}
+      openLabel={guide.forumVideoOpen}
+      watchLabel={guide.forumVideoWatch}
+      closeLabel={guide.forumVideoClose}
+      newTabLabel={dictionary.links.opensNewTab}
+    />
+    </>
   );
 }
 

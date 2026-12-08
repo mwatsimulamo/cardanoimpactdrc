@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { AdaUsdEstimate } from "@/components/AdaUsdEstimate";
 import { supportText } from "@/components/classes";
 import { ExternalLink } from "@/components/ExternalLink";
+import { ForumGuideVideo } from "@/components/ForumGuideVideo";
 import { SectionHeading } from "@/components/MenuBook";
 import type { Dictionary } from "@/content/types";
 import { localePath, type Locale } from "@/lib/locales";
@@ -109,6 +110,12 @@ export function ParticipantGuide({
           </p>
           <p className="mt-3 text-[1.0625rem] leading-[1.7] text-[#1b2430]">{guide.forumAccount}</p>
         </aside>
+        <ForumGuideVideo
+          title={guide.forumVideoTitle}
+          lede={guide.forumVideoLede}
+          openLabel={guide.forumVideoOpen}
+          newTabLabel={dictionary.links.opensNewTab}
+        />
       </section>
 
       <section className={sectionGap} aria-labelledby="guide-presentation">

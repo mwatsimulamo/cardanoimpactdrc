@@ -4,4 +4,4 @@ export const FORUM_ARTICLE_TEMPLATE_ANCHOR = "guide-deliverable";
 export const forumArticleTemplateHref = `#${FORUM_ARTICLE_TEMPLATE_ANCHOR}`;
 
 /** Fichier téléchargeable dans `public/concours/`. */
-export const forumArticleTemplateDownloadPath = "/concours/modele-article-recherche.md";
+export const forumArticleTemplateDownloadPath = "/concours/modele-article-recherche.pdf";

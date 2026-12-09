@@ -273,6 +273,24 @@ export type Dictionary = {
     researchClose: string;
     deliverableTitle: string;
     deliverable: readonly string[];
+    articleTemplate: {
+      eyebrow: string;
+      title: string;
+      lede: string;
+      viewLabel: string;
+      downloadLabel: string;
+      publishTitle: string;
+      categoryLabel: string;
+      categoryValue: string;
+      tagsLabel: string;
+      tagsValue: string;
+      forumTitleLabel: string;
+      forumTitlePattern: string;
+      programLine: string;
+      replaceNote: string;
+      outlineTitle: string;
+      outline: readonly string[];
+    };
     ethicsTitle: string;
     ethicsIntro: string;
     ethics: readonly string[];

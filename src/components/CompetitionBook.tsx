@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ArticleBody } from "@/components/ArticleBody";
 import { justifiedText, secondaryLink, sectionTitle, textLink } from "@/components/classes";
+import { ForumArticleTemplateBanner } from "@/components/ForumArticleTemplateBanner";
 import { ForumGuideVideoDock } from "@/components/ForumGuideVideoDock";
 import { MenuBook, SectionHeading } from "@/components/MenuBook";
 import { guideSectionLinks, ParticipantGuide } from "@/components/ParticipantGuide";
@@ -171,6 +172,13 @@ export function CompetitionBook({ locale }: { locale: Locale }) {
 
       <section className={nextSection} aria-labelledby="section-equipes">
         <SectionHeading id="section-equipes" href={teamsHref} title={copy.title} />
+        <ForumArticleTemplateBanner
+          eyebrow={guide.articleTemplate.eyebrow}
+          title={guide.articleTemplate.title}
+          lede={guide.articleTemplate.lede}
+          viewLabel={guide.articleTemplate.viewLabel}
+          downloadLabel={guide.articleTemplate.downloadLabel}
+        />
         <div className="mt-8 grid gap-3 md:grid-cols-3">
           <section
             className={`${softCard} border-l-[3px] border-l-[#0033ad] px-4 py-4 md:px-5 md:py-4`}

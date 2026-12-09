@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { AdaUsdEstimate } from "@/components/AdaUsdEstimate";
 import { supportText } from "@/components/classes";
 import { ExternalLink } from "@/components/ExternalLink";
+import { ForumArticleTemplateBanner } from "@/components/ForumArticleTemplateBanner";
 import { ForumGuideVideo } from "@/components/ForumGuideVideo";
 import { SectionHeading } from "@/components/MenuBook";
 import type { Dictionary } from "@/content/types";
@@ -115,6 +116,13 @@ export function ParticipantGuide({
           <ExternalLink newTabLabel={dictionary.links.opensNewTab} />
         </p>
         <Prose>{guide.forumCompetition}</Prose>
+        <ForumArticleTemplateBanner
+          eyebrow={guide.articleTemplate.eyebrow}
+          title={guide.articleTemplate.title}
+          lede={guide.articleTemplate.lede}
+          viewLabel={guide.articleTemplate.viewLabel}
+          downloadLabel={guide.articleTemplate.downloadLabel}
+        />
         <p className={`${proseClass}`}>
           <span className="font-semibold text-[#0033ad]">{guide.forumAccountLabel}</span>{" "}
           {guide.forumAccount}
@@ -190,6 +198,13 @@ export function ParticipantGuide({
       <section className={sectionGap} aria-labelledby="guide-research">
         <GuideHeading id="guide-research">{guide.researchTitle}</GuideHeading>
         <Prose lead>{guide.researchIntro}</Prose>
+        <ForumArticleTemplateBanner
+          eyebrow={guide.articleTemplate.eyebrow}
+          title={guide.articleTemplate.title}
+          lede={guide.articleTemplate.lede}
+          viewLabel={guide.articleTemplate.viewLabel}
+          downloadLabel={guide.articleTemplate.downloadLabel}
+        />
         <ul className="mt-8 grid gap-4 md:grid-cols-2">
           {guide.questions.map((question) => (
             <li key={question.title} className={`${softCard} p-4 md:p-5`}>
@@ -208,6 +223,53 @@ export function ParticipantGuide({
       <section className={sectionGap} aria-labelledby="guide-deliverable">
         <GuideHeading id="guide-deliverable">{guide.deliverableTitle}</GuideHeading>
         <PointCard items={guide.deliverable} />
+        <ForumArticleTemplateBanner
+          eyebrow={guide.articleTemplate.eyebrow}
+          title={guide.articleTemplate.title}
+          lede={guide.articleTemplate.lede}
+          viewLabel={guide.articleTemplate.viewLabel}
+          downloadLabel={guide.articleTemplate.downloadLabel}
+          showViewLink={false}
+        />
+        <div className={`mt-8 ${softCard} px-5 py-6 md:px-7 md:py-7`}>
+          <h3 className="text-[1.125rem] font-semibold leading-snug text-[#1b2430]">
+            {guide.articleTemplate.publishTitle}
+          </h3>
+          <dl className="mt-5 space-y-3 text-[1.0625rem] leading-[1.65] text-[#1b2430]">
+            <div>
+              <dt className="font-semibold text-[#0033ad]">{guide.articleTemplate.categoryLabel}</dt>
+              <dd className="mt-1">{guide.articleTemplate.categoryValue}</dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-[#0033ad]">{guide.articleTemplate.tagsLabel}</dt>
+              <dd className="mt-1">{guide.articleTemplate.tagsValue}</dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-[#0033ad]">{guide.articleTemplate.forumTitleLabel}</dt>
+              <dd className="mt-1">{guide.articleTemplate.forumTitlePattern}</dd>
+            </div>
+          </dl>
+          <p className="mt-5 text-[1.0625rem] leading-[1.65] text-[#1b2430] md:text-justify">
+            {guide.articleTemplate.programLine}
+          </p>
+          <p className="mt-4 text-[0.9375rem] leading-[1.6] text-[#3e4c63] md:text-justify">
+            {guide.articleTemplate.replaceNote}
+          </p>
+          <h3 className="mt-8 text-[1.125rem] font-semibold leading-snug text-[#1b2430]">
+            {guide.articleTemplate.outlineTitle}
+          </h3>
+          <ul className="mt-4 space-y-2.5 text-[1.0625rem] leading-[1.65] text-[#1b2430]">
+            {guide.articleTemplate.outline.map((item) => (
+              <li key={item} className="flex gap-3">
+                <span
+                  aria-hidden="true"
+                  className="mt-[0.55rem] size-1.5 shrink-0 rounded-full bg-[#0033ad]"
+                />
+                <span className="md:text-justify md:hyphens-auto">{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       <section className={sectionGap} aria-labelledby="guide-ethics">

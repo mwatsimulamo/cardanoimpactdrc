@@ -185,6 +185,7 @@ Une hypothèse n'est pas un fait de programme. Le code peut préparer la proposi
 | A-22 | L'espace du responsable est sous `/fr/equipe` et `/en/equipe`. L'ouverture exige le seul code d'accès en cours. | Segments hypothétiques, comme A-02. |
 | A-23 | Deux équipes `submitted` ne partagent pas le même nom, comparé sans casse après trim. | Un nom libéré par un rejet peut être réutilisé. |
 | A-24 | Guide vidéo Cardano Forum fourni par les organisateurs : https://www.youtube.com/watch?v=2s3E6xyEbDU (création de compte, exploration, publication). Affiché dans le guide Concours (`#guide-forum`), en dock flottant sur toute la page Concours (`ForumGuideVideoDock`, masqué seulement quand la vidéo inline est à l'écran), et dans l'espace du responsable (panneau Membres), via `src/lib/forum-guide-video.ts`. | Intégration YouTube en lecture seule (`youtube-nocookie`). Aucun appel à l'API Cardano Forum. |
+| A-25 | Modèle d'article de recherche fourni par les organisateurs pour Cardano Forum (catégorie `Cardano research & development`, tags `drc-research-2026` et `french`, structure des sections 1–9). Rappel visible dans Cardano Forum, Exigences de recherche et Équipes ; détail et téléchargement dans Article et publication (`#guide-deliverable`). Fichier : `public/concours/modele-article-recherche.md`. | Un PDF officiel peut remplacer ou compléter ce fichier sans changer l'emplacement. |
 
 D-24 précise D-21. D-41 ajoute les courriels d'enregistrement, la lettre et les annonces administratives. D-37 remplace l'inscription individuelle au concours. D-38 précise D-25 pour la première édition. D-26 remplace l'ancienne rédaction de A-29, qui excluait les ex æquo. D-28 est une condition, pas une décision d'ouvrir le formulaire.
 
@@ -206,7 +207,7 @@ Ces propositions ne contredisent pas les décisions retenues. Elles ne deviennen
 - Le contenu de la procédure de départage. D-26 en exige une avant le début du concours, donc avant le 30 novembre 2026. Elle n'est pas écrite.
 - L'heure des séances, le lien de connexion des formations, les intervenants et l'adresse du lieu à Goma. D-30 fixe les dates, pas ces détails.
 - Le détail des activités de l'atelier du 18 décembre 2026. D-30 n'en publie aucune liste.
-- Les hypothèses A-02 à A-05, A-09 à A-12 et A-14 à A-19, A-22 et A-23, dans les termes du registre ci-dessus. A-01 et A-06 sont réglées par D-39. A-24 enregistre le guide vidéo Cardano Forum fourni.
+- Les hypothèses A-02 à A-05, A-09 à A-12 et A-14 à A-19, A-22 et A-23, dans les termes du registre ci-dessus. A-01 et A-06 sont réglées par D-39. A-24 enregistre le guide vidéo Cardano Forum fourni. A-25 enregistre le modèle d'article Cardano Forum.
 - Si un courriel d'une équipe rejetée peut rejoindre une autre équipe.
 - Qui déclenche un transfert de responsabilité : seulement l'administrateur, ou aussi le responsable actuel.
 - La durée de conservation des journaux d'activité et des jetons d'accès consommés.

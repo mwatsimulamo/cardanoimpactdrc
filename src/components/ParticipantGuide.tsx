@@ -98,21 +98,29 @@ export function ParticipantGuide({
       <section className={sectionGap} aria-labelledby="guide-forum">
         <GuideHeading id="guide-forum">{guide.forumTitle}</GuideHeading>
         <Prose lead>{guide.forumIntro}</Prose>
-        <PointCard title={guide.forumCanLead} items={guide.forumCan} />
+        <p className={`mt-6 font-semibold text-[#1b2430]`}>{guide.forumCanLead}</p>
+        <ul className="mt-4 space-y-3">
+          {guide.forumCan.map((item) => (
+            <li key={item} className="flex gap-3 text-[1.0625rem] leading-[1.7] text-[#1b2430]">
+              <span
+                aria-hidden="true"
+                className="mt-[0.55rem] size-1.5 shrink-0 rounded-full bg-[#0033ad]"
+              />
+              <span className="md:text-justify md:hyphens-auto">{item}</span>
+            </li>
+          ))}
+        </ul>
         <p className={`mt-6 ${proseClass}`}>
           {guide.forumAccess}{" "}
           <ExternalLink newTabLabel={dictionary.links.opensNewTab} />
         </p>
         <Prose>{guide.forumCompetition}</Prose>
-        <aside className={`mt-8 ${softCard} px-5 py-5 md:px-6`}>
-          <p className="text-[0.8125rem] font-semibold uppercase tracking-[0.06em] text-[#0033ad]">
-            {guide.forumAccountLabel}
-          </p>
-          <p className="mt-3 text-[1.0625rem] leading-[1.7] text-[#1b2430]">{guide.forumAccount}</p>
-        </aside>
+        <p className={`${proseClass}`}>
+          <span className="font-semibold text-[#0033ad]">{guide.forumAccountLabel}</span>{" "}
+          {guide.forumAccount}
+        </p>
         <ForumGuideVideo
           title={guide.forumVideoTitle}
-          lede={guide.forumVideoLede}
           openLabel={guide.forumVideoOpen}
           newTabLabel={dictionary.links.opensNewTab}
         />

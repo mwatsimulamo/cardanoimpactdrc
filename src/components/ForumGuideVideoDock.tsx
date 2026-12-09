@@ -1,29 +1,46 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { ExternalLink } from "@/components/ExternalLink";
-import { forumGuideEmbedUrl, forumGuideWatchUrl } from "@/lib/forum-guide-video";
+import { primaryLink } from "@/components/classes";
+import {
+  FORUM_GUIDE_DOCK_HIDDEN_KEY,
+  forumGuideEmbedUrl,
+  forumGuideWatchUrl,
+} from "@/lib/forum-guide-video";
 
 const INLINE_VIDEO_ID = "guide-forum-video";
 
 export function ForumGuideVideoDock({
   title,
-  lede,
   openLabel,
   watchLabel,
   closeLabel,
+  hideLabel,
+  showLabel,
   newTabLabel,
 }: {
   title: string;
-  lede: string;
   openLabel: string;
   watchLabel: string;
   closeLabel: string;
+  hideLabel: string;
+  showLabel: string;
   newTabLabel: string;
 }) {
   const panelId = useId();
+  const [ready, setReady] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [inlineVisible, setInlineVisible] = useState(false);
+
+  useEffect(() => {
+    try {
+      setHidden(window.localStorage.getItem(FORUM_GUIDE_DOCK_HIDDEN_KEY) === "1");
+    } catch {
+      setHidden(false);
+    }
+    setReady(true);
+  }, []);
 
   useEffect(() => {
     const node = document.getElementById(INLINE_VIDEO_ID);
@@ -47,8 +64,45 @@ export function ForumGuideVideoDock({
     }
   }, [inlineVisible]);
 
-  if (inlineVisible) {
+  function persistHidden(next: boolean) {
+    setHidden(next);
+    setExpanded(false);
+    try {
+      if (next) {
+        window.localStorage.setItem(FORUM_GUIDE_DOCK_HIDDEN_KEY, "1");
+      } else {
+        window.localStorage.removeItem(FORUM_GUIDE_DOCK_HIDDEN_KEY);
+      }
+    } catch {
+      /* ignore quota / private mode */
+    }
+  }
+
+  if (!ready || inlineVisible) {
     return null;
+  }
+
+  if (hidden) {
+    return (
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-end p-3 sm:p-4 md:p-5">
+        <button
+          type="button"
+          className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-[#c5d0e0] bg-white px-3.5 py-2.5 text-[0.8125rem] font-semibold text-[#0033ad] shadow-[0_10px_24px_rgb(15_28_63_/_18%)] transition-colors hover:bg-[#f7f9fc] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0033ad]"
+          onClick={() => persistHidden(false)}
+          aria-label={showLabel}
+        >
+          <span
+            aria-hidden="true"
+            className="inline-flex size-7 items-center justify-center rounded-full bg-[#0033ad] text-white"
+          >
+            <svg viewBox="0 0 24 24" className="ml-0.5 size-3.5 fill-current" aria-hidden="true">
+              <path d="M8.25 6.75v10.5L18 12 8.25 6.75Z" />
+            </svg>
+          </span>
+          {showLabel}
+        </button>
+      </div>
+    );
   }
 
   return (
@@ -61,19 +115,25 @@ export function ForumGuideVideoDock({
         {expanded ? (
           <div className="flex flex-col" role="dialog" aria-modal="false" aria-labelledby={panelId}>
             <div className="flex items-start justify-between gap-3 border-b border-[#d7deea] px-4 py-3">
-              <div className="min-w-0">
-                <p id={panelId} className="text-[0.9375rem] font-semibold leading-snug text-[#1b2430]">
-                  {title}
-                </p>
-                <p className="mt-1 text-[0.8125rem] leading-[1.45] text-[#3e4c63]">{lede}</p>
+              <p id={panelId} className="min-w-0 text-[0.9375rem] font-semibold leading-snug text-[#1b2430]">
+                {title}
+              </p>
+              <div className="flex shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  className="rounded-lg px-2.5 py-1.5 text-[0.8125rem] font-semibold text-[#0033ad] transition-colors hover:bg-[#eef3fb] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0033ad]"
+                  onClick={() => setExpanded(false)}
+                >
+                  {closeLabel}
+                </button>
+                <button
+                  type="button"
+                  className="rounded-lg px-2.5 py-1.5 text-[0.8125rem] font-semibold text-[#3e4c63] transition-colors hover:bg-[#eef3fb] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0033ad]"
+                  onClick={() => persistHidden(true)}
+                >
+                  {hideLabel}
+                </button>
               </div>
-              <button
-                type="button"
-                className="shrink-0 rounded-lg px-2.5 py-1.5 text-[0.8125rem] font-semibold text-[#0033ad] transition-colors hover:bg-[#eef3fb] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0033ad]"
-                onClick={() => setExpanded(false)}
-              >
-                {closeLabel}
-              </button>
             </div>
             <div className="relative aspect-video w-full bg-black">
               <iframe
@@ -85,33 +145,49 @@ export function ForumGuideVideoDock({
                 allowFullScreen
               />
             </div>
-            <p className="px-4 py-3 text-[0.8125rem] leading-[1.45]">
-              <ExternalLink href={forumGuideWatchUrl} newTabLabel={newTabLabel}>
+            <div className="flex justify-center px-4 py-4">
+              <a
+                className={primaryLink}
+                href={forumGuideWatchUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 {openLabel}
-              </ExternalLink>
-            </p>
+                <span className="sr-only"> ({newTabLabel})</span>
+              </a>
+            </div>
           </div>
         ) : (
-          <button
-            type="button"
-            className="flex w-full items-center gap-3 px-3.5 py-3 text-left transition-colors hover:bg-[#f7f9fc] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0033ad]"
-            onClick={() => setExpanded(true)}
-            aria-expanded={false}
-            aria-controls={panelId}
-          >
-            <span
-              aria-hidden="true"
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[#0033ad] text-white shadow-[0_6px_16px_rgb(0_51_173_/_35%)]"
+          <div className="flex items-stretch">
+            <button
+              type="button"
+              className="flex min-w-0 flex-1 items-center gap-3 px-3.5 py-3 text-left transition-colors hover:bg-[#f7f9fc] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0033ad]"
+              onClick={() => setExpanded(true)}
+              aria-expanded={false}
+              aria-controls={panelId}
             >
-              <svg viewBox="0 0 24 24" className="ml-0.5 size-5 fill-current" aria-hidden="true">
-                <path d="M8.25 6.75v10.5L18 12 8.25 6.75Z" />
-              </svg>
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[0.9375rem] font-semibold leading-snug text-[#1b2430]">{title}</span>
-              <span className="mt-0.5 block text-[0.8125rem] font-semibold text-[#0033ad]">{watchLabel}</span>
-            </span>
-          </button>
+              <span
+                aria-hidden="true"
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[#0033ad] text-white shadow-[0_6px_16px_rgb(0_51_173_/_35%)]"
+              >
+                <svg viewBox="0 0 24 24" className="ml-0.5 size-5 fill-current" aria-hidden="true">
+                  <path d="M8.25 6.75v10.5L18 12 8.25 6.75Z" />
+                </svg>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[0.9375rem] font-semibold leading-snug text-[#1b2430]">{title}</span>
+                <span className="mt-0.5 block text-[0.8125rem] font-semibold text-[#0033ad]">{watchLabel}</span>
+              </span>
+            </button>
+            <button
+              type="button"
+              className="shrink-0 border-l border-[#d7deea] px-3 text-[0.8125rem] font-semibold text-[#3e4c63] transition-colors hover:bg-[#f7f9fc] hover:text-[#1b2430] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0033ad]"
+              onClick={() => persistHidden(true)}
+              aria-label={hideLabel}
+            >
+              {hideLabel}
+            </button>
+          </div>
         )}
       </div>
     </div>

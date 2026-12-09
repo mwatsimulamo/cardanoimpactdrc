@@ -252,10 +252,11 @@ export type Dictionary = {
     forumAccountLabel: string;
     forumAccount: string;
     forumVideoTitle: string;
-    forumVideoLede: string;
     forumVideoOpen: string;
     forumVideoWatch: string;
     forumVideoClose: string;
+    forumVideoHide: string;
+    forumVideoShow: string;
     overviewTitle: string;
     overview: string;
     presentationTitle: string;
@@ -590,7 +591,6 @@ export type Dictionary = {
     forumTitle: string;
     forumUsername: string;
     forumVideoTitle: string;
-    forumVideoLede: string;
     forumVideoOpen: string;
     memberName: string;
     memberEmail: string;

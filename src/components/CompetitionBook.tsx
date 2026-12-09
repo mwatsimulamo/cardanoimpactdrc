@@ -280,10 +280,11 @@ export function CompetitionBook({ locale }: { locale: Locale }) {
     </MenuBook>
     <ForumGuideVideoDock
       title={guide.forumVideoTitle}
-      lede={guide.forumVideoLede}
       openLabel={guide.forumVideoOpen}
       watchLabel={guide.forumVideoWatch}
       closeLabel={guide.forumVideoClose}
+      hideLabel={guide.forumVideoHide}
+      showLabel={guide.forumVideoShow}
       newTabLabel={dictionary.links.opensNewTab}
     />
     </>

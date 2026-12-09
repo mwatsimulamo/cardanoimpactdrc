@@ -533,7 +533,6 @@ export function LeaderWorkspace({
               <p className={`${supportText} text-[#B7CDFF]`}>{copy.membersPrivateNote}</p>
               <ForumGuideVideo
                 title={copy.forumVideoTitle}
-                lede={copy.forumVideoLede}
                 openLabel={copy.forumVideoOpen}
                 newTabLabel={dictionary.links.opensNewTab}
                 tone="dark"

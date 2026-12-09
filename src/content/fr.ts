@@ -438,11 +438,11 @@ export const fr = {
     forumAccount:
       "Chaque participant crée son propre compte Cardano Forum — l'inscription sur ce site ne le crée pas, et le mot de passe du forum n'y est jamais demandé. Ce compte est obligatoire pour le concours, pas pour les sessions en ligne ni pour l'atelier. Une présentation personnelle sur le forum est encouragée, sans être exigée.",
     forumVideoTitle: "Guide vidéo : créer un compte et publier sur Cardano Forum",
-    forumVideoLede:
-      "Création du compte, prise en main du forum et publication d'un article — le parcours utile avant de renseigner les noms d'utilisateur et le lien de l'article.",
     forumVideoOpen: "Ouvrir la vidéo sur YouTube",
     forumVideoWatch: "Regarder le guide",
     forumVideoClose: "Réduire",
+    forumVideoHide: "Masquer",
+    forumVideoShow: "Guide Forum",
     overviewTitle: "Aperçu",
     overview:
       "Ce guide regroupe l'essentiel du concours : qui peut y prendre part, les questions de recherche, l'article à publier sur Cardano Forum, les principes à respecter, l'atelier final et les récompenses. Les évaluations, les équipes participantes et les résultats suivent ensuite, chacun dans sa partie.",
@@ -945,8 +945,6 @@ export const fr = {
     forumTitle: "Profils Cardano Forum",
     forumUsername: "Nom d'utilisateur Cardano Forum (obligatoire)",
     forumVideoTitle: "Guide vidéo Cardano Forum",
-    forumVideoLede:
-      "Avant de saisir les noms d'utilisateur : création du compte, exploration du forum et publication d'un post.",
     forumVideoOpen: "Ouvrir la vidéo sur YouTube",
     memberName: "Nom",
     memberEmail: "Adresse e-mail",

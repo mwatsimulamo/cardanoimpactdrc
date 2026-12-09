@@ -1,15 +1,13 @@
-import { ExternalLink } from "@/components/ExternalLink";
+import { primaryLink } from "@/components/classes";
 import { forumGuideEmbedUrl, forumGuideWatchUrl } from "@/lib/forum-guide-video";
 
 export function ForumGuideVideo({
   title,
-  lede,
   openLabel,
   newTabLabel,
   tone = "light",
 }: {
   title: string;
-  lede: string;
   openLabel: string;
   newTabLabel: string;
   tone?: "light" | "dark";
@@ -17,16 +15,20 @@ export function ForumGuideVideo({
   const shell =
     tone === "dark"
       ? "overflow-hidden rounded-xl border border-white/15 bg-[#071433]/70"
-      : "overflow-hidden rounded-xl border border-[#c5d0e0] bg-[#f7f9fc]";
+      : "overflow-hidden rounded-xl border border-[#c5d0e0] bg-white";
   const titleClass = tone === "dark" ? "text-white" : "text-[#1b2430]";
-  const ledeClass = tone === "dark" ? "text-white/85" : "text-[#1b2430]";
+  const buttonClass =
+    tone === "dark"
+      ? "inline-flex min-h-12 w-full items-center justify-center rounded-[2px] bg-[#F7D117] px-6 text-[0.9375rem] font-semibold text-[#0033AD] transition-colors duration-150 hover:bg-[#ffe45a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7D117] md:w-auto"
+      : primaryLink;
 
   return (
     <figure id="guide-forum-video" className={`mt-8 scroll-mt-28 ${shell}`}>
       <div className="px-5 pt-5 md:px-6 md:pt-6">
         <figcaption>
-          <p className={`text-[1.0625rem] font-semibold leading-snug ${titleClass}`}>{title}</p>
-          <p className={`mt-2 text-[0.9375rem] leading-[1.55] ${ledeClass}`}>{lede}</p>
+          <p className={`text-center text-[1.0625rem] font-semibold leading-snug ${titleClass}`}>
+            {title}
+          </p>
         </figcaption>
       </div>
       <div className="relative mt-4 aspect-video w-full bg-black/90">
@@ -40,11 +42,17 @@ export function ForumGuideVideo({
           allowFullScreen
         />
       </div>
-      <p className="px-5 py-4 text-[0.875rem] leading-[1.5] md:px-6">
-        <ExternalLink href={forumGuideWatchUrl} newTabLabel={newTabLabel}>
+      <div className="flex justify-center px-5 py-5 md:px-6">
+        <a
+          className={buttonClass}
+          href={forumGuideWatchUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           {openLabel}
-        </ExternalLink>
-      </p>
+          <span className="sr-only"> ({newTabLabel})</span>
+        </a>
+      </div>
     </figure>
   );
 }

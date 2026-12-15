@@ -437,12 +437,12 @@ export const en = {
     forumAccountLabel: "Important:",
     forumAccount:
       "Every participant creates their own Cardano Forum account — registration on this site does not create it, and the forum password is never asked here. That account is required for the competition, not for the online sessions or the workshop. A personal introduction on the forum is encouraged, but not required.",
-    forumVideoTitle: "Video guide: create an account and publish on Cardano Forum",
+    forumVideoTitle: "Team leaders guide: template and submission on Cardano Forum",
     forumVideoOpen: "Open the video on YouTube",
     forumVideoWatch: "Watch the guide",
     forumVideoClose: "Minimize",
     forumVideoHide: "Hide",
-    forumVideoShow: "Forum guide",
+    forumVideoShow: "Team leaders guide",
     overviewTitle: "Overview",
     overview:
       "This guide gathers the essentials of the competition: who can take part, the research questions, the article to publish on Cardano Forum, the principles to follow, the final workshop, and the rewards. Evaluations, participating teams, and results each follow in their own part.",
@@ -969,7 +969,7 @@ export const en = {
     complete: "Forum profiles and the article are filled in.",
     forumTitle: "Cardano Forum profiles",
     forumUsername: "Cardano Forum username (required)",
-    forumVideoTitle: "Cardano Forum video guide",
+    forumVideoTitle: "Team leaders guide: template and submission on Cardano Forum",
     forumVideoOpen: "Open the video on YouTube",
     memberName: "Name",
     memberEmail: "Email address",

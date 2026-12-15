@@ -1,5 +1,5 @@
-/** Guide vidéo fourni par les organisateurs : compte Cardano Forum, exploration et publication. */
-export const FORUM_GUIDE_VIDEO_ID = "2s3E6xyEbDU";
+/** Guide team leaders : modèle d'article et soumission sur Cardano Forum. */
+export const FORUM_GUIDE_VIDEO_ID = "TO2Ly2GBkyo";
 
 export const forumGuideWatchUrl = `https://www.youtube.com/watch?v=${FORUM_GUIDE_VIDEO_ID}`;
 

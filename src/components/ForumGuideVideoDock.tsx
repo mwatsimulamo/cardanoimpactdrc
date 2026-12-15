@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { primaryLink } from "@/components/classes";
 import {
   FORUM_GUIDE_DOCK_HIDDEN_KEY,
@@ -9,6 +9,41 @@ import {
 } from "@/lib/forum-guide-video";
 
 const INLINE_VIDEO_ID = "guide-forum-video";
+const DOCK_HIDDEN_EVENT = "forum-guide-dock-hidden";
+
+function subscribeDockHidden(onStoreChange: () => void) {
+  window.addEventListener("storage", onStoreChange);
+  window.addEventListener(DOCK_HIDDEN_EVENT, onStoreChange);
+  return () => {
+    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener(DOCK_HIDDEN_EVENT, onStoreChange);
+  };
+}
+
+function readDockHidden() {
+  try {
+    return window.localStorage.getItem(FORUM_GUIDE_DOCK_HIDDEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function writeDockHidden(next: boolean) {
+  try {
+    if (next) {
+      window.localStorage.setItem(FORUM_GUIDE_DOCK_HIDDEN_KEY, "1");
+    } else {
+      window.localStorage.removeItem(FORUM_GUIDE_DOCK_HIDDEN_KEY);
+    }
+  } catch {
+    /* ignore quota / private mode */
+  }
+  window.dispatchEvent(new Event(DOCK_HIDDEN_EVENT));
+}
+
+function subscribeClientReady() {
+  return () => {};
+}
 
 export function ForumGuideVideoDock({
   title,
@@ -28,19 +63,10 @@ export function ForumGuideVideoDock({
   newTabLabel: string;
 }) {
   const panelId = useId();
-  const [ready, setReady] = useState(false);
-  const [hidden, setHidden] = useState(false);
+  const ready = useSyncExternalStore(subscribeClientReady, () => true, () => false);
+  const hidden = useSyncExternalStore(subscribeDockHidden, readDockHidden, () => false);
   const [expanded, setExpanded] = useState(false);
   const [inlineVisible, setInlineVisible] = useState(false);
-
-  useEffect(() => {
-    try {
-      setHidden(window.localStorage.getItem(FORUM_GUIDE_DOCK_HIDDEN_KEY) === "1");
-    } catch {
-      setHidden(false);
-    }
-    setReady(true);
-  }, []);
 
   useEffect(() => {
     const node = document.getElementById(INLINE_VIDEO_ID);
@@ -50,7 +76,11 @@ export function ForumGuideVideoDock({
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setInlineVisible(Boolean(entry?.isIntersecting));
+        const visible = Boolean(entry?.isIntersecting);
+        setInlineVisible(visible);
+        if (visible) {
+          setExpanded(false);
+        }
       },
       { rootMargin: "-12% 0px -12% 0px", threshold: 0.2 },
     );
@@ -58,24 +88,9 @@ export function ForumGuideVideoDock({
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (inlineVisible) {
-      setExpanded(false);
-    }
-  }, [inlineVisible]);
-
   function persistHidden(next: boolean) {
-    setHidden(next);
     setExpanded(false);
-    try {
-      if (next) {
-        window.localStorage.setItem(FORUM_GUIDE_DOCK_HIDDEN_KEY, "1");
-      } else {
-        window.localStorage.removeItem(FORUM_GUIDE_DOCK_HIDDEN_KEY);
-      }
-    } catch {
-      /* ignore quota / private mode */
-    }
+    writeDockHidden(next);
   }
 
   if (!ready || inlineVisible) {

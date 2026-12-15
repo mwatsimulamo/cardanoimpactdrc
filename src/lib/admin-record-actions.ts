@@ -352,7 +352,7 @@ function parseWorkbookUrl(value: string): string | "invalid" {
     if (host === "docs.google.com" && path.includes("/spreadsheets/")) {
       return url.toString();
     }
-    if (host === "sheets.google.com") {
+    if (host === "sheets.google.com" || (host.endsWith(".google.com") && path.includes("/spreadsheets/"))) {
       return url.toString();
     }
     return "invalid";

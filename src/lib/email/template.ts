@@ -3,13 +3,22 @@ import "server-only";
 import { canonicalOrigin } from "@/lib/metadata";
 import type { Locale } from "@/lib/locales";
 import { getWhatsappInvitationUrl, organizerEmail, organizerXUrl } from "@/lib/public-contact";
+import { extractMailImages, plainExcerpt, styleMailRichHtml } from "@/lib/rich-text";
 
 export const mailLogoUrl = `${canonicalOrigin}/brand/logo.png`;
+
+export type MailAttachment = {
+  filename: string;
+  content: string;
+  content_id: string;
+  content_type: string;
+};
 
 export type MailBody = {
   text: string;
   html: string;
   unsubscribeUrl?: string;
+  attachments?: readonly MailAttachment[];
 };
 
 export type MailContent = {
@@ -17,6 +26,8 @@ export type MailContent = {
   preheader: string;
   heading: string;
   paragraphs: readonly string[];
+  /** Corps HTML déjà assaini (communiqué avec liens et images). */
+  richHtml?: string;
   notes?: readonly string[];
   details?: readonly { label: string; value: string }[];
   action?: { label: string; href: string } | null;
@@ -46,9 +57,24 @@ export function renderMail(content: MailContent): MailBody {
   const action = content.action && safeHref(content.action.href) ? content.action : null;
   const extraLinks = (content.extraLinks ?? []).filter((link) => safeHref(link.href));
   const unsubscribeUrl = content.unsubscribeUrl && safeHref(content.unsubscribeUrl) ? content.unsubscribeUrl : undefined;
-  const text = plainText(content, voice, action, extraLinks, unsubscribeUrl);
-  const html = htmlDocument(content, voice, action, extraLinks, unsubscribeUrl);
-  return { text, html, unsubscribeUrl };
+  const extracted = content.richHtml ? extractMailImages(content.richHtml) : { html: "", images: [] };
+  const text = plainText(
+    content.richHtml
+      ? { ...content, paragraphs: [...content.paragraphs, plainExcerpt(content.richHtml, 8000)] }
+      : content,
+    voice,
+    action,
+    extraLinks,
+    unsubscribeUrl,
+  );
+  const html = htmlDocument(content, voice, action, extraLinks, unsubscribeUrl, extracted.html);
+  const attachments = extracted.images.map((image) => ({
+    filename: image.filename,
+    content: image.base64,
+    content_id: image.cid,
+    content_type: image.mime,
+  }));
+  return { text, html, unsubscribeUrl, attachments: attachments.length > 0 ? attachments : undefined };
 }
 
 const frenchVoice = {
@@ -118,18 +144,21 @@ function htmlDocument(
   action: { label: string; href: string } | null,
   extraLinks: readonly { label: string; href: string }[],
   unsubscribeUrl: string | undefined,
+  richHtml = "",
 ): string {
   const font = content.serif ? SERIF : SANS;
   const spotlight = content.spotlight === true;
   const bodySize = spotlight ? "17px" : "16px";
   const headingSize = spotlight ? "26px" : "22px";
   const padX = spotlight ? "40px" : "32px";
-  const paragraphs = content.paragraphs
+  const paragraphHtml = content.paragraphs
     .map(
       (paragraph) =>
-        `<p style="margin:0 0 18px;font-family:${font};font-size:${bodySize};line-height:1.7;color:${INK};">${richText(paragraph)}</p>`,
+        `<p style="margin:0 0 18px;font-family:${font};font-size:${bodySize};line-height:1.75;color:${INK};text-align:justify;">${richText(paragraph)}</p>`,
     )
     .join("");
+  const paragraphs =
+    richHtml.trim().length > 0 ? `${paragraphHtml}${styleMailRichHtml(richHtml, font)}` : paragraphHtml;
   const notes = (content.notes ?? [])
     .map(
       (note) =>

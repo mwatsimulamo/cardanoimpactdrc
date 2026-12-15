@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { ArticleBody } from "@/components/ArticleBody";
 import { bodyText, fieldControl, fieldLabel, primaryLink, secondaryLink, supportText } from "@/components/classes";
+import { showAdminToast } from "@/components/admin/AdminToast";
 import { RichTextField } from "@/components/admin/RichTextField";
 import { StatusMessage } from "@/components/StatusMessage";
 import type { Dictionary } from "@/content/types";
@@ -516,20 +517,28 @@ function useResetOnSuccess(state: AdminActionState, enabled = true) {
 }
 
 function ActionNotice({ state, dictionary }: { state: AdminActionState; dictionary: Dictionary }) {
-  if (state === null) {
-    return null;
-  }
-
   const copy = dictionary.adminUi;
   const message =
-    state.detail ??
-    (state.status === "ok"
-      ? copy.saved
-      : state.status === "missing"
-        ? copy.tableMissing
-        : state.status === "forbidden"
-          ? copy.unauthorized
-          : copy.actionFailed);
+    state === null
+      ? null
+      : (state.detail ??
+        (state.status === "ok"
+          ? copy.saved
+          : state.status === "missing"
+            ? copy.tableMissing
+            : state.status === "forbidden"
+              ? copy.unauthorized
+              : copy.actionFailed));
+
+  useEffect(() => {
+    if (message) {
+      showAdminToast(message, state?.status === "ok" ? "success" : "warning");
+    }
+  }, [message, state?.status]);
+
+  if (state === null || !message) {
+    return null;
+  }
 
   return (
     <div className="mt-4">

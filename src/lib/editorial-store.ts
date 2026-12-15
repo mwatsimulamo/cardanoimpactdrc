@@ -539,6 +539,12 @@ export async function writeResultFile(
       error = (await write(withoutEn)).error;
     }
     if (error && /workbook_url/i.test(error.message ?? "")) {
+      if (record.workbookUrl.trim().length > 0) {
+        return {
+          status: "error",
+          detail: "La colonne du lien Google Sheet manque. Appliquez la migration des résultats totaux, puis enregistrez à nouveau.",
+        };
+      }
       const withoutUrl = { ...payload };
       delete withoutUrl.workbook_url;
       error = (await write(withoutUrl)).error;

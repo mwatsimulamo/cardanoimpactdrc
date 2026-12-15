@@ -3,6 +3,7 @@
 import { useEffect, useActionState } from "react";
 import { useRouter } from "next/navigation";
 import { secondaryLink } from "@/components/classes";
+import { showAdminToast } from "@/components/admin/AdminToast";
 import { StatusMessage } from "@/components/StatusMessage";
 import {
   removeActivityAction,
@@ -45,21 +46,26 @@ export function RemoveRecordForm({
 }
 
 function RemoveNotice({ state }: { state: AdminActionState }) {
-  if (state === null) {
-    return null;
-  }
+  const message =
+    state === null
+      ? null
+      : state.status === "ok"
+        ? (state.detail ?? "Retrait enregistré.")
+        : (state.detail ?? "Le retrait n'a pas abouti.");
 
-  if (state.status === "ok") {
-    return (
-      <div className="mt-3">
-        <StatusMessage tone="success">{state.detail ?? "Retrait enregistré."}</StatusMessage>
-      </div>
-    );
+  useEffect(() => {
+    if (message) {
+      showAdminToast(message, state?.status === "ok" ? "success" : "warning");
+    }
+  }, [message, state?.status]);
+
+  if (state === null || !message) {
+    return null;
   }
 
   return (
     <div className="mt-3">
-      <StatusMessage tone="warning">{state.detail ?? "Le retrait n'a pas abouti."}</StatusMessage>
+      <StatusMessage tone={state.status === "ok" ? "success" : "warning"}>{message}</StatusMessage>
     </div>
   );
 }

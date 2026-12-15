@@ -633,6 +633,7 @@ async function dispatchCampaign(
       html: mail.html,
       idempotencyKey: row.idempotency_key,
       unsubscribeUrl: mail.unsubscribeUrl,
+      attachments: mail.attachments,
     });
     if (result.status === "sent") {
       await mark(row, { status: "sent", error: null, providerId: result.id });

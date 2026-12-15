@@ -4,6 +4,7 @@ import { canonicalOrigin } from "@/lib/metadata";
 import type { Locale } from "@/lib/locales";
 import type { MailRecipient } from "@/lib/email/rules";
 import { renderMail, type MailBody } from "@/lib/email/template";
+import { isRichText, sanitizeRichText } from "@/lib/rich-text";
 
 const origin = canonicalOrigin;
 
@@ -157,15 +158,19 @@ export function campaignMail(input: {
   // Campagne libre : bouton seulement si un libellé a été fourni (lien derrière le bouton).
   // Notification de publication : libellés par défaut selon la page.
   const action = actionFor(input.locale, input.publicPath, parsed.label, isPublication);
-  const paragraphs = parsed.message
-    .split(/\n{2,}/)
-    .map((part) => part.trim())
-    .filter((part) => part.length > 0);
-  if (isPublication) {
-    const lead = publicationLead(input.locale, input.publicPath);
-    if (lead) {
-      paragraphs.unshift(lead);
-    }
+  const lead = isPublication ? publicationLead(input.locale, input.publicPath) : "";
+  const rich = isRichText(parsed.message);
+  const richHtml = rich ? sanitizeRichText(parsed.message) : undefined;
+  const paragraphs = rich
+    ? lead
+      ? [lead]
+      : []
+    : parsed.message
+        .split(/\n{2,}/)
+        .map((part) => part.trim())
+        .filter((part) => part.length > 0);
+  if (!rich && lead) {
+    paragraphs.unshift(lead);
   }
 
   return renderMail({
@@ -173,7 +178,9 @@ export function campaignMail(input: {
     preheader: input.subject,
     heading: greeting(input.locale, input.firstName),
     paragraphs,
+    richHtml,
     action,
+    serif: true,
     spotlight: true,
     closing: input.locale === "en" ? "See you soon," : "À bientôt,",
   });

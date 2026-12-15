@@ -85,6 +85,59 @@ export function isRichText(value: string): boolean {
   return /<\/?(p|br|strong|em|u|h1|h2|h3|ul|ol|li|blockquote|a|img|hr|b|i|div)\b/i.test(value);
 }
 
+export type MailInlineImage = {
+  cid: string;
+  filename: string;
+  mime: string;
+  base64: string;
+};
+
+/** Remplace les images data URL par des CID, utilisables en pièce jointe de courriel. */
+export function extractMailImages(html: string): { html: string; images: MailInlineImage[] } {
+  const images: MailInlineImage[] = [];
+  const next = html.replace(/<img\b([^>]*?)\ssrc="(data:image\/(jpeg|jpg|png|webp|gif);base64,([^"]+))"/gi, (
+    _full,
+    attrs: string,
+    _src: string,
+    kind: string,
+    data: string,
+  ) => {
+    const mimeKind = kind.toLowerCase() === "jpg" ? "jpeg" : kind.toLowerCase();
+    const index = images.length;
+    const cid = `img${index}@cardanoimpactdrc.org`;
+    images.push({
+      cid,
+      filename: `image-${index + 1}.${mimeKind === "jpeg" ? "jpg" : mimeKind}`,
+      mime: `image/${mimeKind}`,
+      base64: data.replace(/\s+/g, ""),
+    });
+    return `<img${attrs} src="cid:${cid}"`;
+  });
+  return { html: next, images };
+}
+
+/** HTML de communiqué prêt pour un client de courriel (justifié, liens visibles). */
+export function styleMailRichHtml(html: string, font: string): string {
+  const ink = "#0b1b3a";
+  const blue = "#0033AD";
+  return html
+    .replace(/<p(?:\s[^>]*)?>/gi, (tag) => {
+      const align = /text-align:\s*left/i.test(tag) ? "left" : "justify";
+      return `<p style="margin:0 0 18px;font-family:${font};font-size:17px;line-height:1.75;color:${ink};text-align:${align};">`;
+    })
+    .replace(/<h1(?:\s[^>]*)?>/gi, `<h1 style="margin:0 0 14px;font-family:${font};font-size:22px;line-height:1.35;font-weight:bold;color:${ink};">`)
+    .replace(/<h2(?:\s[^>]*)?>/gi, `<h2 style="margin:18px 0 10px;font-family:${font};font-size:19px;line-height:1.35;font-weight:bold;color:${ink};">`)
+    .replace(/<h3(?:\s[^>]*)?>/gi, `<h3 style="margin:16px 0 8px;font-family:${font};font-size:17px;line-height:1.35;font-weight:bold;color:${ink};">`)
+    .replace(/<li(?:\s[^>]*)?>/gi, `<li style="margin:0 0 8px;font-family:${font};font-size:17px;line-height:1.65;color:${ink};">`)
+    .replace(/<blockquote(?:\s[^>]*)?>/gi, `<blockquote style="margin:0 0 18px;padding:0 0 0 14px;border-left:3px solid ${blue};font-family:${font};font-size:17px;line-height:1.7;color:${ink};">`)
+    .replace(/<a href="([^"]+)"(?:\s[^>]*)?>/gi, `<a href="$1" style="color:${blue};text-decoration:underline;">`)
+    .replace(
+      /<img([^>]*?)src="([^"]+)"([^>]*)>/gi,
+      `<img$1src="$2"$3 style="display:block;max-width:100%;height:auto;margin:16px auto;border:0;outline:none;">`,
+    )
+    .replace(/<hr\s*\/?>/gi, `<hr style="border:0;border-top:1px solid #d7deea;margin:22px 0;">`);
+}
+
 export function plainExcerpt(value: string, max = 220): string {
   const plain = sanitizeRichText(value)
     .replace(/<[^>]+>/g, " ")

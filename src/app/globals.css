@@ -534,6 +534,15 @@ body {
 .article-body ol,
 .article-body blockquote {
   margin: 1.15rem 0;
+  text-align: justify;
+  hyphens: auto;
+}
+
+.article-body p[style*="text-align: left"],
+.article-body h1[style*="text-align: left"],
+.article-body h2[style*="text-align: left"],
+.article-body h3[style*="text-align: left"] {
+  text-align: left;
 }
 
 .article-body ul,

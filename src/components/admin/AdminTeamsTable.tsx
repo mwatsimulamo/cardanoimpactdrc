@@ -13,22 +13,6 @@ const teamStatusLabel: Record<string, string> = {
   rejected: "rejetée",
 };
 
-type Row = {
-  key: string;
-  search: string;
-  teamName: string;
-  city: string;
-  status: string;
-  memberName: string;
-  role: string;
-  email: string;
-  forumUsername: string;
-  forumProfileUrl: string;
-  articleTitle: string;
-  articleUrl: string;
-  accessCode: string;
-};
-
 export function AdminTeamsTable({
   teams,
   dictionary,
@@ -38,20 +22,32 @@ export function AdminTeamsTable({
 }) {
   const copy = dictionary.participatingTeams;
   const [query, setQuery] = useState("");
-  const rows = useMemo(() => flatten(teams, copy), [teams, copy]);
   const needle = query.trim().toLowerCase();
-  const visible = needle.length === 0 ? rows : rows.filter((row) => row.search.includes(needle));
+  const visible = useMemo(() => {
+    if (needle.length === 0) {
+      return teams;
+    }
+    return teams.filter((team) => {
+      const haystack = [
+        team.name,
+        team.city,
+        team.status,
+        team.articleTitle,
+        team.accessCode,
+        ...team.members.map((member) => `${member.name} ${member.email} ${member.forumUsername}`),
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(needle);
+    });
+  }, [teams, needle]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <label className={`min-w-0 flex-1 ${fieldLabel}`}>
           {dictionary.adminUi.search}
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            className={fieldControl}
-          />
+          <input value={query} onChange={(event) => setQuery(event.target.value)} className={fieldControl} />
         </label>
         <div className="flex flex-wrap gap-2">
           <Link className={secondaryLink} href="/fr/admin/exports/membres">
@@ -69,109 +65,58 @@ export function AdminTeamsTable({
       {visible.length === 0 ? (
         <p className={supportText}>Aucune équipe pour cette recherche.</p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-line">
-          <table className="min-w-full border-collapse text-left text-[0.9375rem]">
-            <thead className="bg-surface text-ink">
-              <tr>
-                <th className="border-b border-line px-3 py-3 font-semibold">Équipe</th>
-                <th className="border-b border-line px-3 py-3 font-semibold">Ville</th>
-                <th className="border-b border-line px-3 py-3 font-semibold">État</th>
-                <th className="border-b border-line px-3 py-3 font-semibold">Membre</th>
-                <th className="border-b border-line px-3 py-3 font-semibold">Rôle</th>
-                <th className="border-b border-line px-3 py-3 font-semibold">Courriel</th>
-                <th className="border-b border-line px-3 py-3 font-semibold">Cardano Forum</th>
-                <th className="border-b border-line px-3 py-3 font-semibold">Article</th>
-                <th className="border-b border-line px-3 py-3 font-semibold">Code</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map((row) => (
-                <tr key={row.key} className="align-top odd:bg-canvas even:bg-surface/40">
-                  <td className="border-b border-line px-3 py-3 font-semibold text-ink">{row.teamName}</td>
-                  <td className="border-b border-line px-3 py-3 text-ink">{row.city}</td>
-                  <td className="border-b border-line px-3 py-3 text-muted">
-                    {teamStatusLabel[row.status] ?? row.status}
-                  </td>
-                  <td className="border-b border-line px-3 py-3 text-ink">{row.memberName}</td>
-                  <td className="border-b border-line px-3 py-3 text-muted">{row.role}</td>
-                  <td className="border-b border-line px-3 py-3">
-                    <a className={textLink} href={`mailto:${row.email}`}>
-                      {row.email}
-                    </a>
-                  </td>
-                  <td className="border-b border-line px-3 py-3 text-muted">
-                    {row.forumProfileUrl ? (
-                      <ExternalLink href={row.forumProfileUrl} newTabLabel={dictionary.links.opensNewTab}>
-                        {row.forumUsername || row.forumProfileUrl}
-                      </ExternalLink>
-                    ) : (
-                      row.forumUsername || "—"
-                    )}
-                  </td>
-                  <td className="border-b border-line px-3 py-3 text-muted">
-                    {row.articleUrl ? (
-                      <ExternalLink href={row.articleUrl} newTabLabel={dictionary.links.opensNewTab}>
-                        {row.articleTitle || copy.readArticle}
-                      </ExternalLink>
-                    ) : (
-                      row.articleTitle || "—"
-                    )}
-                  </td>
-                  <td className="border-b border-line px-3 py-3 font-mono text-[0.8125rem] text-ink">
-                    {row.accessCode || "—"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ul className="space-y-5">
+          {visible.map((team) => (
+            <li key={team.id} className="overflow-hidden rounded-2xl border border-line bg-canvas">
+              <div className="flex flex-col gap-3 border-b border-line bg-surface/60 px-5 py-4 md:flex-row md:items-start md:justify-between">
+                <div className="min-w-0">
+                  <h3 className="text-[1.2rem] font-semibold leading-snug text-ink">{team.name}</h3>
+                  <p className={`mt-1 ${supportText}`}>
+                    {team.city} · {teamStatusLabel[team.status] ?? team.status} · {team.members.length} membre
+                    {team.members.length > 1 ? "s" : ""}
+                  </p>
+                </div>
+                <p className="shrink-0 font-mono text-[0.8125rem] text-ink">
+                  Code : {team.accessCode || "—"}
+                </p>
+              </div>
+              <div className="px-5 py-4">
+                <ul className="divide-y divide-line/70">
+                  {team.members.map((member) => (
+                    <li key={`${team.id}-${member.email}`} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 md:flex-row md:items-baseline md:justify-between md:gap-6">
+                      <p className="text-[0.9375rem] text-ink">
+                        <span className="font-semibold">{member.name}</span>
+                        <span className="text-muted">
+                          {" "}
+                          · {roleLabel(copy, member.role)}
+                          {member.forumUsername ? ` · ${member.forumUsername}` : ""}
+                        </span>
+                      </p>
+                      <a className={`${textLink} shrink-0 text-[0.9375rem]`} href={`mailto:${member.email}`}>
+                        {member.email}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-4 border-t border-line pt-4">
+                  {team.articleUrl ? (
+                    <ExternalLink href={team.articleUrl} newTabLabel={dictionary.links.opensNewTab}>
+                      Lire l&apos;article sur Cardano Forum
+                    </ExternalLink>
+                  ) : (
+                    <p className={supportText}>Article non publié sur Cardano Forum.</p>
+                  )}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
       <p className={supportText}>
-        {dictionary.adminUi.exportHint} {visible.length} ligne(s) affichée(s).
+        {dictionary.adminUi.exportHint} {visible.length} équipe(s) affichée(s).
       </p>
     </div>
   );
-}
-
-function flatten(teams: readonly AdminTeamRecord[], copy: Dictionary["participatingTeams"]): Row[] {
-  return teams.flatMap((team) => {
-    const members = team.members.length > 0 ? team.members : [null];
-    return members.map((member, index) => {
-      const role = member ? roleLabel(copy, member.role) : "—";
-      const memberName = member?.name || "—";
-      const email = member?.email || "";
-      const forumUsername = member?.forumUsername || "";
-      const forumProfileUrl = member?.forumProfileUrl || "";
-      return {
-        key: `${team.id}-${member?.email ?? "empty"}-${index}`,
-        search: [
-          team.name,
-          team.city,
-          team.status,
-          memberName,
-          role,
-          email,
-          forumUsername,
-          forumProfileUrl,
-          team.articleTitle,
-          team.accessCode,
-        ]
-          .join(" ")
-          .toLowerCase(),
-        teamName: team.name,
-        city: team.city,
-        status: team.status,
-        memberName,
-        role,
-        email,
-        forumUsername,
-        forumProfileUrl,
-        articleTitle: team.articleTitle,
-        articleUrl: team.articleUrl,
-        accessCode: team.accessCode,
-      };
-    });
-  });
 }
 
 function roleLabel(copy: Dictionary["participatingTeams"], role: string): string {

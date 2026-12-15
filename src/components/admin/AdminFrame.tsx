@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useActionState, useState } from "react";
 import { BrandMark } from "@/components/BrandMark";
+import { AdminToastHost } from "@/components/admin/AdminToast";
 import { bodyText, ghostButton, primaryLink, supportText, textLink } from "@/components/classes";
 import { StatusMessage } from "@/components/StatusMessage";
 import type { Dictionary } from "@/content/types";
@@ -115,6 +116,7 @@ function AdminShell({
         </div>
         <div className="px-5 py-8 md:px-8 md:py-10">{children}</div>
       </div>
+      <AdminToastHost />
     </div>
   );
 }

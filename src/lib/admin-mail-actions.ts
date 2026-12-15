@@ -3,6 +3,7 @@
 import { readAdminSession } from "@/lib/admin-session";
 import { countAudience, retryFailedDeliveries, sendAdminCampaign } from "@/lib/email/service";
 import { cleanText, isPublicMailPath, normalizePublicMailPath, parseAudiences } from "@/lib/email/rules";
+import { plainExcerpt, RICH_TEXT_MAX_CHARS, sanitizeRichText } from "@/lib/rich-text";
 
 export type MailActionState = {
   status: "forbidden" | "invalid" | "preview" | "sent" | "error";
@@ -32,7 +33,7 @@ export async function previewCampaignAction(
 }
 
 const CAMPAIGN_SUBJECT_MAX = 180;
-const CAMPAIGN_BODY_MAX = 7800;
+const CAMPAIGN_PLAIN_MAX = 7800;
 
 export async function sendCampaignAction(
   _previous: MailActionState,
@@ -47,7 +48,7 @@ export async function sendCampaignAction(
   const rawPath = String(formData.get("publicPath") ?? "");
   const rawCta = String(formData.get("ctaLabel") ?? "");
   const subject = cleanText(rawSubject, CAMPAIGN_SUBJECT_MAX);
-  const body = cleanText(rawBody, CAMPAIGN_BODY_MAX);
+  const body = sanitizeRichText(rawBody).trim();
   const path = normalizePublicMailPath(cleanText(rawPath, 220));
   const ctaLabel = cleanText(rawCta, 80);
   const locale = formData.get("locale") === "en" ? "en" : "fr";
@@ -59,10 +60,16 @@ export async function sendCampaignAction(
       detail: `Le sujet dépasse ${CAMPAIGN_SUBJECT_MAX} caractères. Votre message n'a pas été effacé.`,
     };
   }
-  if (rawBody.trim().length > CAMPAIGN_BODY_MAX) {
+  if (body.length > RICH_TEXT_MAX_CHARS) {
     return {
       status: "invalid",
-      detail: `Le message dépasse ${CAMPAIGN_BODY_MAX.toLocaleString("fr-FR")} caractères. Raccourcissez-le. Votre saisie est conservée.`,
+      detail: `Le message dépasse la limite du volume (texte et images). Raccourcissez-le. Votre saisie est conservée.`,
+    };
+  }
+  if (plainExcerpt(body, CAMPAIGN_PLAIN_MAX + 1).length > CAMPAIGN_PLAIN_MAX) {
+    return {
+      status: "invalid",
+      detail: `Le texte dépasse ${CAMPAIGN_PLAIN_MAX.toLocaleString("fr-FR")} caractères. Raccourcissez-le. Votre saisie est conservée.`,
     };
   }
   if (formData.get("confirm") !== "yes") {
@@ -71,7 +78,7 @@ export async function sendCampaignAction(
   if (subject.length === 0) {
     return { status: "invalid", detail: "Indiquez un sujet. Votre message est conservé." };
   }
-  if (body.length === 0) {
+  if (plainExcerpt(body, 20).length === 0 && !/<img\b/i.test(body)) {
     return { status: "invalid", detail: "Indiquez un message." };
   }
   if (audiences.length === 0) {

@@ -1,7 +1,10 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { showAdminToast } from "@/components/admin/AdminToast";
+import { RichTextField } from "@/components/admin/RichTextField";
+import { ArticleBody } from "@/components/ArticleBody";
 import { bodyText, fieldControl, fieldLabel, primaryLink, secondaryLink, sectionTitle, supportText } from "@/components/classes";
 import { StatusMessage } from "@/components/StatusMessage";
 import {
@@ -220,15 +223,16 @@ function CampaignForm() {
   const [preview, previewAction, previewPending] = useActionState(previewCampaignAction, null);
   const [sent, sendAction, sendPending] = useActionState(sendCampaignAction, null);
   const [subject, setSubject] = useState("");
-  const [body, setBody] = useState("");
+  const [draftPreview, setDraftPreview] = useState("");
   const [publicPath, setPublicPath] = useState("");
   const [ctaLabel, setCtaLabel] = useState("");
+  const formRef = useRef<HTMLFormElement>(null);
 
   return (
     <section className="border border-line bg-canvas px-5 py-5">
       <h2 className={sectionTitle}>Campagne indépendante</h2>
       <p className={`mt-2 ${supportText}`}>Invitation, rappel ou message qui n&apos;accompagne pas une publication du site. Le bouton est facultatif.</p>
-      <form className="mt-4 space-y-4">
+      <form ref={formRef} className="mt-4 space-y-4">
         <fieldset className="space-y-2">
           <legend className={fieldLabel}>Destinataires</legend>
           <label className="flex min-h-11 items-center gap-3">
@@ -249,22 +253,7 @@ function CampaignForm() {
           <input name="subject" required maxLength={180} value={subject} onChange={(event) => setSubject(event.target.value)} className={fieldControl} />
           <span className={`mt-1 block ${supportText}`}>{subject.length} / 180</span>
         </label>
-        <label className={fieldLabel}>
-          Message
-          <textarea
-            name="body"
-            required
-            rows={8}
-            maxLength={7800}
-            value={body}
-            onChange={(event) => setBody(event.target.value)}
-            className={fieldControl}
-          />
-          <span className={`mt-1 block ${body.length >= 7800 ? "font-semibold text-warning" : supportText}`}>
-            {body.length.toLocaleString("fr-FR")} / 7&nbsp;800
-            {body.length >= 7800 ? " — limite atteinte" : ""}
-          </span>
-        </label>
+        <RichTextField name="body" label="Message" />
         <label className={fieldLabel}>
           Langue du message
           <select name="locale" defaultValue="fr" className={fieldControl}>
@@ -289,10 +278,24 @@ function CampaignForm() {
             Chemin du site uniquement, ex. /fr/annonces ou /en/activites. Une URL complète https://… est aussi acceptée : seul le chemin /fr ou /en est gardé. Pas /admin ni /equipe.
           </span>
         </label>
+        <button
+          type="button"
+          className={secondaryLink}
+          onClick={() => {
+            if (!formRef.current) {
+              return;
+            }
+            setDraftPreview(String(new FormData(formRef.current).get("body") ?? ""));
+          }}
+        >
+          Aperçu du communiqué
+        </button>
         <div className="border border-line bg-surface px-4 py-4">
           <p className="font-semibold text-ink">Aperçu</p>
           <p className={`mt-2 ${bodyText}`}>{subject.trim() || "Sujet non saisi"}</p>
-          <p className={`mt-2 whitespace-pre-wrap ${bodyText}`}>{body.trim() || "Message non saisi"}</p>
+          <div className="mt-3">
+            {draftPreview.trim() ? <ArticleBody text={draftPreview} /> : <p className={supportText}>Message non saisi. Utilisez Aperçu du communiqué après rédaction.</p>}
+          </div>
           {ctaLabel.trim() && publicPath.trim() ? (
             <p className={`mt-3 inline-block bg-action px-4 py-2 font-semibold text-white`}>{ctaLabel.trim()}</p>
           ) : null}
@@ -333,34 +336,32 @@ function RetryForm() {
 }
 
 function MailNotice({ state }: { state: MailActionState }) {
-  if (!state) {
+  const message = !state
+    ? null
+    : state.status === "preview"
+      ? `Destinataires estimés, sans doublon : ${state.count}.`
+      : state.status === "forbidden"
+        ? "Accès refusé. Votre message est conservé."
+        : state.status === "invalid"
+          ? (state.detail ??
+            "Vérifiez le sujet, le message, les destinataires et la confirmation. Le bouton exige un lien /fr ou /en. Votre saisie est conservée.")
+          : state.status === "sent"
+            ? (state.detail ?? "Envoi terminé.")
+            : (state.detail ?? "L'envoi n'a pas abouti. Votre message est conservé.");
+
+  useEffect(() => {
+    if (message) {
+      showAdminToast(message, state?.status === "sent" || state?.status === "preview" ? "success" : "warning");
+    }
+  }, [message, state?.status]);
+
+  if (!state || !message) {
     return null;
   }
 
-  if (state.status === "preview") {
-    return <p className={`mt-3 ${bodyText}`}>Destinataires estimés, sans doublon : {state.count}.</p>;
+  if (state.status === "preview" || state.status === "sent") {
+    return <p className={`mt-3 ${bodyText}`}>{message}</p>;
   }
 
-  if (state.status === "forbidden") {
-    return <p className={`mt-3 font-semibold text-warning`}>Accès refusé. Votre message est conservé.</p>;
-  }
-
-  if (state.status === "invalid") {
-    return (
-      <p className={`mt-3 font-semibold text-warning`}>
-        {state.detail ??
-          "Vérifiez le sujet, le message, les destinataires et la confirmation. Le bouton exige un lien /fr ou /en. Votre saisie est conservée."}
-      </p>
-    );
-  }
-
-  if (state.status === "sent") {
-    return <p className={`mt-3 ${bodyText}`}>{state.detail ?? "Envoi terminé."}</p>;
-  }
-
-  return (
-    <p className={`mt-3 font-semibold text-warning`}>
-      {state.detail ?? "L'envoi n'a pas abouti. Votre message est conservé."}
-    </p>
-  );
+  return <p className={`mt-3 font-semibold text-warning`}>{message}</p>;
 }

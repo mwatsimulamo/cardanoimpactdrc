@@ -667,6 +667,8 @@ export type Dictionary = {
     memberInvalid: string;
     membersSizeNote: string;
     membersEditClosed: string;
+    workspaceLocked: string;
+    workspaceLockedRead: string;
     addMemberTitle: string;
     givenName: string;
     familyName: string;

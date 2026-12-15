@@ -2,6 +2,7 @@ import "server-only";
 
 import {
   isRegistrationOpen,
+  isStageFilled,
   type PhaseKey,
   type RoadmapStatus,
 } from "@/lib/program-roadmap";
@@ -44,4 +45,15 @@ export async function readRegistrationAvailability(): Promise<RegistrationAvaila
 export async function teamRegistrationGate(): Promise<RegistrationGate> {
   const availability = await readRegistrationAvailability();
   return availability.teamsOpen ? "open" : "closed";
+}
+
+/**
+ * Espace team leader : l'accès reste possible.
+ * Les écritures s'arrêtent dès que « Recherche et soumission des travaux »
+ * (`competition`) est Terminé (`done` / `closed`).
+ */
+export async function leaderWorkspaceMutationGate(): Promise<RegistrationGate> {
+  const roadmap = await readPublishedRoadmap();
+  const competitionStatus = statusOf(roadmap.phases, "competition");
+  return isStageFilled(competitionStatus) ? "closed" : "open";
 }

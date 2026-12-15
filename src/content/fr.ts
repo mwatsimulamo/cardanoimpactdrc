@@ -1037,6 +1037,9 @@ export const fr = {
     membersSizeNote: "Vous pouvez ajouter ou retirer des membres tant que les inscriptions au concours sont ouvertes et que l'équipe reste entre 3 et 5 personnes. Le team leader ne peut pas être retiré.",
     membersEditClosed:
       "L'ajout et le retrait de membres ne sont possibles que pendant les inscriptions au concours, lorsque cette étape est ouverte.",
+    workspaceLocked:
+      "La recherche et la soumission des travaux sont terminées. Vous pouvez consulter votre équipe. Aucune modification ni ajout n'est possible.",
+    workspaceLockedRead: "Les informations de l'équipe sont consultables. Elles ne peuvent plus être modifiées.",
     addMemberTitle: "Nouveau membre",
     givenName: "Prénom",
     familyName: "Nom",

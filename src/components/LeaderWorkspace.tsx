@@ -40,6 +40,7 @@ type ErrorKind =
   | "forum"
   | "article"
   | "closed"
+  | "workspaceLocked"
   | "membersClosed"
   | "memberDuplicate"
   | "memberLimit"
@@ -89,11 +90,13 @@ export function LeaderWorkspace({
   dictionary,
   initialTeam,
   membersEditable,
+  workspaceEditable,
 }: {
   locale: Locale;
   dictionary: Dictionary;
   initialTeam: LeaderTeam | null;
   membersEditable: boolean;
+  workspaceEditable: boolean;
 }) {
   const copy = dictionary.workspace;
   const teamForm = dictionary.registration.teamForm;
@@ -189,6 +192,11 @@ export function LeaderWorkspace({
         return;
       }
 
+      if (result.status === "closed") {
+        setError("workspaceLocked");
+        return;
+      }
+
       setError(result.status === "invalid" ? "forum" : "generic");
     } catch {
       setError("generic");
@@ -215,6 +223,11 @@ export function LeaderWorkspace({
         return;
       }
 
+      if (result.status === "closed") {
+        setError("workspaceLocked");
+        return;
+      }
+
       setError(result.status === "invalid" ? "nameInvalid" : "generic");
     } catch {
       setError("generic");
@@ -237,7 +250,7 @@ export function LeaderWorkspace({
       }
 
       if (result.status === "closed") {
-        setError("membersClosed");
+        setError(workspaceEditable ? "membersClosed" : "workspaceLocked");
         return;
       }
 
@@ -273,7 +286,7 @@ export function LeaderWorkspace({
       }
 
       if (result.status === "closed") {
-        setError("membersClosed");
+        setError(workspaceEditable ? "membersClosed" : "workspaceLocked");
         return;
       }
 
@@ -311,7 +324,7 @@ export function LeaderWorkspace({
       }
 
       if (result.status === "closed") {
-        setError("closed");
+        setError(workspaceEditable ? "closed" : "workspaceLocked");
         return;
       }
 
@@ -359,6 +372,7 @@ export function LeaderWorkspace({
       {error === "forum" ? <StatusMessage tone="danger">{copy.forumInvalid}</StatusMessage> : null}
       {error === "article" ? <StatusMessage tone="danger">{copy.articleInvalid}</StatusMessage> : null}
       {error === "closed" ? <StatusMessage tone="warning">{copy.articleClosed}</StatusMessage> : null}
+      {error === "workspaceLocked" ? <StatusMessage tone="warning">{copy.workspaceLocked}</StatusMessage> : null}
       {error === "membersClosed" ? <StatusMessage tone="warning">{copy.membersEditClosed}</StatusMessage> : null}
       {error === "nameInvalid" ? <StatusMessage tone="danger">{copy.nameInvalid}</StatusMessage> : null}
       {error === "nameDuplicate" ? <StatusMessage tone="danger">{copy.nameDuplicate}</StatusMessage> : null}
@@ -412,6 +426,10 @@ export function LeaderWorkspace({
             ))}
           </nav>
 
+          {!workspaceEditable ? (
+            <StatusMessage tone="warning">{copy.workspaceLocked}</StatusMessage>
+          ) : null}
+
           {panel === "dashboard" ? (
             <section className={`${shell} space-y-6 px-5 py-7 md:px-8`}>
               <div className={namePlate}>
@@ -424,21 +442,23 @@ export function LeaderWorkspace({
                 </h2>
               </div>
 
-              <div className={`${softPanel} space-y-3 px-4 py-4`}>
-                <label className={fieldLabel} htmlFor="leader-team-name">
-                  {copy.teamName}
-                </label>
-                <input
-                  id="leader-team-name"
-                  className={softField}
-                  maxLength={TEAM_NAME_MAX}
-                  value={teamNameDraft}
-                  onChange={(event) => setTeamNameDraft(event.target.value)}
-                />
-                <button type="button" className={softPrimary} disabled={pending} onClick={() => void onSaveTeamName()}>
-                  {copy.saveName}
-                </button>
-              </div>
+              {workspaceEditable ? (
+                <div className={`${softPanel} space-y-3 px-4 py-4`}>
+                  <label className={fieldLabel} htmlFor="leader-team-name">
+                    {copy.teamName}
+                  </label>
+                  <input
+                    id="leader-team-name"
+                    className={softField}
+                    maxLength={TEAM_NAME_MAX}
+                    value={teamNameDraft}
+                    onChange={(event) => setTeamNameDraft(event.target.value)}
+                  />
+                  <button type="button" className={softPrimary} disabled={pending} onClick={() => void onSaveTeamName()}>
+                    {copy.saveName}
+                  </button>
+                </div>
+              ) : null}
 
               <p className={`${bodyText} text-white/90`}>{copy.dashboardLede}</p>
 
@@ -524,12 +544,16 @@ export function LeaderWorkspace({
                   {team.members.length}/{MAX_TEAM_MEMBERS}
                 </p>
               </div>
-              <p className={`${bodyText} text-white/90`}>{copy.membersForumLede}</p>
-              {membersEditable ? (
-                <p className={`${supportText} text-[#B7CDFF]`}>{copy.membersSizeNote}</p>
-              ) : (
-                <p className={`${supportText} text-[#F7D117]`}>{copy.membersEditClosed}</p>
-              )}
+              <p className={`${bodyText} text-white/90`}>
+                {workspaceEditable ? copy.membersForumLede : copy.workspaceLockedRead}
+              </p>
+              {workspaceEditable ? (
+                membersEditable ? (
+                  <p className={`${supportText} text-[#B7CDFF]`}>{copy.membersSizeNote}</p>
+                ) : (
+                  <p className={`${supportText} text-[#F7D117]`}>{copy.membersEditClosed}</p>
+                )
+              ) : null}
               <p className={`${supportText} text-[#B7CDFF]`}>{copy.membersPrivateNote}</p>
               <ForumGuideVideo
                 title={copy.forumVideoTitle}
@@ -560,6 +584,8 @@ export function LeaderWorkspace({
                         required
                         autoComplete="username"
                         spellCheck={false}
+                        readOnly={!workspaceEditable}
+                        disabled={!workspaceEditable}
                         value={member.forumUsername}
                         onChange={(event) => patchMember(member.id, { forumUsername: event.target.value })}
                       />
@@ -600,9 +626,11 @@ export function LeaderWorkspace({
                   </li>
                 ))}
               </ul>
-              <button type="button" className={softPrimary} disabled={pending} onClick={() => void onSaveForum()}>
-                {copy.saveForum}
-              </button>
+              {workspaceEditable ? (
+                <button type="button" className={softPrimary} disabled={pending} onClick={() => void onSaveForum()}>
+                  {copy.saveForum}
+                </button>
+              ) : null}
 
               {canAdd ? (
                 <div className={`${softPanel} space-y-4 px-4 py-5`}>
@@ -692,6 +720,8 @@ export function LeaderWorkspace({
                 <input
                   id="article-title"
                   className={softField}
+                  readOnly={!workspaceEditable}
+                  disabled={!workspaceEditable}
                   value={team.articleTitle}
                   onChange={(event) => setTeam({ ...team, articleTitle: event.target.value })}
                 />
@@ -704,6 +734,8 @@ export function LeaderWorkspace({
                   id="article-summary"
                   className={`${softField} min-h-28`}
                   maxLength={ARTICLE_SUMMARY_MAX}
+                  readOnly={!workspaceEditable}
+                  disabled={!workspaceEditable}
                   value={team.articleSummary}
                   onChange={(event) => setTeam({ ...team, articleSummary: event.target.value })}
                 />
@@ -719,18 +751,22 @@ export function LeaderWorkspace({
                   id="article-url"
                   type="url"
                   className={softField}
+                  readOnly={!workspaceEditable}
+                  disabled={!workspaceEditable}
                   value={team.articleUrl}
                   onChange={(event) => setTeam({ ...team, articleUrl: event.target.value })}
                 />
               </div>
-              <button
-                type="button"
-                className={softPrimary}
-                disabled={pending || articleWindow() !== "open"}
-                onClick={() => void onSubmitArticle()}
-              >
-                {team.articleStatus === "not_submitted" ? copy.articleSubmit : copy.articleReplace}
-              </button>
+              {workspaceEditable ? (
+                <button
+                  type="button"
+                  className={softPrimary}
+                  disabled={pending || articleWindow() !== "open"}
+                  onClick={() => void onSubmitArticle()}
+                >
+                  {team.articleStatus === "not_submitted" ? copy.articleSubmit : copy.articleReplace}
+                </button>
+              ) : null}
             </section>
           ) : null}
 

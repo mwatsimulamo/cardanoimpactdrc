@@ -1031,6 +1031,9 @@ export const en = {
       "You can add or remove members while competition registration is open and the team stays between 3 and 5 people. The team leader cannot be removed.",
     membersEditClosed:
       "Adding and removing members is only possible during competition registration, when that stage is open.",
+    workspaceLocked:
+      "Research and submission of work is closed. You can still view your team. Nothing can be changed or added.",
+    workspaceLockedRead: "The team information is available to view. It can no longer be changed.",
     addMemberTitle: "New member",
     givenName: "Given name",
     familyName: "Family name",

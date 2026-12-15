@@ -20,7 +20,7 @@ import {
   writeLeaderSession,
   LEADER_CODE_EXPIRES_AT,
 } from "@/lib/leader-session";
-import { teamRegistrationGate } from "@/lib/registration-gate";
+import { leaderWorkspaceMutationGate, teamRegistrationGate } from "@/lib/registration-gate";
 import { getServiceRoleAuth } from "@/lib/supabase/service-role";
 import type {
   ArticleStatus,
@@ -145,7 +145,20 @@ export async function signOutLeader() {
   await clearLeaderSession();
 }
 
+async function rejectIfWorkspaceFrozen(): Promise<LeaderSaveResult | null> {
+  if ((await leaderWorkspaceMutationGate()) !== "open") {
+    return { status: "closed" };
+  }
+
+  return null;
+}
+
 export async function renameLeaderTeam(nameInput: string): Promise<LeaderSaveResult> {
+  const frozen = await rejectIfWorkspaceFrozen();
+  if (frozen !== null) {
+    return frozen;
+  }
+
   const session = await readLeaderSession();
   if (session === null) {
     return { status: "error" };
@@ -185,6 +198,11 @@ export async function renameLeaderTeam(nameInput: string): Promise<LeaderSaveRes
 }
 
 export async function addLeaderMember(draft: LeaderMemberDraft): Promise<LeaderSaveResult> {
+  const frozen = await rejectIfWorkspaceFrozen();
+  if (frozen !== null) {
+    return frozen;
+  }
+
   if ((await teamRegistrationGate()) !== "open") {
     return { status: "closed" };
   }
@@ -256,6 +274,11 @@ export async function addLeaderMember(draft: LeaderMemberDraft): Promise<LeaderS
 }
 
 export async function removeLeaderMember(memberId: string): Promise<LeaderSaveResult> {
+  const frozen = await rejectIfWorkspaceFrozen();
+  if (frozen !== null) {
+    return frozen;
+  }
+
   if ((await teamRegistrationGate()) !== "open") {
     return { status: "closed" };
   }
@@ -311,6 +334,11 @@ export async function removeLeaderMember(memberId: string): Promise<LeaderSaveRe
 export async function saveLeaderForumProfiles(
   members: readonly { memberId: string; forumUsername: string }[],
 ): Promise<LeaderSaveResult> {
+  const frozen = await rejectIfWorkspaceFrozen();
+  if (frozen !== null) {
+    return frozen;
+  }
+
   const session = await readLeaderSession();
   if (session === null) {
     return { status: "error" };
@@ -381,6 +409,11 @@ export async function submitLeaderArticle(
   summaryInput: string,
   urlInput: string,
 ): Promise<LeaderSaveResult> {
+  const frozen = await rejectIfWorkspaceFrozen();
+  if (frozen !== null) {
+    return frozen;
+  }
+
   if (articleWindow() !== "open") {
     return { status: "closed" };
   }

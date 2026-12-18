@@ -28,8 +28,12 @@ import {
   type RoadmapStatus,
 } from "@/lib/program-roadmap";
 import type { AdminTeamOption } from "@/lib/published-records";
+import { IMAGE_MAX_BYTES, IMAGE_MAX_MB } from "@/lib/upload-limits";
 
-const IMAGE_LIMIT = Math.floor(3.5 * 1024 * 1024);
+export type ResultParticipantTeam = {
+  teamName: string;
+  members: readonly { name: string; email: string; role: string }[];
+};
 
 export function PhaseStatusForm({
   phaseKey,
@@ -190,9 +194,9 @@ export function ResultForm({
   place1,
   place2,
   place3,
-  workbookName = "",
   workbookUrl = "",
   teamPlaces = [],
+  participants = [],
 }: {
   dictionary: Dictionary;
   teams: readonly AdminTeamOption[];
@@ -200,9 +204,9 @@ export function ResultForm({
   place1: string;
   place2: string;
   place3: string;
-  workbookName?: string;
   workbookUrl?: string;
   teamPlaces?: readonly { teamId: string; place: number }[];
+  participants?: readonly ResultParticipantTeam[];
 }) {
   const [state, action, pending] = useActionState(saveResultAction, null);
   const copy = dictionary.adminUi;
@@ -253,11 +257,13 @@ export function ResultForm({
           ))}
         </ul>
       </div>
-      <RichTextField name="statement" label="Texte du résultat" defaultValue={statement} />
+      <RichTextField name="statement" label="Texte du résultat" defaultValue={statement} allowImages={false} />
       <div className="space-y-3 border border-line bg-surface px-4 py-4">
-        <p className={fieldLabel}>Résultats totaux des équipes</p>
+        <p className={fieldLabel}>Résultats complets : lien Google Sheet</p>
         <p className={supportText}>
-          Indiquez un lien Google Sheet ou téléversez un fichier .xls / .xlsx. Le site n&apos;importe ni les lignes ni les notes. Si les deux sont fournis, le bouton public ouvre le lien.
+          Les résultats se partagent uniquement par un lien Google Sheet : aucun fichier .xls / .xlsx, aucune image. Dans
+          Google Sheets, choisissez Partager → « Tous les utilisateurs disposant du lien » → Lecteur, puis collez le lien ici.
+          Il est obligatoire pour publier.
         </p>
         <label className={fieldLabel}>
           Lien Google Sheet
@@ -270,22 +276,8 @@ export function ResultForm({
             className={`mt-2 ${fieldControl}`}
           />
         </label>
-        <label className={fieldLabel}>
-          Fichier .xls ou .xlsx
-          <input
-            name="workbook"
-            type="file"
-            accept=".xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            className={`mt-2 ${fieldControl}`}
-          />
-        </label>
-        <p className={supportText}>
-          Fichier : 3,5 Mo au plus. L&apos;original est conservé.
-          {workbookName ? ` Fichier actuel : ${workbookName}. Laisser vide pour le conserver.` : ""}
-          {!workbookUrl && !workbookName ? " Sans lien ni fichier, le bouton public n'apparaît pas." : ""}
-        </p>
       </div>
-      <NotifyFields />
+      <ResultMailFields participants={participants} />
       <PublishButtons pending={pending} draft={copy.draft} publish={copy.publish} />
       <ActionNotice state={state} dictionary={dictionary} />
     </form>
@@ -404,6 +396,85 @@ function NotifyFields() {
   );
 }
 
+function ResultMailFields({ participants }: { participants: readonly ResultParticipantTeam[] }) {
+  const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set());
+  const allEmails = participants.flatMap((team) => team.members.map((member) => member.email));
+  const allChecked = allEmails.length > 0 && allEmails.every((email) => selected.has(email));
+
+  function toggle(emails: readonly string[], checked: boolean) {
+    setSelected((current) => {
+      const next = new Set(current);
+      for (const email of emails) {
+        if (checked) {
+          next.add(email);
+        } else {
+          next.delete(email);
+        }
+      }
+      return next;
+    });
+  }
+
+  return (
+    <fieldset className="space-y-3 border border-line px-4 py-4">
+      <legend className={fieldLabel}>Courriel aux participants après publication</legend>
+      <p className={supportText}>
+        Cochez les participants qui recevront le courriel, puis publiez. Le message contient un bouton « Voir les
+        résultats » qui ouvre le Google Sheet. Sans case cochée, le résultat est publié mais aucun courriel ne part. La
+        publication reste enregistrée même si l&apos;envoi échoue.
+      </p>
+      {participants.length === 0 ? (
+        <p className={supportText}>Aucun participant : aucune équipe soumise, ou la liste n&apos;a pas pu être lue.</p>
+      ) : (
+        <>
+          <label className="flex min-h-11 items-center gap-3 text-base font-semibold text-ink">
+            <input type="checkbox" checked={allChecked} onChange={(event) => toggle(allEmails, event.target.checked)} />
+            Tous les participants ({allEmails.length}) — {selected.size} coché(s)
+          </label>
+          <ul className="space-y-3">
+            {participants.map((team) => {
+              const emails = team.members.map((member) => member.email);
+              const teamChecked = emails.length > 0 && emails.every((email) => selected.has(email));
+              return (
+                <li key={team.teamName} className="border border-line bg-surface px-3 py-3">
+                  <label className="flex min-h-11 items-center gap-3 text-base font-semibold text-ink">
+                    <input type="checkbox" checked={teamChecked} onChange={(event) => toggle(emails, event.target.checked)} />
+                    {team.teamName}
+                  </label>
+                  <ul className="mt-1 space-y-1 pl-7">
+                    {team.members.map((member) => (
+                      <li key={member.email}>
+                        <label className="flex min-h-11 items-center gap-3 text-base text-ink">
+                          <input
+                            name="participant"
+                            type="checkbox"
+                            value={member.email}
+                            checked={selected.has(member.email)}
+                            onChange={(event) => toggle([member.email], event.target.checked)}
+                          />
+                          <span>
+                            {member.name || member.email}
+                            {member.role === "leader" ? " (responsable)" : ""}
+                            <span className={`block ${supportText}`}>{member.email}</span>
+                          </span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+      <label className={fieldLabel}>
+        Message du courriel
+        <textarea name="mailNote" rows={4} className={fieldControl} />
+      </label>
+    </fieldset>
+  );
+}
+
 function PublishButtons({ pending, draft, publish }: { pending: boolean; draft: string; publish: string }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row">
@@ -487,7 +558,7 @@ function ImageField({ hint }: { hint?: string }) {
               }
               return file ? URL.createObjectURL(file) : null;
             });
-            setMessage(file && file.size > IMAGE_LIMIT ? "Cette image dépasse 3,5 Mo." : "");
+            setMessage(file && file.size > IMAGE_MAX_BYTES ? `Cette image dépasse ${IMAGE_MAX_MB} Mo.` : "");
           }}
         />
       </label>

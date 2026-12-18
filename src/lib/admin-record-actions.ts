@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { readAdminSession } from "@/lib/admin-session";
-import { sendAdminCampaign } from "@/lib/email/service";
+import { sendAdminCampaign, sendResultsToParticipants } from "@/lib/email/service";
 import { cleanText, isPublicMailPath, parseAudiences } from "@/lib/email/rules";
 import {
   isEditorialId,
@@ -12,6 +12,8 @@ import {
   type EditorialImage,
 } from "@/lib/editorial-store";
 import { isRegistrationCardSlot } from "@/lib/registration-card-images";
+import { IMAGE_LIMIT_DETAIL, IMAGE_MAX_BYTES } from "@/lib/upload-limits";
+import { stripRichImages } from "@/lib/rich-text";
 import {
   deleteActivity,
   deleteAnnouncement,
@@ -27,10 +29,7 @@ export type AdminActionState = {
   detail?: string;
 } | null;
 
-const IMAGE_LIMIT = Math.floor(3.5 * 1024 * 1024);
-const WORKBOOK_LIMIT = IMAGE_LIMIT;
 const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
-const IMAGE_DETAIL = "L'image doit être un JPEG, PNG ou WebP de 3,5 Mo au plus.";
 
 export async function savePhaseAction(
   _previous: AdminActionState,
@@ -102,16 +101,17 @@ export async function saveResultAction(
     return { status: "forbidden" };
   }
 
-  const workbook = await readUploadedWorkbook(formData.get("workbook"));
-  if (workbook === "invalid") {
-    return { status: "invalid", detail: "Le classeur doit être un fichier .xls ou .xlsx de 3,5 Mo au plus." };
-  }
+  // Résultats : partage uniquement par lien Google Sheet (aucun fichier .xls/.xlsx, aucune image).
   const workbookUrl = parseWorkbookUrl(String(formData.get("workbookUrl") ?? ""));
   if (workbookUrl === "invalid") {
     return {
       status: "invalid",
-      detail: "Le lien doit être une adresse https Google Sheets (docs.google.com/spreadsheets).",
+      detail: "Le lien doit être une adresse Google Sheets : https://docs.google.com/spreadsheets/d/…",
     };
+  }
+  const publish = formData.get("intent") === "publish";
+  if (publish && workbookUrl.length === 0) {
+    return { status: "invalid", detail: "Collez le lien Google Sheet des résultats avant de publier." };
   }
 
   const place1 = String(formData.get("place1") ?? "");
@@ -125,18 +125,24 @@ export async function saveResultAction(
   const teamPlaces = parsedPlaces.filter((item) => !official.has(item.teamId));
 
   const saved = await saveResult({
-    statement: String(formData.get("statement") ?? ""),
+    statement: stripRichImages(String(formData.get("statement") ?? "")),
     place1,
     place2,
     place3,
-    publish: formData.get("intent") === "publish",
-    workbook,
+    publish,
+    workbook: null,
     workbookUrl,
     teamPlaces,
   });
   if (saved.status === "ok") {
     refreshPublic();
-    return finishPublication(saved.publicPath, formData, "Résultat publié");
+    if (saved.detail) {
+      return { status: "ok", detail: saved.detail };
+    }
+    if (!publish) {
+      return { status: "ok" };
+    }
+    return finishResultMail(formData);
   }
 
   return { status: saved.status, detail: saved.detail };
@@ -152,7 +158,7 @@ export async function saveActivityAction(
 
   const image = await readUploadedImage(formData.get("image"));
   if (image === "invalid") {
-    return { status: "invalid", detail: IMAGE_DETAIL };
+    return { status: "invalid", detail: IMAGE_LIMIT_DETAIL };
   }
 
   const occurredOn = String(formData.get("occurredOn") ?? "");
@@ -208,7 +214,7 @@ export async function saveGalleryAction(
   const description = String(formData.get("description") ?? "").trim();
   const image = await readUploadedImage(formData.get("image"));
   if (image === "invalid") {
-    return { status: "invalid", detail: IMAGE_DETAIL };
+    return { status: "invalid", detail: IMAGE_LIMIT_DETAIL };
   }
 
   const publish = formData.get("intent") === "publish";
@@ -284,7 +290,7 @@ export async function saveWorkshopCardImageAction(
 
   const image = await readUploadedImage(formData.get("image"));
   if (image === "invalid" || image === null) {
-    return { status: "invalid", detail: IMAGE_DETAIL };
+    return { status: "invalid", detail: IMAGE_LIMIT_DETAIL };
   }
 
   const saved = await writeRegistrationCardImage(slot, image);
@@ -301,7 +307,7 @@ async function readUploadedImage(value: FormDataEntryValue | null): Promise<Edit
     return null;
   }
 
-  if (value.size > IMAGE_LIMIT) {
+  if (value.size > IMAGE_MAX_BYTES) {
     return "invalid";
   }
 
@@ -344,69 +350,13 @@ function parseWorkbookUrl(value: string): string | "invalid" {
 
   try {
     const url = new URL(text);
-    if (url.protocol !== "https:") {
+    if (url.protocol !== "https:" || url.hostname.toLowerCase() !== "docs.google.com") {
       return "invalid";
     }
-    const host = url.hostname.toLowerCase();
-    const path = url.pathname.toLowerCase();
-    if (host === "docs.google.com" && path.includes("/spreadsheets/")) {
-      return url.toString();
-    }
-    if (host === "sheets.google.com" || (host.endsWith(".google.com") && path.includes("/spreadsheets/"))) {
-      return url.toString();
-    }
-    return "invalid";
+    return /^\/spreadsheets\/d\/[\w-]+(\/|$)/.test(url.pathname) ? url.toString() : "invalid";
   } catch {
     return "invalid";
   }
-}
-
-async function readUploadedWorkbook(
-  value: FormDataEntryValue | null,
-): Promise<{ name: string; type: string; bytes: Uint8Array } | null | "invalid"> {
-  if (!(value instanceof File) || value.size === 0) {
-    return null;
-  }
-
-  if (value.size > WORKBOOK_LIMIT || /\.xlsm$/i.test(value.name)) {
-    return "invalid";
-  }
-
-  const bytes = new Uint8Array(await value.arrayBuffer());
-  const type = workbookTypeOf(bytes);
-  const name = type ? workbookNameOf(value.name, type) : null;
-  if (!type || !name) {
-    return "invalid";
-  }
-
-  return { name, type, bytes };
-}
-
-function workbookTypeOf(bytes: Uint8Array): string | null {
-  if (bytes.length >= 8 && bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0) {
-    return "application/vnd.ms-excel";
-  }
-
-  if (bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04) {
-    return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-  }
-
-  return null;
-}
-
-function workbookNameOf(value: string, type: string): string | null {
-  const extension = type === "application/vnd.ms-excel" ? ".xls" : ".xlsx";
-  const base = (value.split(/[/\\]/).pop() ?? "").trim();
-  if (/\.xlsm$/i.test(base)) {
-    return null;
-  }
-
-  const cleaned = base.replace(/[^\w.\- ()]/g, "").slice(0, 80);
-  if (cleaned.toLowerCase().endsWith(extension)) {
-    return cleaned;
-  }
-
-  return `resultats-equipes${extension}`;
 }
 
 function imageTypeOf(bytes: Uint8Array): string | null {
@@ -459,6 +409,51 @@ function refreshPublic() {
   revalidatePath("/en/calendrier");
   revalidatePath("/fr/feuille-de-route");
   revalidatePath("/en/feuille-de-route");
+  revalidatePath("/fr/equipe");
+  revalidatePath("/en/equipe");
+  revalidatePath("/fr/resultats");
+  revalidatePath("/en/resultats");
+}
+
+async function finishResultMail(formData: FormData): Promise<AdminActionState> {
+  const emails = formData.getAll("participant").map(String);
+  if (emails.length === 0) {
+    return {
+      status: "ok",
+      detail: "Résultat publié. Aucun courriel n'est parti : cochez au moins un participant avant de publier.",
+    };
+  }
+
+  try {
+    const batch = await sendResultsToParticipants({
+      subject: "Résultats du concours Cardano Impact DR Congo",
+      body: cleanText(String(formData.get("mailNote") ?? ""), 4000),
+      emails,
+      locale: "fr",
+    });
+    const ignored = batch.ignored > 0 ? ` ${batch.ignored} adresse(s) inconnue(s) ignorée(s).` : "";
+    if (batch.availability !== "ok") {
+      return {
+        status: "ok",
+        detail:
+          batch.availability === "missing"
+            ? "Résultat publié. Les tables de courriel manquent : appliquez la migration Communications, puis reprenez dans Communications."
+            : "Résultat publié. L'envoi des courriels a échoué : vérifiez RESEND_API_KEY et reprenez dans Communications.",
+      };
+    }
+    if (batch.sent === 0 && batch.failed === 0 && batch.remaining === 0) {
+      return { status: "ok", detail: `Résultat publié. Aucun participant coché n'a été trouvé.${ignored}` };
+    }
+    if (batch.failed > 0 || batch.remaining > 0) {
+      return {
+        status: "ok",
+        detail: `Résultat publié. Courriels : ${batch.sent} envoyé(s), ${batch.failed} échec(s), ${batch.remaining} restant(s). Reprenez dans Communications.${ignored}`,
+      };
+    }
+    return { status: "ok", detail: `Résultat publié. ${batch.sent} courriel(s) envoyé(s) aux participants.${ignored}` };
+  } catch {
+    return { status: "ok", detail: "Résultat publié. L'envoi des courriels a échoué : reprenez-le dans Communications." };
+  }
 }
 
 async function finishPublication(publicPath: string | null, formData: FormData, title: string): Promise<AdminActionState> {

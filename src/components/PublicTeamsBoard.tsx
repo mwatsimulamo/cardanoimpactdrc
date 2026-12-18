@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { StatusMessage } from "@/components/StatusMessage";
 import type { Dictionary } from "@/content/types";
 import type { MemberRole, PublicTeam } from "@/lib/team-registration";
@@ -91,19 +90,16 @@ export function ResultsWorkbookButton({
   href?: string | null;
   newTabLabel?: string;
 }) {
-  if (href) {
-    return (
-      <a className={articleButton} href={href} target="_blank" rel="noopener noreferrer">
-        {label}
-        {newTabLabel ? <span className="sr-only"> ({newTabLabel})</span> : null}
-      </a>
-    );
+  // Lien Google Sheet uniquement : sans lien, pas de bouton.
+  if (!href) {
+    return null;
   }
 
   return (
-    <Link className={articleButton} href="/media/results/workbook">
+    <a className={articleButton} href={href} target="_blank" rel="noopener noreferrer">
       {label}
-    </Link>
+      {newTabLabel ? <span className="sr-only"> ({newTabLabel})</span> : null}
+    </a>
   );
 }
 

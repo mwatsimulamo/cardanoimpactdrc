@@ -301,5 +301,10 @@ function escapeHtml(value: string): string {
 }
 
 function safeHref(value: string): boolean {
-  return /^https:\/\/www\.cardanoimpactdrc\.org(\/|$)/.test(value) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(value);
+  return (
+    /^https:\/\/www\.cardanoimpactdrc\.org(\/|$)/.test(value) ||
+    /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(value) ||
+    // Résultats : bouton vers le Google Sheet publié.
+    /^https:\/\/docs\.google\.com\/spreadsheets\/d\/[\w-]+(\/|$)/.test(value)
+  );
 }

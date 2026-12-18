@@ -322,7 +322,8 @@ export const readPublishedResult = cache(async function readPublishedResult(): P
   return {
     places,
     statement: { fr: draft.statement, en: draft.statement },
-    hasWorkbook: workbookUrl.length > 0 || draft.workbookName.trim().length > 0,
+    // Résultats : seul un lien Google Sheet est partagé (plus de fichier .xls/.xlsx).
+    hasWorkbook: workbookUrl.length > 0,
     workbookUrl: workbookUrl.length > 0 ? workbookUrl : null,
   };
 });

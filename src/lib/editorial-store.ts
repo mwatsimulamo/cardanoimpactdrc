@@ -532,9 +532,15 @@ export async function writeResultFile(
       current.data
         ? supabase.from("competition_results").update(values).eq("id", current.data.id)
         : supabase.from("competition_results").insert(values);
-    let { error } = await write(payload);
+
+    const core = { ...payload };
+    delete core.workbook_name;
+    delete core.workbook_type;
+    delete core.workbook_data;
+
+    let { error } = await write(core);
     if (error && isUnknownColumn(error.message, ["statement_en"])) {
-      const withoutEn = { ...payload };
+      const withoutEn = { ...core };
       delete withoutEn.statement_en;
       error = (await write(withoutEn)).error;
     }
@@ -545,7 +551,7 @@ export async function writeResultFile(
           detail: "La colonne du lien Google Sheet manque. Appliquez la migration des résultats totaux, puis enregistrez à nouveau.",
         };
       }
-      const withoutUrl = { ...payload };
+      const withoutUrl = { ...core };
       delete withoutUrl.workbook_url;
       error = (await write(withoutUrl)).error;
     }
@@ -556,44 +562,36 @@ export async function writeResultFile(
           detail: "La colonne des places suivantes manque. Appliquez la migration des places résultats.",
         };
       }
-      const withoutPlaces = { ...payload };
+      const withoutPlaces = { ...core };
       delete withoutPlaces.team_places;
       error = (await write(withoutPlaces)).error;
     }
-    return error ? classifyDetailed(error) : { status: "ok" };
+    if (error) {
+      return classifyDetailed(error);
+    }
+
+    if (workbook) {
+      const attached = await write({
+        workbook_name: payload.workbook_name,
+        workbook_type: payload.workbook_type,
+        workbook_data: payload.workbook_data,
+      });
+      if (attached.error) {
+        return {
+          status: "ok",
+          detail:
+            "Résultat enregistré. Le classeur n'a pas pu être joint (fichier trop lourd). Les places, le texte et les images sont bien enregistrés. Ajoutez un lien Google Sheet ou un fichier plus léger.",
+        };
+      }
+    }
+
+    return { status: "ok" };
   } catch (error) {
     unstable_rethrow(error);
     return {
       status: "error",
       detail: error instanceof Error ? error.message : "Écriture du résultat impossible.",
     };
-  }
-}
-
-const WORKBOOK_TYPES = new Set([
-  "application/vnd.ms-excel",
-  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-]);
-
-export async function readResultWorkbook(): Promise<{ bytes: Uint8Array; type: string; name: string; status: string } | null> {
-  try {
-    const supabase = createServiceRoleSupabaseClient();
-    const { data, error } = await supabase
-      .from("competition_results")
-      .select("status,workbook_name,workbook_type,workbook_data")
-      .limit(1)
-      .maybeSingle();
-    const bytes = data ? decodeImage(data.workbook_data) : null;
-    if (error || !data || !WORKBOOK_TYPES.has(data.workbook_type) || !bytes || bytes.byteLength === 0) {
-      return null;
-    }
-
-    const fallback = data.workbook_type === "application/vnd.ms-excel" ? "resultats-equipes.xls" : "resultats-equipes.xlsx";
-    const name = typeof data.workbook_name === "string" && data.workbook_name.trim().length > 0 ? data.workbook_name.trim() : fallback;
-    return { bytes, type: data.workbook_type, name, status: data.status };
-  } catch (error) {
-    unstable_rethrow(error);
-    return null;
   }
 }
 

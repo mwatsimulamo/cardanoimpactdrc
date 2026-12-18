@@ -94,6 +94,7 @@ export type Dictionary = {
     phasesNow: string;
     phasesDoneCount: string;
     phasesFinale: string;
+    phasesFinaleCta: string;
     phasesWeekend: string;
     phaseDay: string;
     phaseDays: string;
@@ -110,6 +111,20 @@ export type Dictionary = {
     statsTeams: string;
     statsParticipants: string;
     statsLink: string;
+    statsLede: string;
+    statsArticles: string;
+    statsResearchDays: string;
+    statsByCity: string;
+    statsBySector: string;
+    statsBreakdownNote: string;
+    statsNorthKivu: string;
+    statsSouthKivu: string;
+    statsProgramTitle: string;
+    statsCompetitionTitle: string;
+    programFigures: Record<"sessions" | "sessionParticipants" | "workshopParticipants" | "forumAccounts" | "wallets", string>;
+    sectors: Record<"education" | "finance" | "land" | "humanitarian" | "health" | "trade" | "culture", string>;
+    phasesNext: string;
+    phasesAllDone: string;
     latestAnnouncements: string;
     latestAnnouncementsLede: string;
     announcementRead: string;
@@ -557,9 +572,13 @@ export type Dictionary = {
     workbookLede: string;
     pendingTitle: string;
     pendingDate: string;
-    membersLabel: string;
     researchLabel: string;
     readArticleShort: string;
+    spotlightTitle: string;
+    spotlightLede: string;
+    spotlightCta: string;
+    spotlightClose: string;
+    spotlightReopen: string;
   };
   faq: {
     title: string;

@@ -13,7 +13,6 @@ export type PublishedPlace = {
   place: number;
   articleUrl: string | null;
   articleTitle: string | null;
-  memberNames: readonly string[];
 };
 
 export type PublishedResult = {

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { ConstellationBackground } from "@/components/ConstellationBackground";
+import { ResultsSpotlight } from "@/components/ResultsSpotlight";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { getDictionary } from "@/content/get-dictionary";
 import { canonicalOrigin } from "@/lib/metadata";
@@ -118,6 +119,9 @@ export default async function LocaleLayout({
           }
         >
           <SiteFooter {...chrome} />
+        </Suspense>
+        <Suspense fallback={null}>
+          <ResultsSpotlight locale={locale} dictionary={dictionary} />
         </Suspense>
         <Analytics />
       </body>

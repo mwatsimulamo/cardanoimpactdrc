@@ -3,6 +3,7 @@ import { ArticleBody } from "@/components/ArticleBody";
 import type { Dictionary } from "@/content/types";
 import { localePath, type Locale } from "@/lib/locales";
 import type { PublishedPlace, PublishedResult } from "@/lib/public-data";
+import { resultDisplayName } from "@/lib/team-display";
 
 /*
  * Section « Résultats » du concours : bandeau d'annonce, podium (2 · 1 · 3 sur
@@ -25,6 +26,7 @@ type Medal = {
   band: string;
   medal: string;
   pedestal: string;
+  topic: string;
   pedestalHeight: string;
   order: string;
   /** Décalage haut : avec le socle, toutes les cartes gardent la même hauteur. */
@@ -38,6 +40,7 @@ function medalFor(place: number): Medal {
       band: "bg-[#F7D117] text-[#0b1736]",
       medal: "bg-[#0033AD] text-[#F7D117] ring-4 ring-white",
       pedestal: "bg-[#0033AD] text-[#F7D117]",
+      topic: "border-[#e9c11c] bg-[#fff8d6] text-[#7a5d00]",
       pedestalHeight: "md:h-28",
       order: "md:order-2",
       lift: "",
@@ -50,6 +53,7 @@ function medalFor(place: number): Medal {
       band: "bg-[#e4e9f0] text-[#0b1736]",
       medal: "bg-[#8a97ab] text-white ring-4 ring-white",
       pedestal: "bg-[#2454D6] text-white",
+      topic: "border-[#8a97ab] bg-[#f1f4f8] text-[#4a566a]",
       pedestalHeight: "md:h-20",
       order: "md:order-1",
       lift: "md:pt-8",
@@ -61,6 +65,7 @@ function medalFor(place: number): Medal {
     band: "bg-[#f6e3cf] text-[#3b230c]",
     medal: "bg-[#a0622b] text-white ring-4 ring-white",
     pedestal: "bg-[#4d74de] text-white",
+    topic: "border-[#a0622b] bg-[#fbf0e4] text-[#7a4416]",
     pedestalHeight: "md:h-14",
     order: "md:order-3",
     lift: "md:pt-14",
@@ -213,36 +218,27 @@ function PodiumCard({ place, dictionary }: { place: PublishedPlace; dictionary: 
 
         <div className="flex flex-1 flex-col gap-4 px-5 py-5">
           <h4 className={`break-words text-[1.375rem] font-bold leading-[1.25] tracking-[-0.01em] md:text-[1.5rem] ${INK}`}>
-            {place.name}
+            {resultDisplayName(place.name)}
           </h4>
 
           {place.articleTitle ? (
-            <div>
-              <p className={`text-[0.8125rem] font-semibold uppercase tracking-[0.05em] ${QUIET}`}>
+            <figure className={`relative overflow-hidden rounded-xl border-l-4 px-4 pb-4 pt-3.5 ${medal.topic}`}>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-1 -top-5 select-none font-serif text-[5.5rem] leading-none opacity-15"
+              >
+                &ldquo;
+              </span>
+              <figcaption className="relative inline-flex items-center gap-1.5 text-[0.75rem] font-bold uppercase tracking-[0.07em]">
+                <BookIcon className="size-4 shrink-0" />
                 {copy.researchLabel}
-              </p>
-              <p className={`mt-1 text-[1.0625rem] font-semibold leading-[1.45] text-pretty ${BODY}`}>
+              </figcaption>
+              <blockquote
+                className={`relative mt-2 font-serif text-[1.125rem] font-semibold italic leading-[1.45] text-pretty ${INK}`}
+              >
                 {place.articleTitle}
-              </p>
-            </div>
-          ) : null}
-
-          {place.memberNames.length > 0 ? (
-            <div>
-              <p className={`text-[0.8125rem] font-semibold uppercase tracking-[0.05em] ${QUIET}`}>
-                {copy.membersLabel}
-              </p>
-              <ul className="mt-2 flex flex-wrap gap-1.5">
-                {place.memberNames.map((name, index) => (
-                  <li
-                    key={`${place.teamId}-${index}`}
-                    className="rounded-full bg-[#eef2f8] px-2.5 py-1 text-[0.875rem] font-medium leading-tight text-[#1b2430]"
-                  >
-                    {name}
-                  </li>
-                ))}
-              </ul>
-            </div>
+              </blockquote>
+            </figure>
           ) : null}
 
           <div className="mt-auto pt-1">
@@ -283,9 +279,14 @@ function RankingRow({ place, dictionary }: { place: PublishedPlace; dictionary: 
           {place.place}
         </span>
         <div className="min-w-0">
-          <h4 className={`break-words text-[1.125rem] font-bold leading-[1.3] ${INK}`}>{place.name}</h4>
+          <h4 className={`break-words text-[1.125rem] font-bold leading-[1.3] ${INK}`}>
+            {resultDisplayName(place.name)}
+          </h4>
           {place.articleTitle ? (
-            <p className={`mt-1 text-[0.9375rem] leading-[1.5] text-pretty ${QUIET}`}>{place.articleTitle}</p>
+            <p className="mt-1.5 flex items-start gap-1.5 font-serif text-[1rem] italic leading-[1.5] text-pretty text-[#2a3a55]">
+              <BookIcon className="mt-1 size-4 shrink-0 text-[#0033AD]" />
+              <span>{place.articleTitle}</span>
+            </p>
           ) : null}
         </div>
       </div>
@@ -393,6 +394,15 @@ function AnnouncementsLink({ locale, label }: { locale: Locale; label: string })
 }
 
 type IconProps = { className?: string };
+
+function BookIcon({ className }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z" />
+      <path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M8 7h8M8 11h6" />
+    </svg>
+  );
+}
 
 function TrophyIcon({ className }: IconProps) {
   return (

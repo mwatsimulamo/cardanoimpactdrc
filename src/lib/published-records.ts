@@ -298,7 +298,6 @@ export const readPublishedResult = cache(async function readPublishedResult(): P
   const links = await articleUrlByTeam(ranked.map((item) => item.teamId));
   const submitted = await readSubmittedPublicTeams();
   const titles = new Map<string, string>();
-  const members = new Map<string, string[]>();
   if (submitted.status === "ready") {
     for (const team of submitted.teams) {
       if (team.articleUrl) {
@@ -307,10 +306,6 @@ export const readPublishedResult = cache(async function readPublishedResult(): P
       if (team.articleTitle) {
         titles.set(team.id, team.articleTitle);
       }
-      members.set(
-        team.id,
-        team.members.map((member) => `${member.givenName} ${member.familyName}`.trim()).filter(Boolean),
-      );
     }
   }
   const places = ranked
@@ -320,7 +315,6 @@ export const readPublishedResult = cache(async function readPublishedResult(): P
       place: item.place,
       articleUrl: links.get(item.teamId) ?? null,
       articleTitle: titles.get(item.teamId) ?? null,
-      memberNames: members.get(item.teamId) ?? [],
     }))
     .filter((place) => place.name.length > 0)
     .sort((left, right) => left.place - right.place);

@@ -1,17 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+
+// useLayoutEffect côté navigateur seulement (pas d'avertissement au rendu serveur).
+const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /**
- * Nombre qui « compte » de 0 jusqu'à sa valeur quand il entre à l'écran.
- * Le rendu serveur montre déjà la valeur finale (lisible sans JavaScript),
- * et rien ne bouge si la personne a demandé de réduire les animations.
+ * Nombre qui « compte » de 0 jusqu'à sa valeur, comme un compteur, dès que
+ * la personne arrive sur la section (aussi si elle est déjà visible au chargement).
+ * Le rendu serveur montre la valeur finale (lisible sans JavaScript), et rien
+ * ne bouge si la personne a demandé de réduire les animations.
  */
 export function AnimatedNumber({
   value,
   locale,
   decimals = 0,
-  duration = 1200,
+  duration = 1400,
 }: {
   value: number;
   locale: string;
@@ -21,17 +25,14 @@ export function AnimatedNumber({
   const ref = useRef<HTMLSpanElement>(null);
   const [shown, setShown] = useState(value);
 
-  useEffect(() => {
+  useBeforePaint(() => {
     const node = ref.current;
     if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
 
-    // Encore hors écran : on part de 0 sans que cela se voie.
-    if (node.getBoundingClientRect().top > window.innerHeight) {
-      setShown(0);
-    }
-
+    // Remise à 0 avant le premier affichage : pas de saut visible.
+    setShown(0);
     let frame = 0;
     const observer = new IntersectionObserver(
       (entries) => {
@@ -50,7 +51,7 @@ export function AnimatedNumber({
         };
         frame = requestAnimationFrame(tick);
       },
-      { threshold: 0.4 },
+      { threshold: 0.1 },
     );
 
     observer.observe(node);

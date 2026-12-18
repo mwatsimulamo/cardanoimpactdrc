@@ -5,6 +5,20 @@
  */
 export const researchTeamsTotal = 9;
 
+/**
+ * Chiffres du programme (formation, atelier, communauté), saisis à la main.
+ * `plus` affiche « + » après le nombre (valeur minimale).
+ */
+export const programFigures = [
+  { key: "sessions", value: 2, plus: false },
+  { key: "sessionParticipants", value: 40, plus: true },
+  { key: "workshopParticipants", value: 40, plus: true },
+  { key: "forumAccounts", value: 30, plus: true },
+  { key: "wallets", value: 10, plus: true },
+] as const;
+
+export type ProgramFigureKey = (typeof programFigures)[number]["key"];
+
 export const teamsByCity = [
   { city: "Goma", province: "north", teams: 6 },
   { city: "Butembo", province: "north", teams: 2 },

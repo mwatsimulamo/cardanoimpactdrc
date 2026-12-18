@@ -4,7 +4,7 @@ import { AnimatedBar } from "@/components/AnimatedBar";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { sectionTitle } from "@/components/classes";
 import type { Dictionary } from "@/content/types";
-import { percentOf, teamsByCity, teamsBySector } from "@/lib/competition-stats";
+import { percentOf, programFigures, teamsByCity, teamsBySector } from "@/lib/competition-stats";
 import { localePath, type Locale } from "@/lib/locales";
 import { readSubmittedPublicTeams } from "@/lib/participating-teams";
 import { inclusiveDayCount, listPublishedRoadmap } from "@/lib/program-roadmap";
@@ -80,7 +80,22 @@ export function HomeParticipationStats({
 
       {stats ? (
         <>
-          <dl className="mt-8 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+          <h3 className="mt-8 text-[0.875rem] font-bold uppercase tracking-[0.07em] text-[#F7D117]">
+            {home.statsProgramTitle}
+          </h3>
+          <dl className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-5">
+            {programFigures.map((figure) => (
+              <StatTile key={figure.key} label={home.programFigures[figure.key]} panel={panel}>
+                <AnimatedNumber value={figure.value} locale={locale} />
+                {figure.plus ? <span className="text-[#F7D117]">+</span> : null}
+              </StatTile>
+            ))}
+          </dl>
+
+          <h3 className="mt-8 text-[0.875rem] font-bold uppercase tracking-[0.07em] text-[#F7D117]">
+            {home.statsCompetitionTitle}
+          </h3>
+          <dl className="mt-3 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
             <div className="flex flex-col-reverse justify-end rounded-2xl bg-[#F7D117] px-5 py-5 text-[#0033AD] md:py-6">
               <dt className="mt-2 text-[0.9375rem] font-bold leading-snug">{home.statsArticles}</dt>
               <dd className="text-[3rem] font-bold leading-none md:text-[3.75rem]">
@@ -155,10 +170,6 @@ export function HomeParticipationStats({
           </div>
 
           <p className="mt-3 text-center text-[0.875rem] text-[#8ea3c4]">{home.statsBreakdownNote}</p>
-
-          <p className="mt-5 rounded-2xl bg-[#CE1126] px-5 py-4 text-center text-[1.0625rem] font-semibold leading-snug text-white md:rounded-full md:text-[1.25rem]">
-            <span className="font-bold">{home.statsQuestionLabel} :</span> {home.statsQuestion}
-          </p>
         </>
       ) : (
         <p className={`mx-auto mt-8 max-w-2xl ${panel} px-5 py-6 text-center text-[1rem] leading-[1.6] text-[#dfe8ff]`}>

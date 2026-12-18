@@ -119,8 +119,9 @@ export type Dictionary = {
     statsBreakdownNote: string;
     statsNorthKivu: string;
     statsSouthKivu: string;
-    statsQuestionLabel: string;
-    statsQuestion: string;
+    statsProgramTitle: string;
+    statsCompetitionTitle: string;
+    programFigures: Record<"sessions" | "sessionParticipants" | "workshopParticipants" | "forumAccounts" | "wallets", string>;
     sectors: Record<"education" | "finance" | "land" | "humanitarian" | "health" | "trade" | "culture", string>;
     phasesNext: string;
     phasesAllDone: string;

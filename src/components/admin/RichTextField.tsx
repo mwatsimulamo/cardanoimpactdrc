@@ -2,7 +2,15 @@
 
 import { useEffect, useId, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
 import { fieldLabel, supportText } from "@/components/classes";
-import { INLINE_IMAGE_MAX_BYTES, RICH_TEXT_MAX_CHARS, sanitizeRichText } from "@/lib/rich-text";
+import {
+  INLINE_IMAGE_MAX_BYTES,
+  INLINE_IMAGE_MAX_MB,
+  RICH_TEXT_MAX_CHARS,
+  sanitizeRichText,
+  stripRichImages,
+} from "@/lib/rich-text";
+
+const NO_IMAGE_NOTICE = "Les images ne sont pas acceptées dans ce texte. Elle a été retirée.";
 
 const tools = [
   { command: "bold", label: "Gras", title: "Mettre en gras", mark: "B" },
@@ -26,17 +34,21 @@ export function RichTextField({
   name,
   label,
   defaultValue = "",
+  allowImages = true,
 }: {
   name: string;
   label: string;
   defaultValue?: string;
+  /** false : aucune image (bouton masqué, collage refusé, images retirées). */
+  allowImages?: boolean;
 }) {
   const editorId = useId();
   const editorRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const started = useRef(false);
-  const initial = sanitizeRichText(defaultValue);
+  const cleaned = sanitizeRichText(defaultValue);
+  const initial = allowImages ? cleaned : stripRichImages(cleaned);
   const [notice, setNotice] = useState<string | null>(null);
   const [size, setSize] = useState(initial.length);
 
@@ -54,7 +66,13 @@ export function RichTextField({
   }, [initial]);
 
   function sync() {
-    const next = sanitizeRichText(editorRef.current?.innerHTML ?? "");
+    const editor = editorRef.current;
+    if (!allowImages && editor?.querySelector("img")) {
+      editor.querySelectorAll("img").forEach((image) => image.remove());
+      setNotice(NO_IMAGE_NOTICE);
+    }
+    const sanitized = sanitizeRichText(editor?.innerHTML ?? "");
+    const next = allowImages ? sanitized : stripRichImages(sanitized);
     if (fieldRef.current) {
       fieldRef.current.value = next;
     }
@@ -175,7 +193,7 @@ export function RichTextField({
       return;
     }
     if (file.size > INLINE_IMAGE_MAX_BYTES) {
-      setNotice("Cette image dépasse 3,5 Mo. Choisissez un fichier plus léger.");
+      setNotice(`Cette image dépasse ${INLINE_IMAGE_MAX_MB} Mo. Choisissez un fichier plus léger.`);
       return;
     }
 
@@ -214,6 +232,10 @@ export function RichTextField({
     const imageItem = Array.from(clipboard.items).find((item) => item.type.startsWith("image/"));
     if (imageItem) {
       event.preventDefault();
+      if (!allowImages) {
+        setNotice(NO_IMAGE_NOTICE);
+        return;
+      }
       insertImage(imageItem.getAsFile() ?? undefined);
       return;
     }
@@ -221,7 +243,7 @@ export function RichTextField({
     window.setTimeout(() => {
       sync();
       const html = editorRef.current?.innerHTML ?? "";
-      if (/<img\b/i.test(html) && !/data:image\//i.test(html)) {
+      if (allowImages && /<img\b/i.test(html) && !/data:image\//i.test(html)) {
         setNotice(
           "Les images externes collées ne sont pas conservées. Collez une image fichier (Ctrl+V) ou utilisez l'outil Image.",
         );
@@ -244,11 +266,15 @@ export function RichTextField({
       <label className={fieldLabel} htmlFor={editorId}>
         {label}
       </label>
-      <p className={`mt-2 ${supportText}`}>
-        Titres, listes, liens (Ctrl+K), citations et images. Collez une image directement dans le texte, ou utilisez l&apos;outil
-        Image. Chaque image : 3,5&nbsp;Mo au plus, à l&apos;original. Jusqu&apos;à deux images de cette taille peuvent coexister dans
-        le même texte.
-      </p>
+      {allowImages ? (
+        <p className={`mt-2 ${supportText}`}>
+          Titres, listes, liens (Ctrl+K), citations et images. Collez une image directement dans le texte, ou utilisez l&apos;outil
+          Image. Chaque image : {INLINE_IMAGE_MAX_MB}&nbsp;Mo au plus, à l&apos;original. Jusqu&apos;à deux images de cette taille peuvent coexister dans
+          le même texte.
+        </p>
+      ) : (
+        <p className={`mt-2 ${supportText}`}>Titres, listes, liens (Ctrl+K) et citations. Texte seul : aucune image.</p>
+      )}
       <div className="mt-2 flex flex-wrap gap-1 border border-line bg-surface p-2" role="toolbar" aria-label="Mise en forme">
         {tools.map((tool) => (
           <button
@@ -283,27 +309,31 @@ export function RichTextField({
           <span aria-hidden="true">⨯↗</span>
           <span className="sr-only">Retirer le lien</span>
         </button>
-        <button
-          type="button"
-          title="Insérer une image dans le texte"
-          aria-label="Insérer une image dans le texte"
-          className="inline-flex min-h-10 min-w-10 items-center justify-center px-2 text-[0.8125rem] font-semibold text-ink hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-          onClick={() => fileRef.current?.click()}
-        >
-          <span aria-hidden="true">▣</span>
-          <span className="sr-only">Image</span>
-        </button>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/gif"
-          className="sr-only"
-          tabIndex={-1}
-          onChange={(event) => {
-            insertImage(event.target.files?.[0]);
-            event.target.value = "";
-          }}
-        />
+        {allowImages ? (
+          <>
+            <button
+              type="button"
+              title="Insérer une image dans le texte"
+              aria-label="Insérer une image dans le texte"
+              className="inline-flex min-h-10 min-w-10 items-center justify-center px-2 text-[0.8125rem] font-semibold text-ink hover:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              onClick={() => fileRef.current?.click()}
+            >
+              <span aria-hidden="true">▣</span>
+              <span className="sr-only">Image</span>
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              className="sr-only"
+              tabIndex={-1}
+              onChange={(event) => {
+                insertImage(event.target.files?.[0]);
+                event.target.value = "";
+              }}
+            />
+          </>
+        ) : null}
       </div>
       <div
         id={editorId}
@@ -313,7 +343,15 @@ export function RichTextField({
         aria-label={label}
         contentEditable
         suppressContentEditableWarning
-        data-placeholder="Écrivez ici. Ctrl+K pour un lien. Collez une image avec Ctrl+V."
+        data-placeholder={
+          allowImages ? "Écrivez ici. Ctrl+K pour un lien. Collez une image avec Ctrl+V." : "Écrivez ici. Ctrl+K pour un lien."
+        }
+        onDrop={(event) => {
+          if (!allowImages && Array.from(event.dataTransfer.files).some((file) => file.type.startsWith("image/"))) {
+            event.preventDefault();
+            setNotice(NO_IMAGE_NOTICE);
+          }
+        }}
         className="article-editor article-body mt-0 min-h-80 border border-t-0 border-line bg-canvas px-4 py-4 text-base leading-[1.7] text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand md:px-6 md:py-6"
         onInput={sync}
         onPaste={onPaste}

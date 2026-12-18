@@ -15,6 +15,7 @@ import type { Dictionary } from "@/content/types";
 import { activityCategories, type ActivityCategory } from "@/lib/documented-activities";
 import { cardCoverImage, firstRichImage } from "@/lib/rich-text";
 import { listGalleryItems, registrationCardImageMeta } from "@/lib/editorial-store";
+import { listTeamRecipients } from "@/lib/email/service";
 import { registrationCardDefaults } from "@/lib/registration-card-images";
 import {
   readAdminActivities,
@@ -168,7 +169,11 @@ export async function AdminGalleryScreen({ dictionary }: { dictionary: Dictionar
 }
 
 export async function AdminResultScreen({ dictionary }: { dictionary: Dictionary }) {
-  const records = await readAdminResult();
+  const [records, recipients] = await Promise.all([
+    readAdminResult(),
+    listTeamRecipients().catch(() => ({ availability: "error" as const, rows: [] as const })),
+  ]);
+  const participants = recipients.availability === "ready" ? recipients.rows.filter((team) => team.members.length > 0) : [];
 
   return (
     <div className="space-y-8">
@@ -182,9 +187,9 @@ export async function AdminResultScreen({ dictionary }: { dictionary: Dictionary
           place1={records.draft.place1}
           place2={records.draft.place2}
           place3={records.draft.place3}
-          workbookName={records.draft.workbookName}
           workbookUrl={records.draft.workbookUrl}
           teamPlaces={records.draft.teamPlaces}
+          participants={participants}
         />
       </div>
       <p className={`admin-in-up ${supportText}`} style={{ ["--admin-delay" as string]: "180ms" }}>

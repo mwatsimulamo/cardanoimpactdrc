@@ -152,12 +152,16 @@ export function campaignMail(input: {
   publicPath: string | null;
   kind?: "campaign" | "publication";
   firstName?: string | null;
+  /** Résultats : le bouton ouvre directement ce Google Sheet. */
+  sheetUrl?: string | null;
 }): MailBody {
   const parsed = splitCta(input.body);
   const isPublication = input.kind === "publication";
   // Campagne libre : bouton seulement si un libellé a été fourni (lien derrière le bouton).
   // Notification de publication : libellés par défaut selon la page.
-  const action = actionFor(input.locale, input.publicPath, parsed.label, isPublication);
+  const action = input.sheetUrl
+    ? { label: input.locale === "en" ? "View the results" : "Voir les résultats", href: input.sheetUrl }
+    : actionFor(input.locale, input.publicPath, parsed.label, isPublication);
   const lead = isPublication ? publicationLead(input.locale, input.publicPath) : "";
   const rich = isRichText(parsed.message);
   const richHtml = rich ? sanitizeRichText(parsed.message) : undefined;

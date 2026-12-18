@@ -285,6 +285,86 @@ export async function sendAdminCampaign(input: {
   return dispatchCampaignUntilDone(campaign);
 }
 
+/**
+ * Résultats : courriel aux seuls participants cochés par l'administration.
+ * Les adresses sont vérifiées contre les membres actifs des équipes soumises ;
+ * une adresse inconnue est ignorée. Le bouton ouvre le Google Sheet publié.
+ */
+export async function sendResultsToParticipants(input: {
+  subject: string;
+  body: string;
+  emails: readonly string[];
+  locale: Locale;
+}): Promise<MailBatch & { ignored: number }> {
+  const wanted = new Set(input.emails.map((email) => normalizeEmail(email)).filter((email): email is string => email !== null));
+  if (wanted.size === 0) {
+    return { sent: 0, failed: 0, remaining: 0, availability: "ok", ignored: 0 };
+  }
+
+  const supabase = createServiceRoleSupabaseClient();
+  const result = await supabase
+    .from("teams")
+    .select("id,team_members(email,member_role,left_at)")
+    .eq("status", "submitted")
+    .limit(100);
+  const availability = classify(result.error);
+  if (availability !== "ok") {
+    return { sent: 0, failed: 0, remaining: 0, availability, ignored: 0 };
+  }
+
+  const people: MailRecipient[] = [];
+  for (const team of result.data ?? []) {
+    for (const member of Array.isArray(team.team_members) ? team.team_members : []) {
+      const email = normalizeEmail(member.email);
+      if (member.left_at !== null || !email || !wanted.has(email)) {
+        continue;
+      }
+      people.push({ email: member.email, audience: member.member_role === "leader" ? "leader" : "member", teamId: team.id });
+    }
+  }
+
+  const recipients = dedupeRecipients(people);
+  const ignored = Math.max(0, wanted.size - recipients.length);
+  if (recipients.length === 0) {
+    return { sent: 0, failed: 0, remaining: 0, availability: "ok", ignored };
+  }
+
+  const campaign = await insertCampaign({
+    kind: "publication",
+    subject: input.subject,
+    bodyNote: input.body,
+    publicPath: `/${input.locale}/resultats`,
+    locale: input.locale,
+  });
+  if (campaign === "missing" || campaign === "error") {
+    return { sent: 0, failed: 0, remaining: recipients.length, availability: campaign, ignored };
+  }
+
+  const queued = await enqueue(campaign, recipients, (person) => scopedMailKey(`results:${campaign}`, person.email));
+  if (!queued) {
+    return { sent: 0, failed: recipients.length, remaining: recipients.length, availability: "error", ignored };
+  }
+
+  return { ...(await dispatchCampaignUntilDone(campaign)), ignored };
+}
+
+/** Lien Google Sheet du résultat publié, ou null. */
+async function readPublishedSheetUrl(): Promise<string | null> {
+  const supabase = createServiceRoleSupabaseClient();
+  const result = await supabase
+    .from("competition_results")
+    .select("status,workbook_url")
+    .eq("status", "published")
+    .limit(1)
+    .maybeSingle();
+  if (result.error || !result.data || typeof result.data.workbook_url !== "string") {
+    return null;
+  }
+
+  const url = result.data.workbook_url.trim();
+  return /^https:\/\/docs\.google\.com\/spreadsheets\//.test(url) ? url : null;
+}
+
 export async function retryFailedDeliveries(): Promise<MailBatch> {
   const supabase = createServiceRoleSupabaseClient();
   const rows = await supabase
@@ -755,6 +835,7 @@ async function textFor(
     });
   }
 
+  const isResults = campaign.kind === "publication" && /^\/(fr|en)\/resultats$/.test(campaign.public_path ?? "");
   return campaignMail({
     locale: campaign.locale,
     subject: campaign.subject,
@@ -762,6 +843,7 @@ async function textFor(
     publicPath: campaign.public_path,
     kind: campaign.kind === "publication" ? "publication" : "campaign",
     firstName: teamFirstName,
+    sheetUrl: isResults ? await readPublishedSheetUrl() : null,
   });
 }
 

@@ -87,6 +87,14 @@ export type Dictionary = {
     phasesLegendTitle: string;
     phasesProgressLabel: string;
     phasesCardCta: string;
+    phasesStepLabel: string;
+    phasesStepsLabel: string;
+    phasesTotalDays: string;
+    phasesToday: string;
+    phasesNow: string;
+    phasesDoneCount: string;
+    phasesFinale: string;
+    phasesWeekend: string;
     phaseDay: string;
     phaseDays: string;
     teamLead: string;

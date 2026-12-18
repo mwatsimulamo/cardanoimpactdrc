@@ -132,7 +132,7 @@ export function ResultsShowcase({
             >
               &rdquo;
             </span>
-            <div className="relative text-[1.0625rem] leading-[1.75] [&_.text-ink]:text-[#1b2430]">
+            <div className="relative pr-8 text-[1.0625rem] leading-[1.75] md:pr-12 [&_.text-ink]:text-[#1b2430]">
               <ArticleBody text={result.statement[locale]} />
             </div>
           </div>

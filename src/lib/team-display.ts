@@ -23,7 +23,13 @@ export function resultCity(name: string, recorded: string): string | null {
     return match.city;
   }
 
-  const city = recorded.normalize("NFC").trim().replace(/\s+/g, " ");
+  // « Ville Goma », « ville de Goma », « Ville : Goma » → « Goma ».
+  const city = recorded
+    .normalize("NFC")
+    .trim()
+    .replace(/\s+/g, " ")
+    .replace(/^ville(?:\s*:\s*|\s+de\s+|\s+d['’]\s*|\s+)(?=\S)/i, "")
+    .trim();
   if (city.length === 0) {
     return null;
   }

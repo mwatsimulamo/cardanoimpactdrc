@@ -16,6 +16,9 @@ Couleurs imposées :
 | --- | --- |
 | Bleu principal | `#0033AD` |
 | Blanc | `#FFFFFF` |
+| Jaune | `#F7D117` |
+
+Le jaune fait partie de la charte. Il sert aux mises en avant : repères, chiffres clés, étape du concours, médaille d'or, bouton « Résultats ». Sur fond jaune, le texte est `#0033AD` ou `#0B1736`. Le jaune n'est jamais utilisé comme couleur de texte sur fond blanc (contraste insuffisant).
 
 Palette dérivée (A-15). Elle existe pour le texte, les bordures, les états de formulaire et le survol. Ce ne sont pas des couleurs de marque supplémentaires.
 
@@ -169,7 +172,7 @@ Le logo officiel est `public/brand/logo.png` (A-12). Il apparaît directement, s
 
 Ces choix ont été validés par l'organisation et priment sur les exclusions ci-dessus.
 
-- **Accents du drapeau RDC** : le jaune `#F7D117` et le rouge `#CE1126` servent d'accents (filet tricolore bleu · jaune · rouge, médaille d'or, étape du concours). Ils ne remplacent jamais le bleu `#0033AD` comme couleur principale.
+- **Rouge du drapeau RDC** : le rouge `#CE1126` sert seulement d'accent, avec le bleu et le jaune de la charte, dans le filet tricolore bleu · jaune · rouge. Il ne remplace jamais le bleu `#0033AD` comme couleur principale.
 - **Couleurs des étapes du calendrier** : uniquement des bleus de la palette (`#5B8CFF`, `#3CC8C8`, `#B7CDFF`, `#7EB6FF`, `#8EAFFF`), le jaune pour le concours et le blanc pour la finale. Pas de violet, de rose ni d'orange.
 - **Chiffres du programme sur l'accueil** : ils sont autorisés et comptent jusqu'à leur valeur à l'arrivée sur la page. L'animation est désactivée si `prefers-reduced-motion` est actif.
 - **Annonce des résultats** : une fenêtre s'ouvre une fois par visiteur, puis un bouton « Résultats » (angles de 2 pixels) permet de la rouvrir.

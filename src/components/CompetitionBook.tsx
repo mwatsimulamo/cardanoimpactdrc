@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArticleBody } from "@/components/ArticleBody";
-import { justifiedText, secondaryLink, sectionTitle, textLink } from "@/components/classes";
+import { justifiedText, secondaryLink, sectionTitle } from "@/components/classes";
 import { ForumArticleTemplateBanner } from "@/components/ForumArticleTemplateBanner";
 import { ForumGuideVideoDock } from "@/components/ForumGuideVideoDock";
 import { MenuBook, SectionHeading } from "@/components/MenuBook";
 import { guideSectionLinks, ParticipantGuide } from "@/components/ParticipantGuide";
-import { ForumArticleButton, placeAppearance, PublicTeamsBoard, ResultsWorkbookButton, type PublicTeamRank } from "@/components/PublicTeamsBoard";
+import { PublicTeamsBoard, type PublicTeamRank } from "@/components/PublicTeamsBoard";
+import { ResultsShowcase } from "@/components/ResultsShowcase";
 import { getDictionary } from "@/content/get-dictionary";
 import type { Dictionary } from "@/content/types";
 import { localePath, type Locale } from "@/lib/locales";
@@ -307,72 +307,5 @@ async function PublishedResults({
   dictionary: Dictionary;
 }) {
   const result = await readPublishedResult();
-
-  return result === null ? (
-          <div className="mt-8 space-y-4">
-            <p className={justifiedText}>{dictionary.results.empty}</p>
-            <p className={justifiedText}>{dictionary.results.pendingNote}</p>
-            <p>
-              <Link className={textLink} href={localePath(locale, "annonces")}>
-                {dictionary.nav.announcements}
-              </Link>
-            </p>
-          </div>
-        ) : (
-          <div className="mt-8 space-y-8">
-            <ol className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {result.places.map((place) => {
-                const tone = placeAppearance(place.place);
-                const label =
-                  place.place <= 3
-                    ? dictionary.participatingTeams.places[place.place - 1]
-                    : `${dictionary.participatingTeams.placeLabel} ${place.place}`;
-                return (
-                  <li key={place.teamId} className={`flex h-full flex-col overflow-hidden rounded-2xl ${tone.shell}`}>
-                    <div className={`flex min-w-0 items-start gap-3 px-4 py-4 ${tone.namePlate}`}>
-                      <p
-                        className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full text-[1.05rem] font-bold tabular-nums ${tone.badge}`}
-                      >
-                        <span className="sr-only">{label} </span>
-                        {place.place}
-                      </p>
-                      <h3
-                        className="min-w-0 truncate text-[1.2rem] font-bold leading-[1.25] tracking-[-0.01em] md:text-[1.3rem]"
-                        title={place.name}
-                      >
-                        {place.name}
-                      </h3>
-                    </div>
-                    <div className={`mt-auto px-4 py-4 ${tone.body}`}>
-                      {place.articleUrl ? (
-                        <ForumArticleButton
-                          href={place.articleUrl}
-                          label={dictionary.participatingTeams.readArticle}
-                          newTabLabel={dictionary.links.opensNewTab}
-                        />
-                      ) : (
-                        <p className={`text-[0.9375rem] leading-[1.5] ${tone.quiet}`}>
-                          {dictionary.participatingTeams.articleMissing}
-                        </p>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-            <ArticleBody text={result.statement[locale]} />
-            {result.hasWorkbook ? (
-              <ResultsWorkbookButton
-                label={dictionary.results.fullResults}
-                href={result.workbookUrl}
-                newTabLabel={dictionary.links.opensNewTab}
-              />
-            ) : null}
-            <p>
-              <Link className={textLink} href={localePath(locale, "annonces")}>
-                {dictionary.nav.announcements}
-              </Link>
-            </p>
-          </div>
-        );
+  return <ResultsShowcase locale={locale} dictionary={dictionary} result={result} />;
 }

@@ -16,6 +16,9 @@ Couleurs imposées :
 | --- | --- |
 | Bleu principal | `#0033AD` |
 | Blanc | `#FFFFFF` |
+| Jaune | `#F7D117` |
+
+Le jaune fait partie de la charte. Il sert aux mises en avant : repères, chiffres clés, étape du concours, médaille d'or, bouton « Résultats ». Sur fond jaune, le texte est `#0033AD` ou `#0B1736`. Le jaune n'est jamais utilisé comme couleur de texte sur fond blanc (contraste insuffisant).
 
 Palette dérivée (A-15). Elle existe pour le texte, les bordures, les états de formulaire et le survol. Ce ne sont pas des couleurs de marque supplémentaires.
 
@@ -164,3 +167,13 @@ Conception à partir de la largeur étroite. Points de contrôle : 360, 768 et 1
 Emoji. Dégradés décoratifs. Ombres longues. Boutons en pilule. Illustrations génériques de blockchain, de globe ou de jeunesse. Carrousel. Bandeau de logos. Chiffres d'impact. Thème sombre et classes `dark:`. Photo ou icône dont la licence et l'origine ne sont pas dans le dépôt.
 
 Le logo officiel est `public/brand/logo.png` (A-12). Il apparaît directement, sans cadre ni fond ajouté, dans l'en-tête, le pied de page et l'administration, à côté du nom « CIPot-DR Congo ». Le dessin n'est pas recoloré. Aucun autre signe n'est importé.
+
+## Décisions de l'organisation (décembre 2026)
+
+Ces choix ont été validés par l'organisation et priment sur les exclusions ci-dessus.
+
+- **Rouge du drapeau RDC** : le rouge `#CE1126` sert seulement d'accent, avec le bleu et le jaune de la charte, dans le filet tricolore bleu · jaune · rouge. Il ne remplace jamais le bleu `#0033AD` comme couleur principale.
+- **Couleurs des étapes du calendrier** : uniquement des bleus de la palette (`#5B8CFF`, `#3CC8C8`, `#B7CDFF`, `#7EB6FF`, `#8EAFFF`), le jaune pour le concours et le blanc pour la finale. Pas de violet, de rose ni d'orange.
+- **Chiffres du programme sur l'accueil** : ils sont autorisés et comptent jusqu'à leur valeur à l'arrivée sur la page. L'animation est désactivée si `prefers-reduced-motion` est actif.
+- **Annonce des résultats** : une fenêtre s'ouvre une fois par visiteur, puis un bouton « Résultats » (angles de 2 pixels) permet de la rouvrir.
+- **Page Résultats** : fond blanc (`.reading`), cartes `rounded-xl` sans ombre, boutons `rounded-[2px]`, aucun dégradé hors du filet tricolore.

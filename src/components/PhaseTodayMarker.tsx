@@ -44,7 +44,7 @@ export function PhaseTodayChip({ start, totalDays, label }: { start: string; tot
     <div className="relative h-6" aria-hidden="true">
       {index !== null ? (
         <span
-          className={`absolute top-0.5 whitespace-nowrap rounded-full bg-white px-2 py-0.5 text-[0.6875rem] font-bold uppercase tracking-[0.04em] text-[#0033AD] shadow ${
+          className={`absolute top-0.5 whitespace-nowrap rounded-full bg-white px-2 py-0.5 text-[0.6875rem] font-bold uppercase tracking-[0.04em] text-[#0033AD] ${
             left > 85 ? "-translate-x-full" : left < 15 ? "" : "-translate-x-1/2"
           }`}
           style={{ left: left > 85 ? `calc(${left}% + 0.5rem)` : `${left}%` }}
@@ -66,7 +66,7 @@ export function PhaseTodayLine({ start, totalDays }: { start: string; totalDays:
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute -bottom-3 -top-3 z-10 w-0.5 -translate-x-1/2 bg-white/90 shadow-[0_0_8px_rgb(255_255_255_/_60%)]"
+      className="pointer-events-none absolute -bottom-3 -top-3 z-10 w-0.5 -translate-x-1/2 bg-white/90"
       style={{ left: `${leftPercent(index, totalDays)}%` }}
     />
   );

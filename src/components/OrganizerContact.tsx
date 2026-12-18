@@ -167,9 +167,9 @@ function PortraitPhoto({
         <OriginalImage src={person.imageSrc} alt="" className="h-full w-full object-contain" />
       ) : null}
       {person.imageSrc && xHref ? (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-brand-pressed/80 px-3 py-2 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-brand-pressed/80 px-3 py-0.5 transition-opacity duration-150 [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
           <a
-            className="pointer-events-auto inline-flex items-center gap-2 text-[0.875rem] font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="pointer-events-auto inline-flex min-h-11 items-center gap-2 text-[0.875rem] font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             href={xHref}
             target="_blank"
             rel="noopener noreferrer"

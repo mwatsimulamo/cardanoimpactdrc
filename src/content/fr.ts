@@ -951,6 +951,7 @@ export const fr = {
     workbookLede: "Le tableau complet des résultats de toutes les équipes est disponible en ligne.",
     pendingTitle: "Résultats à venir",
     pendingDate: "Les équipes gagnantes seront annoncées lors de la session en présentiel du 18 décembre 2026.",
+    cityLabel: "Ville",
     researchLabel: "Sujet de recherche",
     readArticleShort: "Lire l'article",
     spotlightTitle: "Félicitations aux lauréats !",

@@ -13,6 +13,8 @@ export type PublishedPlace = {
   place: number;
   articleUrl: string | null;
   articleTitle: string | null;
+  /** Ville de l'équipe (corrigée au besoin), ou null si elle est inconnue. */
+  city: string | null;
 };
 
 export type PublishedResult = {

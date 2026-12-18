@@ -944,6 +944,7 @@ export const en = {
     workbookLede: "The full results table for every team is available online.",
     pendingTitle: "Results coming soon",
     pendingDate: "The winning teams will be announced at the in-person session on December 18, 2026.",
+    cityLabel: "City",
     researchLabel: "Research topic",
     readArticleShort: "Read the article",
     spotlightTitle: "Congratulations to the winners!",

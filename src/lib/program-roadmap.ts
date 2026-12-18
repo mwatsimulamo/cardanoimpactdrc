@@ -161,7 +161,8 @@ export function phaseTargetHref(locale: Locale, key: PhaseKey): string {
     case "jury":
       return `${localePath(locale, "evaluations")}#section-evaluations`;
     case "closing":
-      return `${localePath(locale, "programme")}#programme-workshop`;
+      // Événement en présentiel : on y publie les résultats.
+      return localePath(locale, "resultats");
   }
 }
 

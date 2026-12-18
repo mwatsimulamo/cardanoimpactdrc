@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { sectionTitle } from "@/components/classes";
-import { PhaseTodayMarker } from "@/components/PhaseTodayMarker";
+import { PhaseTodayChip, PhaseTodayLine } from "@/components/PhaseTodayMarker";
 import type { Dictionary } from "@/content/types";
 import { type Locale } from "@/lib/locales";
 import { readPublishedRoadmap } from "@/lib/published-records";
@@ -16,13 +16,13 @@ import {
   progressRatio,
   type PhaseKey,
   type PublishedRoadmapPhase,
-  type RoadmapStatus,
 } from "@/lib/program-roadmap";
 
 /*
  * Calendrier de l'accueil, en forme d'affiche :
  * 1. une frise jour par jour (13 nov. → 18 déc.) avec une barre par étape ;
- * 2. une carte cadrée par étape, le grand final en bannière ;
+ *    chaque ligne est cliquable et porte son statut, ses dates et sa durée ;
+ * 2. le grand final en bannière, qui mène aux résultats ;
  * 3. l'avancement, segmenté étape par étape.
  * Les statuts restent ceux validés par l'organisateur (jamais déduits de la date).
  */
@@ -76,7 +76,6 @@ export function PhaseCalendar({
   const current = phases.filter((phase) => isStageActive(phase.status));
   const doneCount = phases.filter((phase) => isStageFilled(phase.status)).length;
   const fill = progressRatio(phases);
-  const steps = phases.filter((phase) => phase.key !== "closing");
   const finale = phases.find((phase) => phase.key === "closing");
 
   return (
@@ -107,14 +106,9 @@ export function PhaseCalendar({
 
       <CalendarStrip locale={locale} dictionary={dictionary} phases={phases} totalDays={totalDays} />
 
-      <ol className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {steps.map((phase) => (
-          <PhaseCard key={phase.key} locale={locale} dictionary={dictionary} phase={phase} index={phases.indexOf(phase)} />
-        ))}
-        {finale ? (
-          <FinaleCard locale={locale} dictionary={dictionary} phase={finale} index={phases.indexOf(finale)} />
-        ) : null}
-      </ol>
+      {finale ? (
+        <FinaleCard locale={locale} dictionary={dictionary} phase={finale} index={phases.indexOf(finale)} />
+      ) : null}
 
       <div className="mt-10 rounded-2xl border border-[rgb(90_130_190_/_30%)] bg-[rgb(10_22_52_/_86%)] px-5 py-5 md:px-7">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -245,122 +239,139 @@ function CalendarStrip({
   const keyDays = new Set(
     days.filter((day, index) => day.monthStart || index === days.length - 1).map((day) => day.iso),
   );
-  const row = "grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 lg:grid-cols-[15rem_minmax(0,1fr)]";
+  const row = "lg:grid lg:grid-cols-[22rem_minmax(0,1fr)] lg:gap-x-5";
 
   return (
     <figure
       className="mt-8 overflow-hidden rounded-2xl border border-[rgb(90_130_190_/_30%)] bg-[linear-gradient(180deg,rgb(12_28_68_/_92%),rgb(8_18_44_/_92%))] px-3 py-5 shadow-[0_20px_50px_rgb(0_0_0_/_35%)] sm:px-5 md:px-7 md:py-7"
       aria-label={dictionary.home.phasesRange}
     >
-      {/* Mois */}
-      <div className={row}>
-        <span />
-        <div className="grid" style={columns}>
-          {months.map((month) => (
-            <p
-              key={month.label}
-              className="border-l-2 border-[#F7D117] pl-2 text-[0.8125rem] font-bold uppercase tracking-[0.06em] text-[#F7D117] first-letter:uppercase md:text-[0.875rem]"
-              style={{ gridColumn: `${month.start + 1} / span ${month.length}` }}
-            >
-              {month.label}
-            </p>
-          ))}
-        </div>
-      </div>
-
-      {/* Jours */}
-      <div className={`${row} mt-2`}>
-        <span />
-        <div className="grid" style={columns} aria-hidden="true">
-          {days.map((day, index) => (
-            <span
-              key={day.iso}
-              style={{ gridColumn: index + 1, gridRow: 1 }}
-              className={`text-center text-[0.625rem] font-semibold tabular-nums leading-6 md:text-[0.6875rem] ${
-                day.weekend ? "text-[#8ea3c4]" : "text-[#dfe8ff]"
-              } ${keyDays.has(day.iso) ? "" : "hidden md:block"}`}
-            >
-              {day.date}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* Couloirs */}
-      <div className={`${row} mt-1`}>
-        <ol className="space-y-2">
-          {phases.map((phase, index) => (
-            <li key={phase.key} className="flex h-9 items-center gap-2.5">
-              <span
-                className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg text-[0.8125rem] font-bold tabular-nums text-[#0b1736]"
-                style={{ backgroundColor: phaseColor[phase.key] }}
+      {/* En-tête : mois, jours, repère du jour */}
+      <div className={`${row} px-2`} aria-hidden="true">
+        <span className="hidden self-end pb-1 text-[0.75rem] font-bold uppercase tracking-[0.06em] text-[#b7cdff] lg:block">
+          {phases.length} {dictionary.home.phasesStepsLabel}
+        </span>
+        <div>
+          <div className="grid" style={columns}>
+            {months.map((month) => (
+              <p
+                key={month.label}
+                className="border-l-2 border-[#F7D117] pl-2 text-[0.8125rem] font-bold uppercase tracking-[0.06em] text-[#F7D117] md:text-[0.875rem]"
+                style={{ gridColumn: `${month.start + 1} / span ${month.length}` }}
               >
-                {index + 1}
-              </span>
-              <span className={`hidden min-w-0 text-[0.875rem] font-semibold leading-tight lg:line-clamp-2 ${ink}`}>
-                {dictionary.phases[phase.key].title}
-              </span>
-            </li>
-          ))}
-        </ol>
-
-        <div className="relative">
-          {/* Fond : week-ends grisés */}
-          <div className="pointer-events-none absolute inset-0 grid" style={columns} aria-hidden="true">
-            {days.map((day) => (
-              <span
-                key={day.iso}
-                className={`${day.weekend ? "bg-[rgb(176_204_242_/_7%)]" : ""} ${
-                  day.monthStart && day.iso !== programCalendarSpan.start ? "border-l border-dashed border-[#F7D117]/40" : ""
-                }`}
-              />
+                {month.label}
+              </p>
             ))}
           </div>
-
-          <ol className="relative space-y-2">
-            {phases.map((phase) => {
-              const status = calendarDisplayStatus(phase.status);
-              const color = phaseColor[phase.key];
-              const offset = inclusiveDayCount(programCalendarSpan.start, phase.plannedStart) - 1;
-              const length = inclusiveDayCount(phase.plannedStart, phase.plannedEnd);
-              const copy = dictionary.phases[phase.key];
-              const dayLabel = length === 1 ? dictionary.home.phaseDay : dictionary.home.phaseDays;
-              return (
-                <li key={phase.key} className="grid h-9 items-center" style={columns}>
-                  <span
-                    className="flex h-7 min-w-2 items-center justify-center overflow-hidden rounded-md text-[0.75rem] font-bold text-[#0b1736]"
-                    style={{ gridColumn: `${offset + 1} / span ${length}`, ...barStyle(status, color) }}
-                    title={`${copy.title} · ${copy.when} · ${dictionary.timeline[status]}`}
-                  >
-                    <span className="sr-only">
-                      {copy.title}, {copy.when}, {dictionary.timeline[status]}
-                    </span>
-                    {phase.key === "closing" ? (
-                      <StarIcon className="size-4 shrink-0 text-white drop-shadow" />
-                    ) : length >= 5 ? (
-                      <span
-                        aria-hidden="true"
-                        className="hidden rounded bg-white/85 px-1.5 py-px tabular-nums leading-tight sm:inline"
-                      >
-                        {length} {dayLabel}
-                      </span>
-                    ) : null}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-
-          <PhaseTodayMarker
-            start={programCalendarSpan.start}
-            totalDays={totalDays}
-            label={dictionary.home.phasesToday}
-          />
+          <div className="mt-2 grid" style={columns}>
+            {days.map((day, index) => (
+              <span
+                key={day.iso}
+                style={{ gridColumn: index + 1, gridRow: 1 }}
+                className={`text-center text-[0.625rem] font-semibold tabular-nums leading-6 md:text-[0.6875rem] ${
+                  day.weekend ? "text-[#8ea3c4]" : "text-[#dfe8ff]"
+                } ${keyDays.has(day.iso) ? "" : "hidden md:block"}`}
+              >
+                {day.date}
+              </span>
+            ))}
+          </div>
+          <PhaseTodayChip start={programCalendarSpan.start} totalDays={totalDays} label={dictionary.home.phasesToday} />
         </div>
       </div>
 
+      {/* Une ligne cliquable par étape : statut, dates, durée et barre */}
+      <ol className="mt-1 divide-y divide-[rgb(90_130_190_/_18%)]">
+        {phases.map((phase, index) => {
+          const status = calendarDisplayStatus(phase.status);
+          const color = phaseColor[phase.key];
+          const offset = inclusiveDayCount(programCalendarSpan.start, phase.plannedStart) - 1;
+          const length = inclusiveDayCount(phase.plannedStart, phase.plannedEnd);
+          const copy = dictionary.phases[phase.key];
+          const dayLabel = length === 1 ? dictionary.home.phaseDay : dictionary.home.phaseDays;
+          const active = status === "current";
+          return (
+            <li key={phase.key} id={`home-phase-${phase.key}`} className="scroll-mt-28">
+              <Link
+                href={phaseTargetHref(locale, phase.key)}
+                className={`group my-1 block rounded-xl px-2 py-3 transition-colors duration-150 hover:bg-[rgb(176_204_242_/_7%)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#b7cdff] lg:grid lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-center lg:gap-x-5 ${
+                  active ? "bg-[rgb(61_207_142_/_8%)] ring-1 ring-[rgb(61_207_142_/_45%)]" : ""
+                }`}
+              >
+                <div className="flex items-start gap-3">
+                  <span
+                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-[0.9375rem] font-bold tabular-nums text-[#0b1736]"
+                    style={{ backgroundColor: color }}
+                  >
+                    {index + 1}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className={`flex items-start gap-1.5 text-[1rem] font-semibold leading-snug text-pretty ${ink}`}>
+                      <span className="underline-offset-4 group-hover:underline" style={{ textDecorationColor: color }}>
+                        {copy.title}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="ml-auto shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
+                        style={{ color }}
+                      >
+                        →
+                      </span>
+                    </p>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                      <StatusChip status={status} label={dictionary.timeline[status]} />
+                      <span className="rounded-md bg-[rgb(176_204_242_/_12%)] px-2 py-0.5 text-[0.75rem] font-semibold tabular-nums text-[#dfe8ff]">
+                        {length} {dayLabel}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 flex items-center gap-1.5 text-[0.875rem] text-[#dfe8ff]">
+                      <CalendarIcon className="size-3.5 shrink-0" style={{ color }} />
+                      <time dateTime={phase.plannedStart}>{copy.when}</time>
+                    </p>
+                  </div>
+                </div>
+
+                <div className="relative mt-3 h-8 lg:mt-0">
+                  <div
+                    className="pointer-events-none absolute inset-0 grid overflow-hidden rounded-md bg-[rgb(176_204_242_/_4%)]"
+                    style={columns}
+                    aria-hidden="true"
+                  >
+                    {days.map((day) => (
+                      <span
+                        key={day.iso}
+                        className={`${day.weekend ? "bg-[rgb(176_204_242_/_9%)]" : ""} ${
+                          day.monthStart && day.iso !== programCalendarSpan.start
+                            ? "border-l border-dashed border-[#F7D117]/40"
+                            : ""
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <div className="relative grid h-full items-center" style={columns} aria-hidden="true">
+                    <span
+                      className="flex h-7 min-w-2 items-center justify-center overflow-hidden rounded-md text-[0.75rem] font-bold text-[#0b1736] transition-transform duration-150 group-hover:scale-y-110"
+                      style={{ gridColumn: `${offset + 1} / span ${length}`, ...barStyle(status, color) }}
+                    >
+                      {phase.key === "closing" ? (
+                        <StarIcon className="size-4 shrink-0 text-white drop-shadow" />
+                      ) : length >= 5 ? (
+                        <span className="hidden rounded bg-white/85 px-1.5 py-px tabular-nums leading-tight sm:inline">
+                          {length} {dayLabel}
+                        </span>
+                      ) : null}
+                    </span>
+                  </div>
+                  <PhaseTodayLine start={programCalendarSpan.start} totalDays={totalDays} />
+                </div>
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+
       {/* Légende */}
-      <figcaption className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[rgb(90_130_190_/_25%)] pt-4">
+      <figcaption className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[rgb(90_130_190_/_25%)] px-2 pt-4">
         <span className="text-[0.75rem] font-bold uppercase tracking-[0.06em] text-[#b7cdff]">
           {dictionary.home.phasesLegendTitle}
         </span>
@@ -379,100 +390,16 @@ function CalendarStrip({
   );
 }
 
-/* ---------- Cartes ---------- */
-
 function StatusChip({ status, label }: { status: DisplayStatus; label: string }) {
   const tone = statusChip[status];
   return (
     <span
-      className="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.75rem] font-bold uppercase tracking-[0.04em]"
+      className="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[0.75rem] font-bold uppercase tracking-[0.04em]"
       style={{ color: tone.text, backgroundColor: tone.bg, borderColor: tone.border }}
     >
       <StatusIcon status={status} />
       {label}
     </span>
-  );
-}
-
-function PhaseCard({
-  locale,
-  dictionary,
-  phase,
-  index,
-}: {
-  locale: Locale;
-  dictionary: Dictionary;
-  phase: PublishedRoadmapPhase;
-  index: number;
-}) {
-  const copy = dictionary.phases[phase.key];
-  const color = phaseColor[phase.key];
-  const status = calendarDisplayStatus(phase.status);
-  const days = inclusiveDayCount(phase.plannedStart, phase.plannedEnd);
-  const dayLabel = days === 1 ? dictionary.home.phaseDay : dictionary.home.phaseDays;
-  const active = status === "current";
-
-  return (
-    <li id={`home-phase-${phase.key}`} className="scroll-mt-28">
-      <Link
-        href={phaseTargetHref(locale, phase.key)}
-        className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-[rgb(10_22_52_/_90%)] transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b7cdff] ${
-          active ? "border-[#3dcf8e] shadow-[0_0_0_3px_rgb(61_207_142_/_25%)]" : "border-[rgb(90_130_190_/_30%)]"
-        }`}
-        style={{ ["--accent" as string]: color }}
-      >
-        <span aria-hidden="true" className="h-1.5 w-full" style={{ backgroundColor: color }} />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-10 -top-10 size-32 rounded-full opacity-[0.12] blur-sm transition-opacity duration-200 group-hover:opacity-25"
-          style={{ backgroundColor: color }}
-        />
-        <div className="relative flex flex-1 flex-col px-5 pb-5 pt-4">
-          <div className="flex items-center gap-3">
-            <span
-              className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-[1.125rem] font-bold tabular-nums text-[#0b1736]"
-              style={{ backgroundColor: color }}
-            >
-              {index + 1}
-            </span>
-            <span className={`text-[0.8125rem] font-semibold uppercase tracking-[0.06em] ${soft}`}>
-              {dictionary.home.phasesStepLabel} {index + 1}
-            </span>
-            <span className="ml-auto">
-              <StatusChip status={status} label={dictionary.timeline[status]} />
-            </span>
-          </div>
-
-          <h3 className={`mt-4 text-[1.1875rem] font-semibold leading-[1.3] text-pretty md:text-[1.25rem] ${ink}`}>
-            {copy.title}
-          </h3>
-
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-            <p className="inline-flex items-center gap-2 text-[0.9375rem] font-medium text-[#dfe8ff]">
-              <CalendarIcon className="size-4 shrink-0" style={{ color }} />
-              <time dateTime={phase.plannedStart}>{copy.when}</time>
-            </p>
-            <span className="rounded-md bg-[rgb(176_204_242_/_12%)] px-2 py-0.5 text-[0.8125rem] font-semibold tabular-nums text-[#dfe8ff]">
-              {days} {dayLabel}
-            </span>
-          </div>
-
-          {isRegistrationStage(phase.key) ? (
-            <p className={`mt-3 text-[0.9375rem] leading-[1.5] ${soft}`}>{registrationHint(dictionary, phase.status)}</p>
-          ) : null}
-
-          <span
-            className="mt-auto inline-flex items-center gap-1.5 pt-5 text-[0.9375rem] font-semibold"
-            style={{ color }}
-          >
-            {dictionary.home.phasesCardCta}
-            <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">
-              →
-            </span>
-          </span>
-        </div>
-      </Link>
-    </li>
   );
 }
 
@@ -491,7 +418,7 @@ function FinaleCard({
   const status = calendarDisplayStatus(phase.status);
 
   return (
-    <li id={`home-phase-${phase.key}`} className="scroll-mt-28 md:col-span-2 xl:col-span-3">
+    <div className="mt-6">
       <Link
         href={phaseTargetHref(locale, phase.key)}
         className={`group relative flex flex-col gap-5 overflow-hidden rounded-2xl border bg-[linear-gradient(120deg,#0033AD_0%,#00268a_55%,#0b1736_100%)] px-5 py-6 transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7D117] md:flex-row md:items-center md:gap-7 md:px-8 ${
@@ -522,7 +449,7 @@ function FinaleCard({
         </div>
 
         <span className="relative inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-white px-5 text-[0.9375rem] font-semibold text-[#0033AD] transition-colors group-hover:bg-[#F7D117]">
-          {dictionary.home.phasesCardCta}
+          {dictionary.home.phasesFinaleCta}
           <span aria-hidden="true">→</span>
         </span>
 
@@ -531,24 +458,8 @@ function FinaleCard({
           className="absolute inset-x-0 bottom-0 h-1.5 bg-[linear-gradient(90deg,#0033AD_0_55%,#F7D117_55%_82%,#CE1126_82%_100%)]"
         />
       </Link>
-    </li>
+    </div>
   );
-}
-
-function isRegistrationStage(key: PhaseKey): boolean {
-  return key === "sessions_signup" || key === "workshop_signup" || key === "teams";
-}
-
-function registrationHint(dictionary: Dictionary, status: RoadmapStatus): string {
-  if (status === "open") {
-    return dictionary.registrationState.open;
-  }
-
-  if (status === "closed" || status === "done") {
-    return dictionary.registrationState.closed;
-  }
-
-  return dictionary.registrationState.upcoming;
 }
 
 /* ---------- Icônes ---------- */

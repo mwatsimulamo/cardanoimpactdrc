@@ -94,6 +94,7 @@ export type Dictionary = {
     phasesNow: string;
     phasesDoneCount: string;
     phasesFinale: string;
+    phasesFinaleCta: string;
     phasesWeekend: string;
     phaseDay: string;
     phaseDays: string;
@@ -557,7 +558,6 @@ export type Dictionary = {
     workbookLede: string;
     pendingTitle: string;
     pendingDate: string;
-    membersLabel: string;
     researchLabel: string;
     readArticleShort: string;
   };

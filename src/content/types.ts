@@ -111,6 +111,14 @@ export type Dictionary = {
     statsTeams: string;
     statsParticipants: string;
     statsLink: string;
+    statsLede: string;
+    statsArticles: string;
+    statsAverage: string;
+    statsArticlePublished: string;
+    statsArticlePending: string;
+    statsTopicPending: string;
+    phasesNext: string;
+    phasesAllDone: string;
     latestAnnouncements: string;
     latestAnnouncementsLede: string;
     announcementRead: string;
@@ -560,6 +568,11 @@ export type Dictionary = {
     pendingDate: string;
     researchLabel: string;
     readArticleShort: string;
+    spotlightTitle: string;
+    spotlightLede: string;
+    spotlightCta: string;
+    spotlightClose: string;
+    spotlightReopen: string;
   };
   faq: {
     title: string;

@@ -22,8 +22,8 @@ import {
  * Calendrier de l'accueil, en forme d'affiche :
  * 1. une frise jour par jour (13 nov. → 18 déc.) avec une barre par étape ;
  *    chaque ligne est cliquable et porte son statut, ses dates et sa durée ;
- * 2. le grand final en bannière, qui mène aux résultats ;
- * 3. l'avancement, segmenté étape par étape.
+ * 2. l'avancement : anneau de pourcentage, étape en cours, prochaine étape
+ *    et étapes reliées (l'étape 7 de la frise mène aux résultats).
  * Les statuts restent ceux validés par l'organisateur (jamais déduits de la date).
  */
 
@@ -76,7 +76,6 @@ export function PhaseCalendar({
   const current = phases.filter((phase) => isStageActive(phase.status));
   const doneCount = phases.filter((phase) => isStageFilled(phase.status)).length;
   const fill = progressRatio(phases);
-  const finale = phases.find((phase) => phase.key === "closing");
 
   return (
     <section className="mt-16 md:mt-24" aria-labelledby="home-phases">
@@ -106,50 +105,7 @@ export function PhaseCalendar({
 
       <CalendarStrip locale={locale} dictionary={dictionary} phases={phases} totalDays={totalDays} />
 
-      {finale ? (
-        <FinaleCard locale={locale} dictionary={dictionary} phase={finale} index={phases.indexOf(finale)} />
-      ) : null}
-
-      <div className="mt-10 rounded-2xl border border-[rgb(90_130_190_/_30%)] bg-[rgb(10_22_52_/_86%)] px-5 py-5 md:px-7">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <p className={`text-[1rem] font-semibold ${ink}`}>{home.phasesProgressLabel}</p>
-          <p className={`text-[0.9375rem] ${soft}`}>
-            <strong className="tabular-nums text-white">
-              {doneCount} / {phases.length}
-            </strong>{" "}
-            {home.phasesDoneCount} ·{" "}
-            <strong className="tabular-nums text-[#b7cdff]">{Math.round(fill * 100)}&nbsp;%</strong>
-          </p>
-        </div>
-        <div
-          className="mt-4 flex h-3 w-full gap-1"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(fill * 100)}
-          aria-label={home.phasesProgressLabel}
-        >
-          {phases.map((phase) => {
-            const filled = isStageFilled(phase.status);
-            const active = isStageActive(phase.status);
-            return (
-              <span
-                key={phase.key}
-                className="relative h-full flex-1 overflow-hidden rounded-full bg-[rgb(176_204_242_/_14%)]"
-                title={dictionary.phases[phase.key].title}
-              >
-                <span
-                  className="absolute inset-y-0 left-0 rounded-full"
-                  style={{
-                    width: filled ? "100%" : active ? "55%" : "0%",
-                    backgroundColor: phaseColor[phase.key],
-                  }}
-                />
-              </span>
-            );
-          })}
-        </div>
-      </div>
+      <ProgressPanel dictionary={dictionary} phases={phases} doneCount={doneCount} fill={fill} />
     </section>
   );
 }
@@ -403,62 +359,180 @@ function StatusChip({ status, label }: { status: DisplayStatus; label: string })
   );
 }
 
-function FinaleCard({
-  locale,
+/* ---------- Avancement ---------- */
+
+function ProgressPanel({
   dictionary,
-  phase,
-  index,
+  phases,
+  doneCount,
+  fill,
 }: {
-  locale: Locale;
   dictionary: Dictionary;
-  phase: PublishedRoadmapPhase;
-  index: number;
+  phases: readonly PublishedRoadmapPhase[];
+  doneCount: number;
+  fill: number;
 }) {
-  const copy = dictionary.phases[phase.key];
-  const status = calendarDisplayStatus(phase.status);
+  const home = dictionary.home;
+  const percent = Math.round(fill * 100);
+  const current = phases.filter((phase) => isStageActive(phase.status));
+  const next = phases.find((phase) => !isStageFilled(phase.status) && !isStageActive(phase.status));
+  const allDone = doneCount === phases.length;
+  const radius = 52;
+  const circumference = 2 * Math.PI * radius;
 
   return (
-    <div className="mt-6">
-      <Link
-        href={phaseTargetHref(locale, phase.key)}
-        className={`group relative flex flex-col gap-5 overflow-hidden rounded-2xl border bg-[linear-gradient(120deg,#0033AD_0%,#00268a_55%,#0b1736_100%)] px-5 py-6 transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F7D117] md:flex-row md:items-center md:gap-7 md:px-8 ${
-          status === "current" ? "border-[#3dcf8e] shadow-[0_0_0_3px_rgb(61_207_142_/_25%)]" : "border-[#2454D6]"
-        }`}
-      >
-        <span aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 size-48 rounded-full bg-[#F7D117] opacity-15" />
-        <span aria-hidden="true" className="pointer-events-none absolute -bottom-20 right-40 size-40 rounded-full bg-[#CE1126] opacity-20" />
+    <section
+      aria-labelledby="home-progress"
+      className="relative mt-8 overflow-hidden rounded-2xl border border-[rgb(90_130_190_/_30%)] bg-[linear-gradient(135deg,rgb(0_51_173_/_45%)_0%,rgb(10_22_52_/_92%)_55%)] px-5 py-6 shadow-[0_20px_50px_rgb(0_0_0_/_30%)] md:px-8 md:py-8"
+    >
+      <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-[#F7D117] opacity-[0.07]" />
 
-        <span className="relative inline-flex size-16 shrink-0 items-center justify-center rounded-2xl bg-[#F7D117] text-[#0033AD] shadow-[0_10px_24px_rgb(0_0_0_/_30%)]">
-          <TrophyIcon className="size-8" />
-        </span>
-
-        <div className="relative min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="rounded-full bg-[#F7D117] px-3 py-0.5 text-[0.75rem] font-bold uppercase tracking-[0.06em] text-[#0033AD]">
-              {dictionary.home.phasesFinale} · {dictionary.home.phasesStepLabel} {index + 1}
+      <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:gap-8">
+        <div
+          className="relative mx-auto size-36 shrink-0 md:mx-0"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent}
+          aria-label={home.phasesProgressLabel}
+        >
+          <svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden="true">
+            <defs>
+              <linearGradient id="progress-ring" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#5b8cff" />
+                <stop offset="55%" stopColor="#3cc8c8" />
+                <stop offset="100%" stopColor="#F7D117" />
+              </linearGradient>
+            </defs>
+            <circle cx="60" cy="60" r={radius} fill="none" stroke="rgb(176 204 242 / 14%)" strokeWidth="10" />
+            <circle
+              cx="60"
+              cy="60"
+              r={radius}
+              fill="none"
+              stroke="url(#progress-ring)"
+              strokeWidth="10"
+              strokeLinecap="round"
+              strokeDasharray={circumference}
+              strokeDashoffset={circumference * (1 - fill)}
+              className="transition-[stroke-dashoffset] duration-700"
+            />
+          </svg>
+          <p className="absolute inset-0 flex flex-col items-center justify-center">
+            <span className="text-[2.25rem] font-bold leading-none tabular-nums text-white">
+              {percent}
+              <span className="text-[1.25rem]">%</span>
             </span>
-            <StatusChip status={status} label={dictionary.timeline[status]} />
-          </div>
-          <h3 className="mt-3 text-[1.375rem] font-bold leading-[1.25] text-white text-pretty md:text-[1.625rem]">
-            {copy.title}
-          </h3>
-          <p className="mt-2 inline-flex items-center gap-2 text-[1rem] font-semibold text-[#F7D117]">
-            <CalendarIcon className="size-4 shrink-0" />
-            <time dateTime={phase.plannedStart}>{copy.when}</time>
           </p>
         </div>
 
-        <span className="relative inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-white px-5 text-[0.9375rem] font-semibold text-[#0033AD] transition-colors group-hover:bg-[#F7D117]">
-          {dictionary.home.phasesFinaleCta}
-          <span aria-hidden="true">→</span>
-        </span>
+        <div className="min-w-0 flex-1">
+          <h3 id="home-progress" className="text-[1.375rem] font-bold leading-tight text-white md:text-[1.5rem]">
+            {home.phasesProgressLabel}
+          </h3>
+          <p className={`mt-1 text-[1rem] ${soft}`}>
+            <strong className="tabular-nums text-white">
+              {doneCount} / {phases.length}
+            </strong>{" "}
+            {home.phasesDoneCount}
+          </p>
 
+          <div className="mt-4 flex flex-col gap-2">
+            {allDone ? (
+              <p className="inline-flex items-start gap-2 rounded-xl border border-[rgb(247_209_23_/_45%)] bg-[rgb(247_209_23_/_10%)] px-3.5 py-2 text-[0.9375rem] font-semibold text-[#ffe680]">
+                <StarIcon className="mt-0.5 size-4 shrink-0" />
+                {home.phasesAllDone}
+              </p>
+            ) : null}
+            {current.map((phase) => (
+              <p
+                key={phase.key}
+                className="inline-flex items-start gap-2 text-[0.9375rem] text-[#b6ecd4]"
+              >
+                <span aria-hidden="true" className="relative mt-1.5 inline-flex size-2.5 shrink-0">
+                  <span className="absolute inset-0 rounded-full bg-[#3dcf8e] opacity-70 motion-safe:animate-ping" />
+                  <span className="relative size-2.5 rounded-full bg-[#3dcf8e]" />
+                </span>
+                <span>
+                  {home.phasesNow} : <strong className="text-white">{dictionary.phases[phase.key].title}</strong>
+                </span>
+              </p>
+            ))}
+            {next ? (
+              <p className="inline-flex items-start gap-2 text-[0.9375rem] text-[#f6d48a]">
+                <span aria-hidden="true" className="mt-px">→</span>
+                <span>
+                  {home.phasesNext} : <strong className="text-white">{dictionary.phases[next.key].title}</strong>{" "}
+                  <span className={soft}>({dictionary.phases[next.key].when})</span>
+                </span>
+              </p>
+            ) : null}
+          </div>
+        </div>
+      </div>
+
+      {/* Étapes reliées : terminé = coche, en cours = halo, à venir = contour */}
+      <ol className="relative mt-8 grid grid-cols-7 gap-1">
         <span
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-1.5 bg-[linear-gradient(90deg,#0033AD_0_55%,#F7D117_55%_82%,#CE1126_82%_100%)]"
+          className="absolute left-[7%] right-[7%] top-[1.125rem] h-1 rounded-full bg-[rgb(176_204_242_/_14%)]"
         />
-      </Link>
-    </div>
+        <span
+          aria-hidden="true"
+          className="absolute left-[7%] top-[1.125rem] h-1 rounded-full bg-[linear-gradient(90deg,#5b8cff,#3cc8c8,#a78bfa,#F7D117,#ff8a65,#f472b6,#ff5a6e)]"
+          style={{ width: `${Math.max(0, Math.min(1, (doneCount - 0.5) / (phases.length - 1))) * 86}%` }}
+        />
+        {phases.map((phase, index) => {
+          const color = phaseColor[phase.key];
+          const status = calendarDisplayStatus(phase.status);
+          const copy = dictionary.phases[phase.key];
+          return (
+            <li key={phase.key} className="relative flex flex-col items-center text-center">
+              <a
+                href={`#home-phase-${phase.key}`}
+                className="group flex flex-col items-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b7cdff]"
+                title={`${copy.title} · ${dictionary.timeline[status]}`}
+              >
+                <span
+                  className={`relative inline-flex size-10 items-center justify-center rounded-full text-[0.9375rem] font-bold tabular-nums transition-transform duration-150 group-hover:scale-110 ${
+                    status === "done" ? "text-[#0b1736]" : "text-white"
+                  }`}
+                  style={
+                    status === "done"
+                      ? { backgroundColor: color }
+                      : status === "current"
+                        ? {
+                            backgroundColor: "#0b1736",
+                            border: `3px solid ${color}`,
+                            boxShadow: `0 0 0 4px color-mix(in srgb, ${color} 30%, transparent), 0 0 18px ${color}`,
+                          }
+                        : { backgroundColor: "#0b1736", border: `2px dashed ${color}` }
+                  }
+                >
+                  {status === "done" ? (
+                    <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="m5 12 5 5 9-10" />
+                    </svg>
+                  ) : (
+                    index + 1
+                  )}
+                  <span className="sr-only">
+                    {" "}
+                    {copy.title}, {dictionary.timeline[status]}
+                  </span>
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="mt-2 hidden text-[0.75rem] font-semibold leading-tight text-[#c5d0e2] md:line-clamp-2"
+                >
+                  {copy.title}
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }
 
@@ -516,15 +590,6 @@ function CalendarIcon({ className, style }: IconProps) {
     <svg className={className} style={style} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <rect x="3" y="5" width="18" height="16" rx="2" />
       <path d="M3 10h18M8 3v4M16 3v4" />
-    </svg>
-  );
-}
-
-function TrophyIcon({ className }: IconProps) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z" />
-      <path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" />
     </svg>
   );
 }

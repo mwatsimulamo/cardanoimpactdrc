@@ -3,6 +3,7 @@ import { ArticleBody } from "@/components/ArticleBody";
 import type { Dictionary } from "@/content/types";
 import { localePath, type Locale } from "@/lib/locales";
 import type { PublishedPlace, PublishedResult } from "@/lib/public-data";
+import { resultDisplayName } from "@/lib/team-display";
 
 /*
  * Section « Résultats » du concours : bandeau d'annonce, podium (2 · 1 · 3 sur
@@ -69,20 +70,6 @@ function medalFor(place: number): Medal {
     order: "md:order-3",
     lift: "md:pt-14",
   };
-}
-
-/**
- * Noms courts affichés sur la page Résultats, quand le nom enregistré est un
- * titre de recherche complet. Comparaison sans tenir compte de la casse.
- */
-const resultNameOverrides: readonly { startsWith: string; display: string }[] = [
-  { startsWith: "traçabilité des médicaments", display: "Traçabilité des médicaments" },
-];
-
-export function resultDisplayName(name: string): string {
-  const normalized = name.normalize("NFC").trim().toLocaleLowerCase("fr");
-  const match = resultNameOverrides.find((item) => normalized.startsWith(item.startsWith));
-  return match ? match.display : name;
 }
 
 function placeName(dictionary: Dictionary, place: number): string {

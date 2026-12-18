@@ -691,3 +691,77 @@ body {
     transform: none;
   }
 }
+
+/* Annonce des résultats (ResultsSpotlightDialog) */
+@keyframes spotlight-pop {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes spotlight-confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, -20px, 0) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift, 0px), 520px, 0) rotate(var(--spin, 360deg));
+  }
+}
+
+@keyframes spotlight-trophy-bounce {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-6px) rotate(-6deg);
+  }
+  60% {
+    transform: translateY(0) rotate(5deg);
+  }
+}
+
+@keyframes spotlight-pill-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.spotlight-dialog[open] {
+  animation: spotlight-pop 0.45s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+
+.spotlight-confetti {
+  animation-name: spotlight-confetti-fall;
+  animation-timing-function: cubic-bezier(0.25, 0.6, 0.4, 1);
+  animation-fill-mode: both;
+  animation-iteration-count: 1;
+}
+
+.spotlight-trophy {
+  animation: spotlight-trophy-bounce 1.2s ease-in-out 0.4s 2;
+}
+
+.spotlight-pill {
+  animation: spotlight-pill-in 0.4s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-dialog[open],
+  .spotlight-trophy,
+  .spotlight-pill {
+    animation: none;
+  }
+}

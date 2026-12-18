@@ -24,6 +24,7 @@ import {
 } from "@/lib/editorial-store";
 import { isForumUrl } from "@/lib/forum-links";
 import { readSubmittedPublicTeams } from "@/lib/participating-teams";
+import { resultCity } from "@/lib/team-display";
 import {
   listPublishedRoadmap,
   phaseKeys,
@@ -295,6 +296,7 @@ export const readPublishedResult = cache(async function readPublishedResult(): P
     ...draft.teamPlaces.filter((item) => item.teamId !== draft.place1 && item.teamId !== draft.place2 && item.teamId !== draft.place3),
   ];
   const names = await teamNameMap();
+  const cities = await teamCityMap();
   const links = await articleUrlByTeam(ranked.map((item) => item.teamId));
   const submitted = await readSubmittedPublicTeams();
   const titles = new Map<string, string>();
@@ -315,6 +317,7 @@ export const readPublishedResult = cache(async function readPublishedResult(): P
       place: item.place,
       articleUrl: links.get(item.teamId) ?? null,
       articleTitle: titles.get(item.teamId) ?? null,
+      city: resultCity(names.get(item.teamId) ?? "", cities.get(item.teamId) ?? ""),
     }))
     .filter((place) => place.name.length > 0)
     .sort((left, right) => left.place - right.place);
@@ -704,6 +707,15 @@ async function teamNameMap(): Promise<Map<string, string>> {
   }
 
   return new Map(result.rows.map((row) => [row.id, row.name]));
+}
+
+async function teamCityMap(): Promise<Map<string, string>> {
+  const result = await selectRows<{ id: string; city: string | null }>("teams", "id,city");
+  if (result.availability !== "ready") {
+    return new Map();
+  }
+
+  return new Map(result.rows.map((row) => [row.id, typeof row.city === "string" ? row.city : ""]));
 }
 
 async function readAccessCodes(): Promise<Map<string, string>> {

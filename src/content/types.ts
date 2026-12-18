@@ -572,6 +572,7 @@ export type Dictionary = {
     workbookLede: string;
     pendingTitle: string;
     pendingDate: string;
+    cityLabel: string;
     researchLabel: string;
     readArticleShort: string;
     spotlightTitle: string;

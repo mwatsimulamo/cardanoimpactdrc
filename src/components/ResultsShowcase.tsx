@@ -41,7 +41,7 @@ function medalFor(place: number): Medal {
       medal: "bg-[#0033AD] text-[#F7D117] ring-4 ring-white",
       pedestal: "bg-[#0033AD] text-[#F7D117]",
       topic: "border-[#e9c11c] bg-[#fff8d6] text-[#7a5d00]",
-      pedestalHeight: "md:h-28",
+      pedestalHeight: "md:h-20",
       order: "md:order-2",
       lift: "",
     };
@@ -54,9 +54,9 @@ function medalFor(place: number): Medal {
       medal: "bg-[#8a97ab] text-white ring-4 ring-white",
       pedestal: "bg-[#2454D6] text-white",
       topic: "border-[#8a97ab] bg-[#f1f4f8] text-[#4a566a]",
-      pedestalHeight: "md:h-20",
+      pedestalHeight: "md:h-14",
       order: "md:order-1",
-      lift: "md:pt-8",
+      lift: "md:pt-6",
     };
   }
 
@@ -105,7 +105,7 @@ export function ResultsShowcase({
         <h3 id="results-podium" className={subHeading}>
           {copy.podiumTitle}
         </h3>
-        <ol className="mt-6 grid gap-6 md:mt-8 md:grid-cols-3 md:items-stretch md:gap-5">
+        <ol className="mx-auto mt-6 grid max-w-[56rem] gap-5 md:grid-cols-3 md:items-stretch md:gap-4">
           {podium.map((place) => (
             <PodiumCard key={place.teamId} place={place} dictionary={dictionary} />
           ))}
@@ -205,46 +205,44 @@ function PodiumCard({ place, dictionary }: { place: PublishedPlace; dictionary: 
   return (
     <li className={`flex flex-col ${medal.order} ${medal.lift}`}>
       <article className={`flex flex-1 flex-col overflow-hidden rounded-2xl bg-white ${medal.card}`}>
-        <div className={`flex items-center gap-3 px-5 py-3.5 ${medal.band}`}>
+        <div className={`flex items-center gap-2.5 px-4 py-2.5 ${medal.band}`}>
           <span
-            className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full text-[1.25rem] font-bold tabular-nums ${medal.medal}`}
+            className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full text-[1.0625rem] font-bold tabular-nums ${medal.medal}`}
             aria-hidden="true"
           >
             {place.place}
           </span>
-          <p className="text-[0.9375rem] font-bold uppercase tracking-[0.05em]">{label}</p>
-          {place.place === 1 ? <TrophyIcon className="ml-auto size-6 text-[#0033AD]" /> : null}
+          <p className="text-[0.8125rem] font-bold uppercase tracking-[0.05em]">{label}</p>
+          {place.place === 1 ? <TrophyIcon className="ml-auto size-5 text-[#0033AD]" /> : null}
         </div>
 
-        <div className="flex flex-1 flex-col gap-4 px-5 py-5">
-          <h4 className={`break-words text-[1.375rem] font-bold leading-[1.25] tracking-[-0.01em] md:text-[1.5rem] ${INK}`}>
-            {resultDisplayName(place.name)}
-          </h4>
+        <div className="flex flex-1 flex-col gap-3 px-4 py-4">
+          <div>
+            <h4 className={`break-words text-[1.1875rem] font-bold leading-[1.3] ${INK}`}>
+              {resultDisplayName(place.name)}
+            </h4>
+            {place.city ? <CityTag city={place.city} label={copy.cityLabel} /> : null}
+          </div>
 
           {place.articleTitle ? (
-            <figure className={`relative overflow-hidden rounded-xl border-l-4 px-4 pb-4 pt-3.5 ${medal.topic}`}>
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-1 -top-5 select-none font-serif text-[5.5rem] leading-none opacity-15"
-              >
-                &ldquo;
-              </span>
-              <figcaption className="relative inline-flex items-center gap-1.5 text-[0.75rem] font-bold uppercase tracking-[0.07em]">
-                <BookIcon className="size-4 shrink-0" />
+            <div className={`rounded-lg border-l-[3px] px-3 py-2.5 ${medal.topic}`}>
+              <p className="inline-flex items-center gap-1.5 text-[0.6875rem] font-bold uppercase tracking-[0.07em]">
+                <BookIcon className="size-3.5 shrink-0" />
                 {copy.researchLabel}
-              </figcaption>
-              <blockquote
-                className={`relative mt-2 font-serif text-[1.125rem] font-semibold italic leading-[1.45] text-pretty ${INK}`}
+              </p>
+              <p
+                className={`mt-1 line-clamp-3 text-justify text-[0.875rem] leading-[1.5] hyphens-auto ${BODY}`}
+                title={place.articleTitle}
               >
                 {place.articleTitle}
-              </blockquote>
-            </figure>
+              </p>
+            </div>
           ) : null}
 
-          <div className="mt-auto pt-1">
+          <div className="mt-auto">
             {place.articleUrl ? (
               <a
-                className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0033AD] px-4 text-center text-[0.9375rem] font-semibold text-white transition-colors duration-150 hover:bg-[#002688] ${focusRing}`}
+                className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#0033AD] px-4 text-center text-[0.875rem] font-semibold text-white transition-colors duration-150 hover:bg-[#002688] ${focusRing}`}
                 href={place.articleUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -254,7 +252,7 @@ function PodiumCard({ place, dictionary }: { place: PublishedPlace; dictionary: 
                 <span className="sr-only"> ({dictionary.links.opensNewTab})</span>
               </a>
             ) : (
-              <p className={`text-[0.9375rem] leading-[1.5] ${QUIET}`}>{dictionary.participatingTeams.articleMissing}</p>
+              <p className={`text-[0.875rem] leading-[1.5] ${QUIET}`}>{dictionary.participatingTeams.articleMissing}</p>
             )}
           </div>
         </div>
@@ -262,7 +260,7 @@ function PodiumCard({ place, dictionary }: { place: PublishedPlace; dictionary: 
 
       <div
         aria-hidden="true"
-        className={`mx-3 hidden items-center justify-center rounded-b-xl text-[2rem] font-bold tabular-nums md:flex ${medal.pedestal} ${medal.pedestalHeight}`}
+        className={`mx-4 hidden items-center justify-center rounded-b-xl text-[1.5rem] font-bold tabular-nums md:flex ${medal.pedestal} ${medal.pedestalHeight}`}
       >
         {place.place}
       </div>
@@ -279,12 +277,18 @@ function RankingRow({ place, dictionary }: { place: PublishedPlace; dictionary: 
           {place.place}
         </span>
         <div className="min-w-0">
-          <h4 className={`break-words text-[1.125rem] font-bold leading-[1.3] ${INK}`}>
-            {resultDisplayName(place.name)}
-          </h4>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h4 className={`break-words text-[1.0625rem] font-bold leading-[1.3] ${INK}`}>
+              {resultDisplayName(place.name)}
+            </h4>
+            {place.city ? <CityTag city={place.city} label={dictionary.results.cityLabel} compact /> : null}
+          </div>
           {place.articleTitle ? (
-            <p className="mt-1.5 flex items-start gap-1.5 font-serif text-[1rem] italic leading-[1.5] text-pretty text-[#2a3a55]">
-              <BookIcon className="mt-1 size-4 shrink-0 text-[#0033AD]" />
+            <p
+              className="mt-1 line-clamp-2 flex items-start gap-1.5 text-[0.875rem] leading-[1.5] text-[#2a3a55]"
+              title={place.articleTitle}
+            >
+              <BookIcon className="mt-0.5 size-3.5 shrink-0 text-[#0033AD]" />
               <span>{place.articleTitle}</span>
             </p>
           ) : null}
@@ -393,7 +397,28 @@ function AnnouncementsLink({ locale, label }: { locale: Locale; label: string })
   );
 }
 
+function CityTag({ city, label, compact = false }: { city: string; label: string; compact?: boolean }) {
+  return (
+    <p
+      className={`inline-flex items-center gap-1 rounded-full bg-[#eef2fb] px-2.5 py-0.5 text-[0.8125rem] font-semibold text-[#0033AD] ${compact ? "" : "mt-1.5"}`}
+    >
+      <PinIcon className="size-3.5 shrink-0" />
+      <span className="sr-only">{label} : </span>
+      {city}
+    </p>
+  );
+}
+
 type IconProps = { className?: string };
+
+function PinIcon({ className }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" />
+      <circle cx="12" cy="9.5" r="2.5" />
+    </svg>
+  );
+}
 
 function BookIcon({ className }: IconProps) {
   return (

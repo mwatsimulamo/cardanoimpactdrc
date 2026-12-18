@@ -102,7 +102,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
               locale={locale}
               dictionary={dictionary}
               stats={null}
-              teams={[]}
             />
           }
         >

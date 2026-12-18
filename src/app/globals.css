@@ -609,6 +609,64 @@ body {
   background: #f4f7fb;
 }
 
+/* Fond clair (.reading) : les couleurs ci-dessus sont pensées pour le thème
+   sombre et deviennent illisibles sur blanc. On repasse tout en encre foncée. */
+.reading .article-body {
+  color: #1b2430;
+}
+
+.reading .article-body h1,
+.reading .article-body h2,
+.reading .article-body h3 {
+  color: #0b1736;
+}
+
+.reading .article-body strong {
+  font-weight: 700;
+  color: #0b1736;
+}
+
+.reading .article-body a {
+  color: #0033ad;
+  font-weight: 600;
+  text-decoration-color: rgb(0 51 173 / 45%);
+  text-underline-offset: 3px;
+}
+
+.reading .article-body a:hover {
+  color: #002688;
+  text-decoration-color: #002688;
+}
+
+.reading .article-body blockquote {
+  border-left-color: #0033ad;
+  color: #3e4c63;
+}
+
+.reading .article-body hr {
+  border-top-color: #d5dce6;
+}
+
+.reading .article-body > :first-child {
+  margin-top: 0;
+}
+
+.reading .article-body h3 {
+  font-size: 1.3125rem;
+  font-weight: 700;
+}
+
+/* Paragraphe fait d'un seul passage en gras : sert d'intertitre. */
+.reading .article-body p:has(> strong:only-child) {
+  margin-top: 1.9rem;
+  margin-bottom: 0.6rem;
+}
+
+.reading .article-body p:has(> strong:only-child) > strong {
+  color: #0033ad;
+  font-size: 1.0625em;
+}
+
 .gallery-caption > span {
   opacity: 0;
   transform: translateY(0.4rem);

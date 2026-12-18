@@ -24,7 +24,7 @@ export type HomeStats = {
 };
 
 const YELLOW = "#F7D117";
-const PERIWINKLE = "#7c8ff0";
+const PERIWINKLE = "#8eafff";
 
 export async function LiveHomeParticipationStats({
   locale,
@@ -67,7 +67,7 @@ export function HomeParticipationStats({
   const researchDays = competition ? inclusiveDayCount(competition.plannedStart, competition.plannedEnd) : 0;
   const north = teamsByCity.filter((item) => item.province === "north").reduce((sum, item) => sum + item.teams, 0);
   const south = teamsByCity.filter((item) => item.province === "south").reduce((sum, item) => sum + item.teams, 0);
-  const panel = "rounded-2xl border border-[rgb(90_130_190_/_30%)] bg-[rgb(10_22_52_/_90%)]";
+  const panel = "rounded-xl border border-[rgb(90_130_190_/_30%)] bg-[rgb(10_22_52_/_90%)]";
 
   return (
     <section className="mt-16 md:mt-24" aria-labelledby="home-participation">
@@ -96,7 +96,7 @@ export function HomeParticipationStats({
             {home.statsCompetitionTitle}
           </h3>
           <dl className="mt-3 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-            <div className="flex flex-col-reverse justify-end rounded-2xl bg-[#F7D117] px-5 py-5 text-[#0033AD] md:py-6">
+            <div className="flex flex-col-reverse justify-end rounded-xl bg-[#F7D117] px-5 py-5 text-[#0033AD] md:py-6">
               <dt className="mt-2 text-[0.9375rem] font-bold leading-snug">{home.statsArticles}</dt>
               <dd className="text-[3rem] font-bold leading-none md:text-[3.75rem]">
                 <AnimatedNumber value={stats.articles} locale={locale} />
@@ -179,7 +179,7 @@ export function HomeParticipationStats({
 
       <div className="mt-8 flex justify-center">
         <Link
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#5b8cff] px-6 text-[0.9375rem] font-semibold text-white transition-colors duration-150 hover:bg-[#0033AD] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b7cdff]"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[2px] border border-[#5b8cff] px-6 text-[0.9375rem] font-semibold text-white transition-colors duration-150 hover:bg-[#0033AD] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b7cdff]"
           href={localePath(locale, "equipes")}
         >
           {home.statsLink}

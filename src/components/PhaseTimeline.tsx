@@ -31,11 +31,11 @@ import {
 const phaseColor: Record<PhaseKey, string> = {
   sessions_signup: "#5b8cff",
   training: "#3cc8c8",
-  teams: "#a78bfa",
-  competition: "#f7d117",
-  workshop_signup: "#ff8a65",
-  jury: "#f472b6",
-  closing: "#ff5a6e",
+  teams: "#b7cdff",
+  competition: "#F7D117",
+  workshop_signup: "#7eb6ff",
+  jury: "#8eafff",
+  closing: "#ffffff",
 };
 
 type DisplayStatus = (typeof legendStatuses)[number];
@@ -113,7 +113,7 @@ export function PhaseCalendar({
 function SummaryChip({ children, tone }: { children: ReactNode; tone?: "current" }) {
   return (
     <li
-      className={`inline-flex items-center gap-2 rounded-2xl border px-3.5 py-1.5 text-[0.9375rem] leading-snug ${
+      className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-1.5 text-[0.9375rem] leading-snug ${
         tone === "current"
           ? "border-[rgb(61_207_142_/_55%)] bg-[rgb(61_207_142_/_14%)] text-[#b6ecd4]"
           : "border-[rgb(90_130_190_/_35%)] bg-[rgb(10_22_52_/_86%)] text-[#c5d0e2]"
@@ -199,7 +199,7 @@ function CalendarStrip({
 
   return (
     <figure
-      className="mt-8 overflow-hidden rounded-2xl border border-[rgb(90_130_190_/_30%)] bg-[linear-gradient(180deg,rgb(12_28_68_/_92%),rgb(8_18_44_/_92%))] px-3 py-5 shadow-[0_20px_50px_rgb(0_0_0_/_35%)] sm:px-5 md:px-7 md:py-7"
+      className="mt-8 overflow-hidden rounded-xl border border-line bg-canvas px-3 py-5 sm:px-5 md:px-7 md:py-7"
       aria-label={dictionary.home.phasesRange}
     >
       {/* En-tête : mois, jours, repère du jour */}
@@ -310,7 +310,7 @@ function CalendarStrip({
                       style={{ gridColumn: `${offset + 1} / span ${length}`, ...barStyle(status, color) }}
                     >
                       {phase.key === "closing" ? (
-                        <StarIcon className="size-4 shrink-0 text-white drop-shadow" />
+                        <StarIcon className="size-4 shrink-0 text-white" />
                       ) : length >= 5 ? (
                         <span className="hidden rounded bg-white/85 px-1.5 py-px tabular-nums leading-tight sm:inline">
                           {length} {dayLabel}
@@ -383,9 +383,8 @@ function ProgressPanel({
   return (
     <section
       aria-labelledby="home-progress"
-      className="relative mt-8 overflow-hidden rounded-2xl border border-[rgb(90_130_190_/_30%)] bg-[linear-gradient(135deg,rgb(0_51_173_/_45%)_0%,rgb(10_22_52_/_92%)_55%)] px-5 py-6 shadow-[0_20px_50px_rgb(0_0_0_/_30%)] md:px-8 md:py-8"
+      className="relative mt-8 overflow-hidden rounded-xl border border-line border-t-[3px] border-t-[#b7cdff] bg-canvas px-5 py-6 md:px-8 md:py-8"
     >
-      <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-[#F7D117] opacity-[0.07]" />
 
       <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:gap-8">
         <div
@@ -397,20 +396,13 @@ function ProgressPanel({
           aria-label={home.phasesProgressLabel}
         >
           <svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden="true">
-            <defs>
-              <linearGradient id="progress-ring" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#5b8cff" />
-                <stop offset="55%" stopColor="#3cc8c8" />
-                <stop offset="100%" stopColor="#F7D117" />
-              </linearGradient>
-            </defs>
             <circle cx="60" cy="60" r={radius} fill="none" stroke="rgb(176 204 242 / 14%)" strokeWidth="10" />
             <circle
               cx="60"
               cy="60"
               r={radius}
               fill="none"
-              stroke="url(#progress-ring)"
+              stroke="#F7D117"
               strokeWidth="10"
               strokeLinecap="round"
               strokeDasharray={circumference}
@@ -479,7 +471,7 @@ function ProgressPanel({
         />
         <span
           aria-hidden="true"
-          className="absolute left-[7%] top-[1.125rem] h-1 rounded-full bg-[linear-gradient(90deg,#5b8cff,#3cc8c8,#a78bfa,#F7D117,#ff8a65,#f472b6,#ff5a6e)]"
+          className="absolute left-[7%] top-[1.125rem] h-1 rounded-full bg-[#b7cdff]"
           style={{ width: `${Math.max(0, Math.min(1, (doneCount - 0.5) / (phases.length - 1))) * 86}%` }}
         />
         {phases.map((phase, index) => {

@@ -21,7 +21,7 @@ const medal: Record<number, { circle: string; pedestal: string; height: string; 
   3: { circle: "bg-[#c98a4b] text-[#0b1736]", pedestal: "bg-[#4d74de] text-white", height: "h-10", order: "order-3" },
 };
 
-const confettiColors = ["#F7D117", "#CE1126", "#5b8cff", "#3cc8c8", "#ffffff", "#f472b6"];
+const confettiColors = ["#F7D117", "#CE1126", "#5b8cff", "#3cc8c8", "#ffffff", "#b7cdff"];
 
 /**
  * Fenêtre « Résultats » : s'ouvre seule à la première visite (après publication),
@@ -101,7 +101,7 @@ export function ResultsSpotlightDialog({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="spotlight-pill fixed bottom-4 left-4 z-30 inline-flex items-center gap-2 rounded-full border-2 border-white bg-[#F7D117] px-4 py-2.5 text-[0.9375rem] font-bold text-[#0033AD] shadow-[0_10px_30px_rgb(0_0_0_/_35%)] transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:bottom-6 md:left-6"
+          className="spotlight-pill fixed bottom-4 left-4 z-30 inline-flex items-center gap-2 rounded-[2px] border-2 border-white bg-[#F7D117] px-4 py-2.5 text-[0.9375rem] font-bold text-[#0033AD] shadow-[0_10px_30px_rgb(0_0_0_/_35%)] transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:bottom-6 md:left-6"
         >
           <TrophyIcon className="size-5" />
           {copy.reopen}
@@ -124,7 +124,7 @@ export function ResultsSpotlightDialog({
         }}
         className="spotlight-dialog m-auto w-[min(34rem,calc(100vw-2rem))] max-w-none overflow-visible bg-transparent p-0 backdrop:bg-[rgb(5_11_31_/_78%)] backdrop:backdrop-blur-sm"
       >
-        <div className="relative overflow-hidden rounded-3xl bg-white text-[#1b2430] shadow-[0_30px_80px_rgb(0_0_0_/_50%)]">
+        <div className="relative overflow-hidden rounded-xl bg-white text-[#1b2430]">
           {/* Confettis (masqués si les animations sont réduites) */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 overflow-hidden motion-reduce:hidden">
             {Array.from({ length: 34 }, (_, index) => (
@@ -146,20 +146,18 @@ export function ResultsSpotlightDialog({
             ))}
           </div>
 
-          <header className="relative overflow-hidden bg-[linear-gradient(135deg,#0033AD_0%,#00268a_60%,#0b1736_100%)] px-6 pb-7 pt-6 text-center text-white">
-            <span aria-hidden="true" className="pointer-events-none absolute -right-10 -top-12 size-40 rounded-full bg-[#F7D117] opacity-20" />
-            <span aria-hidden="true" className="pointer-events-none absolute -bottom-14 -left-8 size-32 rounded-full bg-[#CE1126] opacity-25" />
+          <header className="relative overflow-hidden bg-[#0033AD] px-6 pb-7 pt-6 text-center text-white">
             <button
               type="button"
               onClick={close}
-              className="absolute right-3 top-3 z-30 inline-flex size-10 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+              className="absolute right-3 top-3 z-30 inline-flex size-10 items-center justify-center rounded-[2px] bg-white/15 text-white transition-colors hover:bg-white/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
             >
               <span className="sr-only">{copy.close}</span>
               <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
                 <path d="M6 6l12 12M18 6 6 18" />
               </svg>
             </button>
-            <span className="spotlight-trophy relative mx-auto inline-flex size-16 items-center justify-center rounded-2xl bg-[#F7D117] text-[#0033AD] shadow-[0_10px_24px_rgb(0_0_0_/_30%)]">
+            <span className="spotlight-trophy relative mx-auto inline-flex size-16 items-center justify-center rounded-xl bg-[#F7D117] text-[#0033AD]">
               <TrophyIcon className="size-9" />
             </span>
             <p className="relative mt-4 text-[0.8125rem] font-bold uppercase tracking-[0.08em] text-[#F7D117]">{copy.eyebrow}</p>
@@ -176,7 +174,7 @@ export function ResultsSpotlightDialog({
               return (
                 <li key={item.place} className={`flex flex-col items-center text-center ${tone.order}`}>
                   <span
-                    className={`inline-flex size-11 items-center justify-center rounded-full text-[1.125rem] font-bold shadow-md ring-4 ring-white ${tone.circle}`}
+                    className={`inline-flex size-11 items-center justify-center rounded-full text-[1.125rem] font-bold ring-4 ring-white ${tone.circle}`}
                     aria-hidden="true"
                   >
                     {item.place}
@@ -200,7 +198,7 @@ export function ResultsSpotlightDialog({
             <Link
               href={resultsHref}
               onClick={close}
-              className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#0033AD] px-5 text-[0.9375rem] font-semibold text-white transition-colors hover:bg-[#002688] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0033AD]"
+              className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-[2px] bg-[#0033AD] px-5 text-[0.9375rem] font-semibold text-white transition-colors hover:bg-[#002688] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0033AD]"
             >
               {copy.cta}
               <span aria-hidden="true">→</span>
@@ -208,7 +206,7 @@ export function ResultsSpotlightDialog({
             <button
               type="button"
               onClick={close}
-              className="inline-flex min-h-12 items-center justify-center rounded-xl border border-[#c5d0e0] px-5 text-[0.9375rem] font-semibold text-[#1b2430] transition-colors hover:bg-[#f4f7fb] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0033AD]"
+              className="inline-flex min-h-12 items-center justify-center rounded-[2px] border border-[#c5d0e0] px-5 text-[0.9375rem] font-semibold text-[#1b2430] transition-colors hover:bg-[#f4f7fb] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0033AD]"
             >
               {copy.close}
             </button>

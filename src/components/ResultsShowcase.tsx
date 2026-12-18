@@ -36,7 +36,7 @@ type Medal = {
 function medalFor(place: number): Medal {
   if (place === 1) {
     return {
-      card: "border-2 border-[#e9c11c] shadow-[0_18px_40px_rgb(0_51_173_/_20%)]",
+      card: "border-2 border-[#e9c11c]",
       band: "bg-[#F7D117] text-[#0b1736]",
       medal: "bg-[#0033AD] text-[#F7D117] ring-4 ring-white",
       pedestal: "bg-[#0033AD] text-[#F7D117]",
@@ -49,7 +49,7 @@ function medalFor(place: number): Medal {
 
   if (place === 2) {
     return {
-      card: "border border-[#b9c4d3] shadow-[0_12px_28px_rgb(11_23_54_/_12%)]",
+      card: "border border-[#b9c4d3]",
       band: "bg-[#e4e9f0] text-[#0b1736]",
       medal: "bg-[#8a97ab] text-white ring-4 ring-white",
       pedestal: "bg-[#2454D6] text-white",
@@ -61,7 +61,7 @@ function medalFor(place: number): Medal {
   }
 
   return {
-    card: "border border-[#d9b08a] shadow-[0_12px_28px_rgb(11_23_54_/_12%)]",
+    card: "border border-[#d9b08a]",
     band: "bg-[#f6e3cf] text-[#3b230c]",
     medal: "bg-[#a0622b] text-white ring-4 ring-white",
     pedestal: "bg-[#4d74de] text-white",
@@ -117,7 +117,7 @@ export function ResultsShowcase({
           <h3 id="results-ranking" className={subHeading}>
             {copy.rankingTitle}
           </h3>
-          <ol className="mt-6 divide-y divide-[#dde4ee] overflow-hidden rounded-2xl border border-[#c5d0e0] bg-white">
+          <ol className="mt-6 divide-y divide-[#dde4ee] overflow-hidden rounded-xl border border-[#c5d0e0] bg-white">
             {others.map((place) => (
               <RankingRow key={place.teamId} place={place} dictionary={dictionary} />
             ))}
@@ -130,10 +130,10 @@ export function ResultsShowcase({
           <h3 id="results-statement" className={subHeading}>
             {copy.statementTitle}
           </h3>
-          <div className="relative mt-6 overflow-hidden rounded-2xl border border-[#c5d0e0] border-l-[5px] border-l-[#0033AD] bg-[#f7f9fc] px-5 py-6 md:px-8 md:py-8">
+          <div className="relative mt-6 overflow-hidden rounded-xl border border-[#c5d0e0] border-l-[5px] border-l-[#0033AD] bg-[#f7f9fc] px-5 py-6 md:px-8 md:py-8">
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute right-5 top-1 select-none font-serif text-[6rem] leading-none text-[#0033AD]/10"
+              className="pointer-events-none absolute right-5 top-1 select-none text-[6rem] font-bold leading-none text-[#0033AD]/10"
             >
               &rdquo;
             </span>
@@ -161,15 +161,7 @@ export function ResultsShowcase({
 
 function ResultsBanner({ copy, count }: { copy: Dictionary["results"]; count: number }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#0033AD_0%,#00268a_60%,#0b1736_100%)] px-5 py-7 text-white shadow-[0_18px_40px_rgb(0_51_173_/_25%)] md:px-9 md:py-9">
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-10 -top-12 size-44 rounded-full bg-[#F7D117] opacity-20"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-16 right-24 size-36 rounded-full bg-[#CE1126] opacity-20"
-      />
+    <div className="relative overflow-hidden rounded-xl bg-[#0033AD] px-5 py-7 text-white md:px-9 md:py-9">
       <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
         <div className="max-w-2xl">
           <p className="inline-flex items-center gap-2 rounded-full bg-[#F7D117] px-3.5 py-1 text-[0.8125rem] font-bold uppercase tracking-[0.06em] text-[#0033AD]">
@@ -204,7 +196,7 @@ function PodiumCard({ place, dictionary }: { place: PublishedPlace; dictionary: 
 
   return (
     <li className={`flex flex-col ${medal.order} ${medal.lift}`}>
-      <article className={`flex flex-1 flex-col overflow-hidden rounded-2xl bg-white ${medal.card}`}>
+      <article className={`flex flex-1 flex-col overflow-hidden rounded-xl bg-white ${medal.card}`}>
         <div className={`flex items-center gap-2.5 px-4 py-2.5 ${medal.band}`}>
           <span
             className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full text-[1.0625rem] font-bold tabular-nums ${medal.medal}`}
@@ -242,7 +234,7 @@ function PodiumCard({ place, dictionary }: { place: PublishedPlace; dictionary: 
           <div className="mt-auto">
             {place.articleUrl ? (
               <a
-                className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#0033AD] px-4 text-center text-[0.875rem] font-semibold text-white transition-colors duration-150 hover:bg-[#002688] ${focusRing}`}
+                className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[2px] bg-[#0033AD] px-4 text-center text-[0.875rem] font-semibold text-white transition-colors duration-150 hover:bg-[#002688] ${focusRing}`}
                 href={place.articleUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -296,7 +288,7 @@ function RankingRow({ place, dictionary }: { place: PublishedPlace; dictionary: 
       </div>
       {place.articleUrl ? (
         <a
-          className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#0033AD] px-4 text-[0.9375rem] font-semibold text-[#0033AD] transition-colors duration-150 hover:bg-[#0033AD] hover:text-white sm:ml-auto ${focusRing}`}
+          className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-[2px] border border-[#0033AD] px-4 text-[0.9375rem] font-semibold text-[#0033AD] transition-colors duration-150 hover:bg-[#0033AD] hover:text-white sm:ml-auto ${focusRing}`}
           href={place.articleUrl}
           target="_blank"
           rel="noopener noreferrer"
@@ -328,9 +320,9 @@ function WorkbookPanel({
   return (
     <section
       aria-labelledby="results-workbook"
-      className="flex flex-col gap-5 rounded-2xl border border-[#c5d0e0] bg-white px-5 py-6 md:flex-row md:items-center md:gap-6 md:px-8"
+      className="flex flex-col gap-5 rounded-xl border border-[#c5d0e0] bg-white px-5 py-6 md:flex-row md:items-center md:gap-6 md:px-8"
     >
-      <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[#e7f6ee] text-[#146c43]">
+      <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-xl bg-[#e7f6ee] text-[#146c43]">
         <SheetIcon className="size-7" />
       </span>
       <div className="min-w-0 flex-1">
@@ -340,7 +332,7 @@ function WorkbookPanel({
         <p className={`mt-1.5 text-[1rem] leading-[1.6] ${BODY}`}>{lede}</p>
       </div>
       <a
-        className={`inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0033AD] px-5 text-center text-[0.9375rem] font-semibold text-white transition-colors duration-150 hover:bg-[#002688] md:w-auto ${focusRing}`}
+        className={`inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-[2px] bg-[#0033AD] px-5 text-center text-[0.9375rem] font-semibold text-white transition-colors duration-150 hover:bg-[#002688] md:w-auto ${focusRing}`}
         href={href}
         target="_blank"
         rel="noopener noreferrer"
@@ -358,13 +350,13 @@ function PendingResults({ locale, dictionary }: { locale: Locale; dictionary: Di
 
   return (
     <div className="mt-8 space-y-8">
-      <div className="relative overflow-hidden rounded-2xl border border-[#c5d0e0] bg-[#f7f9fc] px-5 py-8 md:px-10 md:py-10">
+      <div className="relative overflow-hidden rounded-xl border border-[#c5d0e0] bg-[#f7f9fc] px-5 py-8 md:px-10 md:py-10">
         <span
           aria-hidden="true"
           className="absolute inset-x-0 top-0 h-1.5 bg-[linear-gradient(90deg,#0033AD_0_55%,#F7D117_55%_82%,#CE1126_82%_100%)]"
         />
         <div className="flex flex-col gap-6 md:flex-row md:items-start md:gap-8">
-          <span className="inline-flex size-16 shrink-0 items-center justify-center rounded-2xl bg-[#0033AD] text-[#F7D117] shadow-[0_10px_24px_rgb(0_51_173_/_25%)]">
+          <span className="inline-flex size-16 shrink-0 items-center justify-center rounded-xl bg-[#0033AD] text-[#F7D117]">
             <HourglassIcon className="size-8" />
           </span>
           <div className="min-w-0 flex-1 space-y-4">

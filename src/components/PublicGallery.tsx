@@ -107,15 +107,27 @@ export function PublicGallery({
             <li key={item.id}>
               <button
                 type="button"
-                className={`group flex h-full w-full flex-col overflow-hidden rounded-xl border border-line bg-canvas text-left transition-colors duration-150 hover:border-brand ${focusRing}`}
+                className={`group flex w-full flex-col overflow-hidden rounded-xl border border-line bg-canvas text-left transition-colors duration-150 hover:border-brand ${focusRing}`}
                 onClick={() => openAt(itemIndex)}
                 aria-haspopup="dialog"
               >
-                <span className="block aspect-[4/3] w-full overflow-hidden bg-[#020b1f]/40">
+                <span className="relative block aspect-[4/3] w-full overflow-hidden bg-[#020b1f]/40">
                   <OriginalImage src={item.src} alt={caption} className="h-full w-full object-cover" />
+                  {caption ? (
+                    // Ordinateur (souris) : la description apparaît au survol, sur un voile sombre.
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 hidden items-center justify-center bg-[#020b1f]/0 p-5 text-center opacity-0 transition-[opacity,background-color] duration-200 group-hover:bg-[#020b1f]/70 group-hover:opacity-100 group-focus-visible:bg-[#020b1f]/70 group-focus-visible:opacity-100 [@media(hover:hover)]:flex"
+                    >
+                      <span className="line-clamp-5 max-w-[18rem] text-[1rem] font-semibold leading-[1.45] text-white">
+                        {caption}
+                      </span>
+                    </span>
+                  ) : null}
                 </span>
                 {caption ? (
-                  <span className="block px-4 py-3">
+                  // Téléphone et tablette (pas de survol) : la description reste sous la photo.
+                  <span className="block px-4 py-3 [@media(hover:hover)]:hidden">
                     <span className="line-clamp-2 text-[0.9375rem] leading-[1.45] text-ink">{caption}</span>
                   </span>
                 ) : null}

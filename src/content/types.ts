@@ -539,6 +539,19 @@ export type Dictionary = {
     empty: string;
     pendingNote: string;
     fullResults: string;
+    eyebrow: string;
+    lede: string;
+    rankedCount: string;
+    podiumTitle: string;
+    rankingTitle: string;
+    statementTitle: string;
+    workbookTitle: string;
+    workbookLede: string;
+    pendingTitle: string;
+    pendingDate: string;
+    membersLabel: string;
+    researchLabel: string;
+    readArticleShort: string;
   };
   faq: {
     title: string;

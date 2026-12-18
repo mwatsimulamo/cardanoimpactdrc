@@ -1146,6 +1146,13 @@ export const fr = {
     loading: "Chargement de la galerie.",
     error: "La galerie n'a pas pu être affichée.",
     hoverHint: "",
+    photoOne: "1 photo",
+    photoMany: "{count} photos",
+    previous: "Précédente",
+    next: "Suivante",
+    showMore: "Voir plus de photos",
+    position: "{index} sur {count}",
+    swipeHint: "Glissez ou utilisez les flèches pour passer d'une photo à l'autre.",
   },
   adminUi: {
     loginTitle: "Administration",

@@ -755,6 +755,13 @@ export type Dictionary = {
     loading: string;
     error: string;
     hoverHint: string;
+    photoOne: string;
+    photoMany: string;
+    previous: string;
+    next: string;
+    showMore: string;
+    position: string;
+    swipeHint: string;
   };
   adminUi: {
     loginTitle: string;

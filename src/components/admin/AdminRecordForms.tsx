@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { ArticleBody } from "@/components/ArticleBody";
 import { bodyText, fieldControl, fieldLabel, primaryLink, secondaryLink, supportText } from "@/components/classes";
@@ -28,7 +29,7 @@ import {
   type RoadmapStatus,
 } from "@/lib/program-roadmap";
 import type { AdminTeamOption } from "@/lib/published-records";
-import { IMAGE_MAX_BYTES, IMAGE_MAX_MB } from "@/lib/upload-limits";
+import { prepareImage } from "@/lib/prepare-image";
 
 export type ResultParticipantTeam = {
   teamName: string;
@@ -350,18 +351,237 @@ export function ActivityForm({
   );
 }
 
+type GalleryDraft = {
+  key: string;
+  file: File;
+  preview: string;
+  note: string;
+  description: string;
+  state: "ready" | "sending" | "error";
+  error: string;
+};
+
+const GALLERY_DESCRIPTION_MAX = 500;
+
+/**
+ * Ajout groupé : on choisit plusieurs photos, chacune reçoit sa description
+ * (ou la description commune), puis elles partent une par une. Chaque envoi
+ * reste sous la limite de Vercel ; une photo refusée n'empêche pas les autres.
+ */
 export function GalleryForm({ dictionary }: { dictionary: Dictionary }) {
-  const [state, action, pending] = useActionState(saveGalleryAction, null);
-  const formRef = useResetOnSuccess(state);
+  const router = useRouter();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [drafts, setDrafts] = useState<GalleryDraft[]>([]);
+  const [shared, setShared] = useState("");
+  const [preparing, setPreparing] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [progress, setProgress] = useState("");
+  const [rejected, setRejected] = useState<string[]>([]);
+
+  useEffect(
+    () => () => {
+      drafts.forEach((draft) => URL.revokeObjectURL(draft.preview));
+    },
+    // Nettoyage au démontage uniquement.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+
+  async function addFiles(files: FileList | null) {
+    if (!files || files.length === 0) {
+      return;
+    }
+
+    setPreparing(true);
+    const added: GalleryDraft[] = [];
+    const refused: string[] = [];
+    for (const file of Array.from(files)) {
+      const prepared = await prepareImage(file);
+      if (prepared.status === "error") {
+        refused.push(prepared.message);
+        continue;
+      }
+      added.push({
+        key: crypto.randomUUID(),
+        file: prepared.file,
+        preview: URL.createObjectURL(prepared.file),
+        note: prepared.note,
+        description: "",
+        state: "ready",
+        error: "",
+      });
+    }
+    setDrafts((current) => [...current, ...added]);
+    setRejected(refused);
+    setPreparing(false);
+    if (inputRef.current) {
+      inputRef.current.value = "";
+    }
+  }
+
+  function update(key: string, patch: Partial<GalleryDraft>) {
+    setDrafts((current) => current.map((draft) => (draft.key === key ? { ...draft, ...patch } : draft)));
+  }
+
+  function remove(key: string) {
+    setDrafts((current) => {
+      const target = current.find((draft) => draft.key === key);
+      if (target) {
+        URL.revokeObjectURL(target.preview);
+      }
+      return current.filter((draft) => draft.key !== key);
+    });
+  }
+
+  async function send(intent: "draft" | "publish") {
+    const sharedText = shared.trim();
+    const missing = drafts.filter((draft) => !draft.description.trim() && !sharedText);
+    if (missing.length > 0) {
+      missing.forEach((draft) => update(draft.key, { state: "error", error: "Ajoutez une description (ou une description commune)." }));
+      showAdminToast("Chaque photo a besoin d'une description.", "warning");
+      return;
+    }
+
+    setSending(true);
+    let saved = 0;
+    const queue = [...drafts];
+    for (const [index, draft] of queue.entries()) {
+      setProgress(`Envoi ${index + 1} / ${queue.length}…`);
+      update(draft.key, { state: "sending", error: "" });
+      const formData = new FormData();
+      formData.set("image", draft.file);
+      formData.set("description", (draft.description.trim() || sharedText).slice(0, GALLERY_DESCRIPTION_MAX));
+      formData.set("intent", intent);
+      let result: AdminActionState = null;
+      try {
+        result = await saveGalleryAction(null, formData);
+      } catch {
+        result = { status: "error", detail: "Envoi interrompu. Vérifiez la connexion puis réessayez." };
+      }
+      if (result?.status === "ok") {
+        saved += 1;
+        remove(draft.key);
+      } else {
+        update(draft.key, {
+          state: "error",
+          error: result?.detail ?? (result?.status === "forbidden" ? dictionary.adminUi.unauthorized : dictionary.adminUi.actionFailed),
+        });
+      }
+    }
+    setSending(false);
+    setProgress("");
+    const failed = queue.length - saved;
+    showAdminToast(
+      failed === 0
+        ? `${saved} photo${saved > 1 ? "s" : ""} ${intent === "publish" ? "publiée" : "enregistrée"}${saved > 1 ? "s" : ""}.`
+        : `${saved} envoyée${saved > 1 ? "s" : ""}, ${failed} à reprendre (voir le message sous la photo).`,
+      failed === 0 ? "success" : "warning",
+    );
+    if (failed === 0) {
+      setShared("");
+    }
+    router.refresh();
+  }
+
+  const busy = preparing || sending;
 
   return (
-    <form ref={formRef} action={action} className="max-w-2xl space-y-4 border border-line bg-canvas px-5 py-5">
-      <h2 className="text-[1.25rem] font-semibold text-ink">{dictionary.adminUi.create}</h2>
-      <ImageField />
-      <TextArea name="description" label="Description" />
-      <PublishButtons pending={pending} draft={dictionary.adminUi.draft} publish={dictionary.adminUi.publish} />
-      <ActionNotice state={state} dictionary={dictionary} />
-    </form>
+    <section className="max-w-4xl space-y-5 border border-line bg-canvas px-5 py-5">
+      <div>
+        <h2 className="text-[1.25rem] font-semibold text-ink">{dictionary.adminUi.create}</h2>
+        <p className={`mt-2 ${supportText}`}>
+          Choisissez une ou plusieurs photos (JPEG, PNG, WebP, HEIC d&apos;iPhone…). Une photo de plus de 4 Mo, ou dans
+          un autre format, est allégée automatiquement en JPEG de haute qualité avant l&apos;envoi.
+        </p>
+      </div>
+
+      <label className={fieldLabel}>
+        Photos
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          disabled={busy}
+          className={`mt-2 ${fieldControl}`}
+          onChange={(event) => void addFiles(event.currentTarget.files)}
+        />
+      </label>
+      {preparing ? <p className={supportText}>Préparation des photos…</p> : null}
+      {rejected.length > 0 ? (
+        <StatusMessage tone="warning">
+          {rejected.map((line) => (
+            <span key={line} className="block">
+              {line}
+            </span>
+          ))}
+        </StatusMessage>
+      ) : null}
+
+      {drafts.length > 0 ? (
+        <>
+          <label className={fieldLabel}>
+            Description commune (facultative)
+            <textarea
+              value={shared}
+              maxLength={GALLERY_DESCRIPTION_MAX}
+              onChange={(event) => setShared(event.target.value)}
+              rows={2}
+              placeholder="Utilisée pour les photos sans description propre, ex. « Atelier en présentiel, Goma, 18 décembre 2026 »"
+              className={`mt-2 ${fieldControl}`}
+            />
+          </label>
+
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {drafts.map((draft, index) => (
+              <li key={draft.key} className="flex flex-col gap-3 rounded-xl border border-line bg-surface/50 p-3">
+                <div className="relative">
+                  {/* Aperçu local du fichier qui sera envoyé. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={draft.preview} alt="" className="aspect-[4/3] w-full rounded-lg object-cover" />
+                  <span className="absolute left-2 top-2 rounded-[2px] bg-[#0b1736]/85 px-2 py-0.5 text-[0.8125rem] font-semibold text-white">
+                    {index + 1}
+                  </span>
+                </div>
+                <p className={supportText}>{draft.note}</p>
+                <label className={fieldLabel}>
+                  Description
+                  <textarea
+                    value={draft.description}
+                    maxLength={GALLERY_DESCRIPTION_MAX}
+                    onChange={(event) => update(draft.key, { description: event.target.value, state: "ready", error: "" })}
+                    rows={2}
+                    placeholder={shared.trim() ? "Vide : la description commune sera utilisée" : "Ce que montre la photo"}
+                    className={`mt-2 ${fieldControl}`}
+                    disabled={sending}
+                  />
+                </label>
+                {draft.state === "sending" ? <p className={supportText}>Envoi en cours…</p> : null}
+                {draft.error ? <StatusMessage tone="warning">{draft.error}</StatusMessage> : null}
+                <button
+                  type="button"
+                  className={`${secondaryLink} self-start`}
+                  onClick={() => remove(draft.key)}
+                  disabled={sending}
+                >
+                  Retirer
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <button type="button" className={secondaryLink} disabled={busy} onClick={() => void send("draft")}>
+              {dictionary.adminUi.draft}
+            </button>
+            <button type="button" className={primaryLink} disabled={busy} onClick={() => void send("publish")}>
+              {dictionary.adminUi.publish} ({drafts.length})
+            </button>
+            {progress ? <p className={supportText} aria-live="polite">{progress}</p> : null}
+          </div>
+        </>
+      ) : null}
+    </section>
   );
 }
 
@@ -507,15 +727,6 @@ function TextField({
   );
 }
 
-function TextArea({ name, label, defaultValue = "" }: { name: string; label: string; defaultValue?: string }) {
-  return (
-    <label className={fieldLabel}>
-      {label}
-      <textarea name={name} defaultValue={defaultValue} rows={5} className={`mt-2 ${fieldControl}`} />
-    </label>
-  );
-}
-
 function ImageField({ hint }: { hint?: string }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -548,17 +759,37 @@ function ImageField({ hint }: { hint?: string }) {
           ref={inputRef}
           name="image"
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept="image/*"
           className={`mt-2 ${fieldControl}`}
-          onChange={(event) => {
-            const file = event.target.files?.[0];
+          onChange={async (event) => {
+            const input = event.currentTarget;
+            const chosen = input.files?.[0];
             setPreview((current) => {
               if (current) {
                 URL.revokeObjectURL(current);
               }
-              return file ? URL.createObjectURL(file) : null;
+              return null;
             });
-            setMessage(file && file.size > IMAGE_MAX_BYTES ? `Cette image dépasse ${IMAGE_MAX_MB} Mo.` : "");
+            if (!chosen) {
+              setMessage("");
+              return;
+            }
+
+            setMessage("Préparation de la photo…");
+            const prepared = await prepareImage(chosen);
+            if (prepared.status === "error") {
+              input.value = "";
+              setMessage(prepared.message);
+              return;
+            }
+
+            if (prepared.file !== chosen) {
+              const transfer = new DataTransfer();
+              transfer.items.add(prepared.file);
+              input.files = transfer.files;
+            }
+            setPreview(URL.createObjectURL(prepared.file));
+            setMessage(prepared.note);
           }}
         />
       </label>

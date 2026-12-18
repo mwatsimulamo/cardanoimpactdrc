@@ -12,6 +12,12 @@ export type PublicGalleryItem = {
   description: string;
 };
 
+/** Photos affichées d'abord, puis par paquets : la page reste légère sur une connexion lente. */
+const PAGE_SIZE = 12;
+
+const focusRing =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+
 export function PublicGallery({
   dictionary,
   items = [],
@@ -25,19 +31,32 @@ export function PublicGallery({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [index, setIndex] = useState(0);
-  const [request, setRequest] = useState(0);
+  const [shown, setShown] = useState(PAGE_SIZE);
+  const touchStart = useRef<number | null>(null);
+  const count = items.length;
   const active = items[index] ?? items[0];
 
   useEffect(() => {
-    if (request === 0) {
+    const dialog = dialogRef.current;
+    if (!dialog) {
       return;
     }
 
-    const dialog = dialogRef.current;
-    if (dialog && !dialog.open) {
-      dialog.showModal();
-    }
-  }, [request]);
+    const onKey = (event: KeyboardEvent) => {
+      if (!dialog.open) {
+        return;
+      }
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        setIndex((current) => (current + 1) % Math.max(count, 1));
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        setIndex((current) => (current - 1 + Math.max(count, 1)) % Math.max(count, 1));
+      }
+    };
+    dialog.addEventListener("keydown", onKey);
+    return () => dialog.removeEventListener("keydown", onKey);
+  }, [count]);
 
   if (status === "loading") {
     return (
@@ -55,46 +74,50 @@ export function PublicGallery({
     );
   }
 
-  if (items.length === 0) {
+  if (count === 0) {
     return <p className={`mt-8 ${justifiedText}`}>{copy.empty}</p>;
   }
 
   function openAt(nextIndex: number) {
     setIndex(nextIndex);
-    setRequest((current) => current + 1);
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+    }
   }
+
+  function step(delta: number) {
+    setIndex((current) => (current + delta + count) % count);
+  }
+
+  const visible = items.slice(0, shown);
+  const position = copy.position.replace("{index}", String(index + 1)).replace("{count}", String(count));
 
   return (
     <>
-      <ul className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {items.map((item, itemIndex) => {
+      <p className="mt-6 text-[0.9375rem] font-semibold text-muted">
+        {count === 1 ? copy.photoOne : copy.photoMany.replace("{count}", String(count))}
+      </p>
+
+      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {visible.map((item, itemIndex) => {
           const caption = item.description.trim();
 
           return (
             <li key={item.id}>
               <button
                 type="button"
-                className="gallery-frame group relative block w-full overflow-hidden rounded-2xl bg-surface/70 text-left shadow-[0_12px_28px_rgb(2_12_40_/_28%)] ring-1 ring-white/10 outline-none transition-[box-shadow] duration-300 ease-out hover:shadow-[0_18px_40px_rgb(2_12_40_/_42%)] focus-visible:ring-2 focus-visible:ring-brand"
+                className={`group flex h-full w-full flex-col overflow-hidden rounded-xl border border-line bg-canvas text-left transition-colors duration-150 hover:border-brand ${focusRing}`}
                 onClick={() => openAt(itemIndex)}
                 aria-haspopup="dialog"
               >
-                <OriginalImage
-                  src={item.src}
-                  alt={caption || ""}
-                  className="gallery-shot aspect-[4/3] w-full object-contain"
-                />
+                <span className="block aspect-[4/3] w-full overflow-hidden bg-[#020b1f]/40">
+                  <OriginalImage src={item.src} alt={caption} className="h-full w-full object-cover" />
+                </span>
                 {caption ? (
-                  <>
-                    <div
-                      aria-hidden="true"
-                      className="gallery-veil pointer-events-none absolute inset-0 bg-[#020b1f]/0 transition-colors duration-300 ease-out group-hover:bg-[#020b1f]/48 group-focus-visible:bg-[#020b1f]/48"
-                    />
-                    <span className="gallery-caption pointer-events-none absolute inset-0 flex items-center justify-center p-5 text-center">
-                      <span className="line-clamp-4 max-w-[16rem] text-[0.9375rem] font-medium leading-[1.45] text-white md:text-[1rem]">
-                        {caption}
-                      </span>
-                    </span>
-                  </>
+                  <span className="block px-4 py-3">
+                    <span className="line-clamp-2 text-[0.9375rem] leading-[1.45] text-ink">{caption}</span>
+                  </span>
                 ) : null}
                 <span className="sr-only">{dictionary.activities.enlarge}</span>
               </button>
@@ -102,31 +125,88 @@ export function PublicGallery({
           );
         })}
       </ul>
+
+      {shown < count ? (
+        <div className="mt-6 flex justify-center">
+          <button
+            type="button"
+            className={`inline-flex min-h-12 items-center justify-center rounded-[2px] border border-line bg-canvas px-6 text-[0.9375rem] font-semibold text-ink transition-colors duration-150 hover:bg-surface ${focusRing}`}
+            onClick={() => setShown((current) => current + PAGE_SIZE)}
+          >
+            {copy.showMore} ({count - shown})
+          </button>
+        </div>
+      ) : null}
+
       <dialog
         ref={dialogRef}
-        className="w-[min(72rem,calc(100%-2rem))] border border-line bg-canvas p-4 text-ink backdrop:bg-[#050b1f]/80"
+        className="m-auto w-[min(72rem,calc(100%-1rem))] border border-line bg-canvas p-3 text-ink backdrop:bg-[#050b1f]/85 md:p-4"
         aria-labelledby={titleId}
-        onClose={() => setIndex(0)}
       >
-        <div className="flex items-center justify-between gap-4">
-          <p id={titleId} className="text-base font-semibold">
-            {active?.description.trim() || dictionary.gallery.title}
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-[0.9375rem] font-semibold tabular-nums text-muted" aria-live="polite">
+            {position}
           </p>
           <button
             type="button"
-            className="min-h-11 px-3 text-[0.9375rem] font-semibold text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className={`min-h-11 px-3 text-[0.9375rem] font-semibold text-ink ${focusRing}`}
             onClick={() => dialogRef.current?.close()}
           >
             {dictionary.activities.closeImage}
           </button>
         </div>
+
         {active ? (
-          <OriginalImage
-            src={active.src}
-            alt={active.description.trim()}
-            className="mt-4 max-h-[min(85vh,48rem)] w-full object-contain"
-          />
+          <div
+            className="relative mt-3 flex items-center justify-center bg-[#020b1f]/50"
+            onTouchStart={(event) => {
+              touchStart.current = event.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(event) => {
+              const start = touchStart.current;
+              const end = event.changedTouches[0]?.clientX;
+              touchStart.current = null;
+              if (start !== null && end !== undefined && Math.abs(end - start) > 50) {
+                step(end < start ? 1 : -1);
+              }
+            }}
+          >
+            <OriginalImage
+              key={active.id}
+              src={active.src}
+              alt={active.description.trim()}
+              className="max-h-[min(78vh,46rem)] w-full object-contain"
+              eager
+            />
+          </div>
         ) : null}
+
+        <div className="mt-3 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+          <p id={titleId} className="text-[1rem] leading-[1.55] text-ink md:max-w-[44rem]">
+            {active?.description.trim() || copy.title}
+          </p>
+          {count > 1 ? (
+            <div className="flex shrink-0 gap-2">
+              <button
+                type="button"
+                className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[2px] border border-line px-4 text-[0.9375rem] font-semibold text-ink transition-colors duration-150 hover:bg-surface md:flex-none ${focusRing}`}
+                onClick={() => step(-1)}
+              >
+                <span aria-hidden="true">←</span>
+                {copy.previous}
+              </button>
+              <button
+                type="button"
+                className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[2px] bg-action px-4 text-[0.9375rem] font-semibold text-white transition-colors duration-150 hover:bg-action-hover md:flex-none ${focusRing}`}
+                onClick={() => step(1)}
+              >
+                {copy.next}
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          ) : null}
+        </div>
+        {count > 1 ? <p className="mt-2 text-[0.8125rem] text-muted">{copy.swipeHint}</p> : null}
       </dialog>
     </>
   );

@@ -1141,6 +1141,13 @@ export const en = {
     loading: "Loading the gallery.",
     error: "The gallery could not be displayed.",
     hoverHint: "",
+    photoOne: "1 photo",
+    photoMany: "{count} photos",
+    previous: "Previous",
+    next: "Next",
+    showMore: "Show more photos",
+    position: "{index} of {count}",
+    swipeHint: "Swipe or use the arrow keys to move between photos.",
   },
   adminUi: {
     loginTitle: "Administration",

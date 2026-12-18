@@ -667,31 +667,6 @@ body {
   font-size: 1.0625em;
 }
 
-.gallery-caption > span {
-  opacity: 0;
-  transform: translateY(0.4rem);
-  transition:
-    opacity 280ms ease,
-    transform 320ms ease;
-}
-
-.gallery-frame:hover .gallery-caption > span,
-.gallery-frame:focus-visible .gallery-caption > span {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .gallery-caption > span {
-    transition: opacity 160ms ease;
-  }
-
-  .gallery-frame:hover .gallery-caption > span,
-  .gallery-frame:focus-visible .gallery-caption > span {
-    transform: none;
-  }
-}
-
 /* Annonce des résultats (ResultsSpotlightDialog) */
 @keyframes spotlight-pop {
   from {

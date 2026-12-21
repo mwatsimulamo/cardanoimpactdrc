@@ -106,7 +106,7 @@ export const en = {
     phaseDays: "days",
     teamLead: "A team working for the success of Cardano Learning & Research for Real Use Cases in Goma, DR Congo.",
     aimsTitle: "A program that offers you 3 possibilities",
-    aimsMediaAlt: "Cardano workshop and learning in Goma",
+    aimsMediaAlt: "In-person Cardano session in Goma, December 2026",
     aims: [
       {
         title: "Learn",

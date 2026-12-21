@@ -106,7 +106,7 @@ export const fr = {
     phaseDays: "jours",
     teamLead: "Une équipe qui travaille pour la réussite de Cardano Learning & Research for Real Use Cases in Goma, DR Congo.",
     aimsTitle: "Un programme qui vous offre 3 possibilités",
-    aimsMediaAlt: "Atelier et apprentissage Cardano à Goma",
+    aimsMediaAlt: "Session en présentiel Cardano à Goma, décembre 2026",
     aims: [
       {
         title: "Apprendre",

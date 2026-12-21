@@ -154,6 +154,7 @@ function navigation(locale: Locale, dictionary: ReturnType<typeof getDictionary>
     { href: localePath(locale, "feuille-de-route"), label: dictionary.nav.roadmap },
     { href: localePath(locale, "activites"), label: dictionary.nav.activities },
     { href: localePath(locale, "galerie"), label: dictionary.nav.gallery },
+    { href: localePath(locale, "rapport"), label: dictionary.nav.report },
     { href: localePath(locale, "concours"), label: dictionary.nav.competition },
     { href: localePath(locale, "evaluations"), label: dictionary.nav.evaluation },
     { href: localePath(locale, "equipes"), label: dictionary.nav.participatingTeams },
@@ -193,6 +194,7 @@ function activitiesMenu(locale: Locale, dictionary: ReturnType<typeof getDiction
   return [
     { href: `${page}#section-activites`, label: dictionary.nav.activities },
     { href: `${page}#section-galerie`, label: dictionary.nav.gallery },
+    { href: localePath(locale, "rapport"), label: dictionary.nav.report },
   ];
 }
 

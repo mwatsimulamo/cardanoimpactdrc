@@ -157,7 +157,7 @@ export function SiteHeader(props: ChromeProps) {
       id: "activities",
       title: activities?.label ?? "",
       items: props.activitiesMenu,
-      aliases: ["activites", "galerie"],
+      aliases: ["activites", "galerie", "rapport"],
       direct: false,
     },
     {
@@ -398,7 +398,7 @@ export function SiteFooter(props: ChromeProps) {
     return null;
   }
 
-  const participatePaths = ["concours", "resultats"];
+  const participatePaths = ["concours", "resultats", "rapport"];
   const footerProgram = props.programMenu.filter(
     (item) =>
       !item.href.includes("feuille-de-route") &&

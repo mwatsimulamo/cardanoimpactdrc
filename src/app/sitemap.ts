@@ -19,6 +19,7 @@ const publicSegments = [
   "contact",
   "feuille-de-route",
   "galerie",
+  "rapport",
 ] as const;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

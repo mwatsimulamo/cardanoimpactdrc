@@ -10,6 +10,13 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "16mb",
     },
   },
+  // Adresses courtes du rapport de recherche 2026 : /report et /{fr|en}/report.
+  async redirects() {
+    return [
+      { source: "/report", destination: "/en/rapport", permanent: true },
+      { source: "/:locale(fr|en)/report", destination: "/:locale/rapport", permanent: true },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

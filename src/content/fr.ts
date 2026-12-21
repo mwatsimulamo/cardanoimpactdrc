@@ -65,6 +65,7 @@ export const fr = {
     register: "Inscription",
     roadmap: "Feuille de route",
     gallery: "Galerie",
+    report: "Rapport 2026",
   },
   actions: {
     discoverProgram: "Découvrir le programme",
@@ -1138,6 +1139,71 @@ export const fr = {
     supplement: "Informations complémentaires",
     report: "Compte rendu",
     emptyReport: "Aucun compte rendu n'est publié pour cette étape.",
+  },
+  report: {
+    title: "Rapport de recherche 2026",
+    eyebrow: "Rapport · Décembre 2026",
+    lede: "Neuf études de terrain sur les endroits où Cardano apporte une vraie valeur dans l'est de la RDC, et ceux où des solutions plus simples suffisent.",
+    keyMessage:
+      "Cardano mérite sa place comme couche de preuve publique, neutre et peu coûteuse. Il ne remplace pas le travail qui consiste à obtenir d'abord des données fiables, des institutions fiables et une connectivité fiable.",
+    facts: [
+      { value: "9", label: "articles de recherche publiés sur Cardano Forum en dix jours" },
+      { value: "10", label: "équipes inscrites, de Goma, Butembo et Bukavu" },
+      { value: "46", label: "participants répartis dans les 10 équipes" },
+      { value: "3", label: "jurés notant indépendamment sur 100 points" },
+    ],
+    versionsTitle: "Lire ou télécharger le rapport",
+    versionFr: "Version française",
+    versionEn: "English version",
+    format: "32 pages · PDF · {size}",
+    readOnline: "Lire en ligne",
+    download: "Télécharger",
+    coverAlt: "Couverture du rapport",
+    contentsTitle: "Sommaire",
+    contentsNote: "Les numéros de page renvoient à la version PDF.",
+    contents: [
+      {
+        group: "Vue d'ensemble",
+        items: [
+          { number: "1", title: "Résumé exécutif", page: "4" },
+          { number: "2", title: "Le programme : question, méthode et résultats", page: "5" },
+        ],
+      },
+      {
+        group: "Les neuf études",
+        items: [
+          { number: "3", title: "CAL : vérification indépendante de l'aide humanitaire", detail: "Aide humanitaire · Butembo · 1re place", page: "7" },
+          { number: "4", title: "ArdhiChain : ventes de terrains, cadastre et locations à Goma", detail: "Foncier et logement · Goma · 2e place", page: "9" },
+          { number: "5", title: "Traçabilité des médicaments dans les zones de santé enclavées", detail: "Santé · Goma · 3e place", page: "11" },
+          { number: "6", title: "Groupe Phoenix : preuve de paiement vérifiable des frais académiques", detail: "Éducation · frais", page: "13" },
+          { number: "7", title: "Les Visionnaires : guichet numérique unique pour les commerçants de Goma", detail: "Commerce · Goma", page: "15" },
+          { number: "8", title: "KivuPay : technologies financières pendant la fermeture des banques", detail: "Finance · Goma et Bukavu", page: "17" },
+          { number: "9", title: "Tumaini Pass : sauvegarder et vérifier les documents scolaires", detail: "Éducation · Goma", page: "19" },
+          { number: "10", title: "Culture : piratage et faux billets dans l'économie culturelle", detail: "Culture · Goma", page: "21" },
+          { number: "11", title: "EduPay Chain : tracer le paiement des salaires des enseignants", detail: "Éducation · Butembo", page: "23" },
+        ],
+      },
+      {
+        group: "Analyse",
+        items: [
+          { number: "12", title: "Lecture croisée des neuf études", detail: "Où Cardano apporte de la valeur, où des outils simples suffisent", page: "25" },
+          { number: "13", title: "Les preuves sont-elles solides ?", detail: "Qualité de la recherche et questions ouvertes", page: "28" },
+          { number: "14", title: "Conclusions et recommandations", detail: "Ce que l'écosystème peut faire ensuite", page: "29" },
+          { number: "A", title: "Annexe : sources, méthode et glossaire", page: "30" },
+          { number: "B", title: "À propos des Ambassadeurs", detail: "Les responsables du programme", page: "32" },
+        ],
+      },
+    ],
+    aboutTitle: "Pourquoi ce rapport",
+    about:
+      "Du 30 novembre au 18 décembre 2026, dix équipes d'étudiants, d'entrepreneurs et d'acteurs humanitaires de Goma, Butembo et Bukavu devaient répondre à une seule question : où Cardano apporte-t-il une vraie valeur en RDC, et où d'autres solutions suffisent-elles ? Ce rapport lit ensemble les neuf études publiées. Il s'adresse à la communauté Cardano, aux développeurs, aux financeurs et aux institutions.",
+    howToReadTitle: "Comment le lire",
+    howToRead:
+      "Chaque chiffre et chaque conclusion attribués à une équipe viennent de son article publié, tel qu'il était au 19 décembre 2026. Les encadrés « Notre lecture » sont l'interprétation des éditeurs, proposée à la discussion.",
+    resultsLink: "Voir les résultats du concours",
+    teaserTitle: "Le rapport de recherche 2026 est disponible",
+    teaserText: "Neuf études de terrain, lues ensemble : où Cardano apporte une vraie valeur dans l'est de la RDC. En français et en anglais.",
+    teaserCta: "Lire le rapport",
   },
   gallery: {
     title: "Galerie",

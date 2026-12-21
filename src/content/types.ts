@@ -791,6 +791,13 @@ export type Dictionary = {
     showMore: string;
     position: string;
     swipeHint: string;
+    allPhotosTitle: string;
+    allPhotosText: string;
+    allPhotosCta: string;
+    videoTitle: string;
+    videoText: string;
+    videoFrameTitle: string;
+    videoWatch: string;
   };
   adminUi: {
     loginTitle: string;

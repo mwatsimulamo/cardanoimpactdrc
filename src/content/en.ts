@@ -1214,6 +1214,13 @@ export const en = {
     showMore: "Show more photos",
     position: "{index} of {count}",
     swipeHint: "Swipe or use the arrow keys to move between photos.",
+    allPhotosTitle: "All photos from the session",
+    allPhotosText: "{count} photos from the in-person session in Goma, in high resolution, to browse and download.",
+    allPhotosCta: "See all photos",
+    videoTitle: "Highlights on video",
+    videoText: "Relive the highlights of the in-person session in Goma in a few minutes.",
+    videoFrameTitle: "Highlights video of the Goma session",
+    videoWatch: "Watch on YouTube",
   },
   adminUi: {
     loginTitle: "Administration",

@@ -26,7 +26,6 @@ const featuredPhotos: readonly FeaturedPhoto[] = [
   { file: "24-equipe-presente", caption: { fr: "Une équipe présente son travail.", en: "A team presenting." } },
   { file: "25-equipe-presente", caption: { fr: "Une équipe présente son travail.", en: "A team presenting." } },
   { file: "26-equipe-presente", caption: { fr: "Une équipe présente son travail.", en: "A team presenting." } },
-  { file: "10-salle-pleine", caption: { fr: "La salle au complet.", en: "A full room." } },
   { file: "11-pause-dejeuner", caption: { fr: "La pause déjeuner.", en: "The lunch break." } },
   { file: "12-remise-des-t-shirts", caption: { fr: "Une équipe avec ses t-shirts Cardano.", en: "A team with its Cardano T-shirts." } },
   { file: "18-equipe-t-shirts", caption: { fr: "Une équipe avec ses t-shirts Cardano.", en: "A team with its Cardano T-shirts." } },

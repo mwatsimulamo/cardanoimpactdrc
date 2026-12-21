@@ -3,7 +3,14 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
-const slides = ["/accueil/atelier-1.jpg", "/accueil/atelier-2.jpg", "/accueil/atelier-3.jpg"] as const;
+// Photos de la session en présentiel de Goma (décembre 2026). La photo de groupe ouvre le diaporama.
+const slides = [
+  "/accueil/session-groupe.jpg",
+  "/accueil/session-ouverture.jpg",
+  "/accueil/session-salle.jpg",
+  "/accueil/session-pitch.jpg",
+  "/accueil/session-t-shirts.jpg",
+] as const;
 
 export function HomeAimsMedia({ alt }: { alt: string }) {
   const [index, setIndex] = useState(0);

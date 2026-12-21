@@ -106,7 +106,7 @@ export const fr = {
     phaseDays: "jours",
     teamLead: "Une équipe qui travaille pour la réussite de Cardano Learning & Research for Real Use Cases in Goma, DR Congo.",
     aimsTitle: "Un programme qui vous offre 3 possibilités",
-    aimsMediaAlt: "Atelier et apprentissage Cardano à Goma",
+    aimsMediaAlt: "Session en présentiel Cardano à Goma, décembre 2026",
     aims: [
       {
         title: "Apprendre",
@@ -1219,6 +1219,13 @@ export const fr = {
     showMore: "Voir plus de photos",
     position: "{index} sur {count}",
     swipeHint: "Glissez ou utilisez les flèches pour passer d'une photo à l'autre.",
+    allPhotosTitle: "Toutes les photos de la session",
+    allPhotosText: "{count} photos de la session en présentiel de Goma, en haute définition, à consulter et à télécharger.",
+    allPhotosCta: "Voir toutes les photos",
+    videoTitle: "Les grands moments en vidéo",
+    videoText: "Revivez en quelques minutes les grands moments de la session en présentiel de Goma.",
+    videoFrameTitle: "Vidéo des grands moments de la session de Goma",
+    videoWatch: "Regarder sur YouTube",
   },
   adminUi: {
     loginTitle: "Administration",

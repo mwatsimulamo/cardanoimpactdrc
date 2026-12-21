@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { GalleryExtras } from "@/components/GalleryExtras";
 import { EditorialCard, EditorialEmptyCard } from "@/components/EditorialCard";
 import { MenuSectionScroll } from "@/components/MenuSectionScroll";
 import { PageFrame, PageHeader } from "@/components/PageHeader";
@@ -47,6 +48,7 @@ export function ActivitiesDocument({
         <Suspense fallback={<PublicGallery dictionary={dictionary} status="loading" />}>
           <PublishedGallery dictionary={dictionary} />
         </Suspense>
+        <GalleryExtras dictionary={dictionary} headingLevel={current === "galerie" ? 2 : 3} />
       </section>
     </PageFrame>
   );

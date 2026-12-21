@@ -154,17 +154,18 @@ export function SiteHeader(props: ChromeProps) {
       direct: false,
     },
     {
-      id: "activities",
-      title: activities?.label ?? "",
-      items: props.activitiesMenu,
-      aliases: ["activites", "galerie", "rapport"],
-      direct: false,
-    },
-    {
       id: "information",
       title: props.footerInformation,
       items: props.informationMenu,
       aliases: ["annonces", "contact"],
+      direct: false,
+    },
+    // Activités (activités, galerie, rapport) ferme la barre de menus.
+    {
+      id: "activities",
+      title: activities?.label ?? "",
+      items: props.activitiesMenu,
+      aliases: ["activites", "galerie", "rapport"],
       direct: false,
     },
   ];

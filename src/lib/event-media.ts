@@ -7,3 +7,32 @@ export const eventMedia = {
 
 export const eventVideoEmbedUrl = `https://www.youtube-nocookie.com/embed/${eventMedia.videoId}?rel=0`;
 export const eventVideoWatchUrl = `https://www.youtube.com/watch?v=${eventMedia.videoId}`;
+
+type FeaturedPhoto = { file: string; caption: { fr: string; en: string } };
+
+/** Sélection de la session de Goma, affichée en tête de la galerie, avant les photos déposées depuis l'admin. */
+const featuredPhotos: readonly FeaturedPhoto[] = [
+  { file: "01-photo-de-groupe", caption: { fr: "Photo de groupe des participants à la session en présentiel de Goma.", en: "Group photo of the participants at the in-person session in Goma." } },
+  { file: "02-ouverture-du-programme", caption: { fr: "Ouverture de la journée : présentation du programme.", en: "Opening of the day: presenting the programme." } },
+  { file: "03-salle-de-formation", caption: { fr: "Les participants installés pour la formation.", en: "Participants settled in for the training." } },
+  { file: "04-session-cardano-for-beginners", caption: { fr: "Session « Cardano for Beginners » devant toute la salle.", en: "The “Cardano for Beginners” session in front of the whole room." } },
+  { file: "05-entraide-entre-participants", caption: { fr: "Entraide entre participants pendant les exercices.", en: "Participants helping each other during the exercises." } },
+  { file: "06-pratique-sur-ordinateur", caption: { fr: "Pratique sur ordinateur pendant l'atelier.", en: "Hands-on practice on laptops during the workshop." } },
+  { file: "07-participante-et-son-enfant", caption: { fr: "Une participante venue avec son enfant suit la session.", en: "A participant who came with her child follows the session." } },
+  { file: "08-intervention-du-formateur", caption: { fr: "Intervention d'un formateur.", en: "A trainer addresses the room." } },
+  { file: "09-pitch-d-une-equipe", caption: { fr: "Une équipe présente son sujet de recherche.", en: "A team presents its research topic." } },
+  { file: "10-salle-pleine", caption: { fr: "La salle au complet.", en: "A full room." } },
+  { file: "11-pause-dejeuner", caption: { fr: "La pause déjeuner.", en: "The lunch break." } },
+  { file: "12-remise-des-t-shirts", caption: { fr: "Remise des t-shirts Cardano aux participants.", en: "Handing out Cardano T-shirts to the participants." } },
+  { file: "13-participantes-devant-le-roll-up", caption: { fr: "Des participantes devant le roll-up du programme.", en: "Participants in front of the programme roll-up." } },
+  { file: "14-moment-de-detente", caption: { fr: "Un moment de détente après la session.", en: "A relaxed moment after the session." } },
+  { file: "15-equipe-devant-les-roll-ups", caption: { fr: "Participants réunis devant les roll-ups à la fin de la journée.", en: "Participants gathered by the roll-ups at the end of the day." } },
+];
+
+export function featuredGalleryItems(locale: "fr" | "en") {
+  return featuredPhotos.map((photo) => ({
+    id: `goma-2026-${photo.file}`,
+    src: `/galerie/goma-2026-${photo.file}.jpg`,
+    description: photo.caption[locale],
+  }));
+}

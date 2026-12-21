@@ -11,6 +11,7 @@ import { listPublicActivities } from "@/lib/documented-activities";
 import { listGalleryItems } from "@/lib/editorial-store";
 import { localePath, type Locale } from "@/lib/locales";
 import { cardCoverImage } from "@/lib/rich-text";
+import { featuredGalleryItems } from "@/lib/event-media";
 
 const sectionBreak = "mt-20 md:mt-28";
 
@@ -45,8 +46,8 @@ export function ActivitiesDocument({
           level={current === "galerie" ? 1 : 2}
           title={dictionary.gallery.title}
         />
-        <Suspense fallback={<PublicGallery dictionary={dictionary} status="loading" />}>
-          <PublishedGallery dictionary={dictionary} />
+        <Suspense fallback={<PublicGallery dictionary={dictionary} items={featuredGalleryItems(locale)} />}>
+          <PublishedGallery locale={locale} dictionary={dictionary} />
         </Suspense>
         <GalleryExtras dictionary={dictionary} headingLevel={current === "galerie" ? 2 : 3} />
       </section>
@@ -101,9 +102,9 @@ async function PublishedActivities({
   );
 }
 
-async function PublishedGallery({ dictionary }: { dictionary: Dictionary }) {
+async function PublishedGallery({ locale, dictionary }: { locale: Locale; dictionary: Dictionary }) {
   const records = await listGalleryItems();
-  const items =
+  const uploaded =
     records === "missing" || records === "error"
       ? []
       : records
@@ -115,5 +116,8 @@ async function PublishedGallery({ dictionary }: { dictionary: Dictionary }) {
             description: item.description,
           }));
 
-  return <PublicGallery dictionary={dictionary} items={items} status={records === "error" ? "error" : "ready"} />;
+  // La sélection de Goma vient d'abord ; une erreur de lecture n'empêche pas de l'afficher.
+  const items = [...featuredGalleryItems(locale), ...uploaded];
+
+  return <PublicGallery dictionary={dictionary} items={items} />;
 }

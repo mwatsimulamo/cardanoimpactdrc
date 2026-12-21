@@ -13,7 +13,7 @@ export type PublicGalleryItem = {
 };
 
 /** Photos affichées d'abord, puis par paquets : la page reste légère sur une connexion lente. */
-const PAGE_SIZE = 15;
+const PAGE_SIZE = 24;
 
 const focusRing =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";

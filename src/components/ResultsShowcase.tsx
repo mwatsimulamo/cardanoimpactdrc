@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArticleBody } from "@/components/ArticleBody";
+import { ReportTeaser } from "@/components/ReportTeaser";
 import type { Dictionary } from "@/content/types";
 import { localePath, type Locale } from "@/lib/locales";
 import type { PublishedPlace, PublishedResult } from "@/lib/public-data";
@@ -153,6 +154,8 @@ export function ResultsShowcase({
           newTabLabel={dictionary.links.opensNewTab}
         />
       ) : null}
+
+      <ReportTeaser locale={locale} dictionary={dictionary} tone="light" />
 
       <AnnouncementsLink locale={locale} label={dictionary.nav.announcements} />
     </div>

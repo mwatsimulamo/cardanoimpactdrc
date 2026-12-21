@@ -65,6 +65,7 @@ export const en = {
     register: "Register",
     roadmap: "Roadmap",
     gallery: "Gallery",
+    report: "2026 Report",
   },
   actions: {
     discoverProgram: "Discover the program",
@@ -1133,6 +1134,71 @@ export const en = {
     supplement: "Additional information",
     report: "Report",
     emptyReport: "No report is published for this step.",
+  },
+  report: {
+    title: "2026 Research Report",
+    eyebrow: "Report · December 2026",
+    lede: "Nine field studies on where Cardano brings real value in Eastern DRC, and where simpler solutions are enough.",
+    keyMessage:
+      "Cardano earns its place as a neutral, low-cost, public layer of proof. It does not replace the work of getting reliable data, reliable institutions and reliable connectivity in the first place.",
+    facts: [
+      { value: "9", label: "research articles published on Cardano Forum in ten days" },
+      { value: "10", label: "teams registered, from Goma, Butembo and Bukavu" },
+      { value: "46", label: "participants across the 10 teams" },
+      { value: "3", label: "jurors scoring independently on a 100-point scale" },
+    ],
+    versionsTitle: "Read or download the report",
+    versionFr: "Version française",
+    versionEn: "English version",
+    format: "32 pages · PDF · {size}",
+    readOnline: "Read online",
+    download: "Download",
+    coverAlt: "Report cover",
+    contentsTitle: "Contents",
+    contentsNote: "Page numbers refer to the PDF version.",
+    contents: [
+      {
+        group: "Overview",
+        items: [
+          { number: "1", title: "Executive summary", page: "4" },
+          { number: "2", title: "The programme: question, method and results", page: "5" },
+        ],
+      },
+      {
+        group: "The nine studies",
+        items: [
+          { number: "3", title: "CAL: independent verification of humanitarian aid", detail: "Humanitarian aid · Butembo · 1st place", page: "7" },
+          { number: "4", title: "ArdhiChain: land sales, cadastre and rentals in Goma", detail: "Land and housing · Goma · 2nd place", page: "9" },
+          { number: "5", title: "Medicine traceability in remote health zones", detail: "Health · Goma · 3rd place", page: "11" },
+          { number: "6", title: "Groupe Phoenix: verifiable proof of payment for academic fees", detail: "Education · fees", page: "13" },
+          { number: "7", title: "Les Visionnaires: one-stop digital window for Goma traders", detail: "Commerce · Goma", page: "15" },
+          { number: "8", title: "KivuPay: financial technologies during the banking shutdown", detail: "Finance · Goma and Bukavu", page: "17" },
+          { number: "9", title: "Tumaini Pass: safeguarding and verifying school documents", detail: "Education · Goma", page: "19" },
+          { number: "10", title: "Culture: piracy and fake tickets in the cultural economy", detail: "Culture · Goma", page: "21" },
+          { number: "11", title: "EduPay Chain: tracing teachers' salary payments", detail: "Education · Butembo", page: "23" },
+        ],
+      },
+      {
+        group: "Analysis",
+        items: [
+          { number: "12", title: "Reading across the nine studies", detail: "Where Cardano adds value, where simpler tools suffice", page: "25" },
+          { number: "13", title: "How strong is the evidence?", detail: "Quality of the research and open questions", page: "28" },
+          { number: "14", title: "Conclusions and recommendations", page: "29" },
+          { number: "A", title: "Annex: sources, methods and glossary", page: "30" },
+          { number: "B", title: "About the Ambassadors", detail: "The people behind the programme", page: "32" },
+        ],
+      },
+    ],
+    aboutTitle: "Why this report",
+    about:
+      "Between 30 November and 18 December 2026, ten teams of students, entrepreneurs and humanitarian actors from Goma, Butembo and Bukavu were asked one question: where does Cardano bring real value in the DRC, and where are other solutions enough? This report reads the nine published studies together. It is written for the Cardano community, developers, funders and institutions.",
+    howToReadTitle: "How to read it",
+    howToRead:
+      "Every figure and conclusion attributed to a team comes from its published article, as it stood on 19 December 2026. Boxes titled \"Our reading\" are the editors' interpretation, offered for discussion.",
+    resultsLink: "See the competition results",
+    teaserTitle: "The 2026 research report is out",
+    teaserText: "Nine field studies, read together: where Cardano brings real value in Eastern DRC. In French and English.",
+    teaserCta: "Read the report",
   },
   gallery: {
     title: "Gallery",

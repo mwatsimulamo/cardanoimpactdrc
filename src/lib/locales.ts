@@ -24,6 +24,7 @@ export const publicSegments = [
   "contact",
   "feuille-de-route",
   "galerie",
+  "rapport",
   "equipe",
   "admin",
 ] as const;

@@ -62,6 +62,7 @@ export type Dictionary = {
     register: string;
     roadmap: string;
     gallery: string;
+    report: string;
   };
   actions: {
     discoverProgram: string;
@@ -747,6 +748,34 @@ export type Dictionary = {
     supplement: string;
     report: string;
     emptyReport: string;
+  };
+  report: {
+    title: string;
+    eyebrow: string;
+    lede: string;
+    keyMessage: string;
+    facts: readonly { value: string; label: string }[];
+    versionsTitle: string;
+    versionFr: string;
+    versionEn: string;
+    format: string;
+    readOnline: string;
+    download: string;
+    coverAlt: string;
+    contentsTitle: string;
+    contentsNote: string;
+    contents: readonly {
+      group: string;
+      items: readonly { number: string; title: string; detail?: string; page?: string }[];
+    }[];
+    aboutTitle: string;
+    about: string;
+    howToReadTitle: string;
+    howToRead: string;
+    resultsLink: string;
+    teaserTitle: string;
+    teaserText: string;
+    teaserCta: string;
   };
   gallery: {
     title: string;

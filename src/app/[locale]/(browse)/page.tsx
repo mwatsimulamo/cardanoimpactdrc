@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ReportTeaser } from "@/components/ReportTeaser";
 import { blockTitle, primaryLink, sectionTitle, supportText } from "@/components/classes";
 import { HomeAims } from "@/components/HomeAims";
 import { HomeLatest } from "@/components/HomeLatest";
@@ -107,6 +108,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         >
           <LiveHomeParticipationStats locale={locale} dictionary={dictionary} />
         </Suspense>
+        <ReportTeaser locale={locale} dictionary={dictionary} tone="dark" className="mt-10" />
         <OrganizerContact
           locale={locale}
           dictionary={dictionary}

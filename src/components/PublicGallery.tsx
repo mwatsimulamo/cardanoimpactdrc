@@ -12,8 +12,28 @@ export type PublicGalleryItem = {
   description: string;
 };
 
-/** Photos affichées d'abord, puis par paquets : la page reste légère sur une connexion lente. */
-const PAGE_SIZE = 24;
+/**
+ * Repliée, la grille montre 4 lignes : 4 photos sur téléphone (1 colonne), 8 sur tablette (2), 12 sur ordinateur (3).
+ * Les photos masquées ne se chargent pas (chargement différé) tant que la grille n'est pas dépliée.
+ */
+const ROWS = 4;
+const COLLAPSED = { phone: ROWS, tablet: ROWS * 2, desktop: ROWS * 3 } as const;
+
+function hiddenWhenCollapsed(index: number) {
+  return [
+    index >= COLLAPSED.phone ? "max-sm:hidden" : "",
+    index >= COLLAPSED.tablet ? "sm:max-lg:hidden" : "",
+    index >= COLLAPSED.desktop ? "lg:hidden" : "",
+  ].join(" ");
+}
+
+function toggleVisibility(count: number) {
+  return [
+    count > COLLAPSED.phone ? "" : "max-sm:hidden",
+    count > COLLAPSED.tablet ? "" : "sm:max-lg:hidden",
+    count > COLLAPSED.desktop ? "" : "lg:hidden",
+  ].join(" ");
+}
 
 const focusRing =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
@@ -31,7 +51,8 @@ export function PublicGallery({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [index, setIndex] = useState(0);
-  const [shown, setShown] = useState(PAGE_SIZE);
+  const [expanded, setExpanded] = useState(false);
+  const listRef = useRef<HTMLUListElement>(null);
   const touchStart = useRef<number | null>(null);
   const count = items.length;
   const active = items[index] ?? items[0];
@@ -90,7 +111,6 @@ export function PublicGallery({
     setIndex((current) => (current + delta + count) % count);
   }
 
-  const visible = items.slice(0, shown);
   const position = copy.position.replace("{index}", String(index + 1)).replace("{count}", String(count));
 
   return (
@@ -99,12 +119,12 @@ export function PublicGallery({
         {count === 1 ? copy.photoOne : copy.photoMany.replace("{count}", String(count))}
       </p>
 
-      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {visible.map((item, itemIndex) => {
+      <ul ref={listRef} className="mt-4 grid scroll-mt-28 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((item, itemIndex) => {
           const caption = item.description.trim();
 
           return (
-            <li key={item.id}>
+            <li key={item.id} className={expanded ? undefined : hiddenWhenCollapsed(itemIndex)}>
               <button
                 type="button"
                 className={`group flex w-full flex-col overflow-hidden rounded-xl border border-line bg-canvas text-left transition-colors duration-150 hover:border-brand ${focusRing}`}
@@ -138,17 +158,21 @@ export function PublicGallery({
         })}
       </ul>
 
-      {shown < count ? (
-        <div className="mt-6 flex justify-center">
-          <button
-            type="button"
-            className={`inline-flex min-h-12 items-center justify-center rounded-[2px] border border-line bg-canvas px-6 text-[0.9375rem] font-semibold text-ink transition-colors duration-150 hover:bg-surface ${focusRing}`}
-            onClick={() => setShown((current) => current + PAGE_SIZE)}
-          >
-            {copy.showMore} ({count - shown})
-          </button>
-        </div>
-      ) : null}
+      <div className={`mt-6 justify-center ${count > COLLAPSED.phone ? "flex" : "hidden"} ${toggleVisibility(count)}`}>
+        <button
+          type="button"
+          aria-expanded={expanded}
+          className={`inline-flex min-h-12 items-center justify-center rounded-[2px] border border-line bg-canvas px-6 text-[0.9375rem] font-semibold text-ink transition-colors duration-150 hover:bg-surface ${focusRing}`}
+          onClick={() => {
+            if (expanded) {
+              listRef.current?.scrollIntoView({ block: "start" });
+            }
+            setExpanded((current) => !current);
+          }}
+        >
+          {expanded ? copy.showLess : copy.showMore}
+        </button>
+      </div>
 
       <dialog
         ref={dialogRef}

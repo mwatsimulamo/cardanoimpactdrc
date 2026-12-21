@@ -789,6 +789,7 @@ export type Dictionary = {
     previous: string;
     next: string;
     showMore: string;
+    showLess: string;
     position: string;
     swipeHint: string;
     allPhotosTitle: string;
